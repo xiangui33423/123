@@ -167,11 +167,14 @@ class CoverageAccumulator:
     n_schema_violations: int = 0
 
     def feed(self, summary: dict) -> None:
-        """summary 是 Tracer.summary() 的输出。"""
+        """summary 是 TraceCollector.summary() 的输出。"""
         self.seen_agents.update(summary.get("replies_per_agent", {}).keys())
-        for k in summary.get("speaker_transitions", {}):
-            if isinstance(k, tuple):
-                self.seen_transitions.add(k)
+        # v0.2a 起 speaker_transitions 是 list[{"from","to","count"}]（JSON-safe）
+        for t in summary.get("speaker_transitions", []):
+            if isinstance(t, dict) and "from" in t and "to" in t:
+                self.seen_transitions.add((t["from"], t["to"]))
+            elif isinstance(t, tuple):  # 兼容旧 v0.1 输出
+                self.seen_transitions.add(t)
         self.seen_tools.update(summary.get("tool_funcs", {}).keys())
         for ex in summary.get("exceptions", []):
             self.seen_exceptions.add(ex.get("type", "Unknown"))

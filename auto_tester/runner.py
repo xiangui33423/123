@@ -1,105 +1,103 @@
-"""跑一个测试用例：mock 掉外部依赖 → 在 Tracer 里跑被测系统 → 收 trace + 行覆盖。
+"""跑单个 TestCase —— 挂 trace / mock / 行覆盖。
 
-测试用例（TestCase）数据结构:
-    name        : 用例标识
-    target      : 被测系统目录或入口模块的 import path
-    entry       : 调用入口（一个 callable 或 "module:func" 字符串）
-    input_kwargs: 调到 entry 的参数
-    llm_mocks   : Dict[模型名 -> 固定回复列表]，None 表示用真 LLM
-    tool_mocks  : Dict[函数名 -> 返回值/callable]
-    timeout_sec : 跑超时算 fail
+v0.2a 范围（in-process，最小骨架）:
+- 用 TraceCollector 收 OpenInference span 流
+- mock human input（应对 IterativeCoding 那种 human_input_mode=ALWAYS）
+- mock tool（按需替换 SUT 模块内同名 callable）
+- 行覆盖（coverage.py 库）
+- 返回 RunResult 给 oracle / coverage 用
+
+不在 v0.2a 范围（推 v0.2b）:
+- subprocess 隔离 + 超时
+- LLM 通用 mock 方案（ag2 OpenAIWrapper.create 层）
 """
 from __future__ import annotations
 
 import contextlib
-import importlib
 import io
 import sys
 import time
 import unittest.mock as mock
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Callable
 
-from instrument import Tracer
+from .trace import TraceCollector
 
 
 @dataclass
 class TestCase:
     name: str
-    target: str
-    entry: str | Callable
-    input_kwargs: dict = field(default_factory=dict)
-    llm_mocks: dict | None = None
+    entry: Callable                              # 调起 SUT 的零参数 callable（用 lambda 闭包传参）
+    target_dir: str = ""                         # 行覆盖根目录；空串则不收行覆盖
+    human_input: Any = "exit"                    # str | list[str]，注入 input() / get_human_input
     tool_mocks: dict = field(default_factory=dict)
-    timeout_sec: float = 60.0
 
 
 @dataclass
 class RunResult:
     case: str
-    ok: bool                       # 没崩 = True；命题里 fail-fast 的故障会变 False
+    ok: bool                                     # entry 没抛 = True
     duration_sec: float
-    trace: Tracer
-    code_lines: dict[str, set[int]] = field(default_factory=dict)
+    trace: TraceCollector
+    code_lines: dict = field(default_factory=dict)
+    exception: str | None = None
     stdout: str = ""
     stderr: str = ""
-    exception: str | None = None
 
 
-def _resolve(entry: str | Callable, target: str) -> Callable:
-    if callable(entry):
-        return entry
-    if ":" in entry:
-        mod_path, func = entry.split(":", 1)
-    else:
-        mod_path, func = entry, "main"
-    sys.path.insert(0, str(Path(target).resolve()))
-    mod = importlib.import_module(mod_path)
-    return getattr(mod, func)
+@contextlib.contextmanager
+def _patch_human_input(reply: Any):
+    """mock builtins.input + ConversableAgent.get_human_input。"""
+    seq = [reply] if isinstance(reply, str) else list(reply)
+    it = iter(seq)
+    fallback = seq[-1] if seq else "exit"
+
+    def _next(*_a, **_kw):
+        try:
+            return next(it)
+        except StopIteration:
+            return fallback
+
+    with mock.patch("builtins.input", side_effect=_next):
+        try:
+            import autogen
+            orig = autogen.ConversableAgent.get_human_input
+            autogen.ConversableAgent.get_human_input = lambda self, *a, **kw: _next()
+            try:
+                yield
+            finally:
+                autogen.ConversableAgent.get_human_input = orig
+        except ImportError:
+            # autogen 没装也允许跑（虽然几乎不可能）
+            yield
 
 
 @contextlib.contextmanager
 def _patch_tools(tool_mocks: dict):
-    """工具 mock：把全局函数名替换掉。"""
+    """按函数名扫 sys.modules，替换同名 callable。粗糙但够 v0.2a 用，v0.2b 收紧到按 SUT 模块。"""
     patchers = []
-    for func_name, replacement in tool_mocks.items():
-        # 被测系统里的工具一般在模块全局；这里走简化路线，按需扩展
+    for name, repl in tool_mocks.items():
+        new_fn = repl if callable(repl) else (lambda *a, _r=repl, **kw: _r)
         for mod_name, mod in list(sys.modules.items()):
-            if hasattr(mod, func_name) and callable(getattr(mod, func_name)):
-                p = mock.patch.object(mod, func_name,
-                                      new=replacement if callable(replacement)
-                                          else (lambda *a, _r=replacement, **kw: _r))
+            if mod is None:
+                continue
+            if hasattr(mod, name) and callable(getattr(mod, name, None)):
+                p = mock.patch.object(mod, name, new=new_fn)
                 patchers.append(p)
                 p.start()
     try:
         yield
     finally:
         for p in patchers:
-            p.stop()
-
-
-@contextlib.contextmanager
-def _patch_human_input(reply: str | list[str] = ""):
-    """被测 1 (IterativeCoding) human_input_mode=ALWAYS，必须 mock 掉。"""
-    if isinstance(reply, str):
-        seq = iter([reply])
-        get = lambda *_a, **_kw: reply
-    else:
-        it = iter(reply)
-        get = lambda *_a, **_kw: next(it, "exit")
-    with mock.patch("builtins.input", side_effect=get):
-        try:
-            import autogen
-            from autogen import ConversableAgent
-            orig = ConversableAgent.get_human_input
-            ConversableAgent.get_human_input = lambda self, *a, **kw: (reply if isinstance(reply, str) else next(iter(reply), "exit"))
-            yield
-        finally:
-            ConversableAgent.get_human_input = orig
+            try:
+                p.stop()
+            except RuntimeError:
+                pass
 
 
 def _start_coverage(target_dir: str):
+    if not target_dir:
+        return None
     try:
         import coverage as cov_lib
     except ImportError:
@@ -109,52 +107,37 @@ def _start_coverage(target_dir: str):
     return cov
 
 
-def _stop_coverage(cov) -> dict[str, set[int]]:
+def _stop_coverage(cov) -> dict:
     if cov is None:
         return {}
     cov.stop()
     data = cov.get_data()
-    out: dict[str, set[int]] = {}
-    for fname in data.measured_files():
-        lines = data.lines(fname) or []
-        out[fname] = set(lines)
-    return out
+    return {f: set(data.lines(f) or []) for f in data.measured_files()}
 
 
 def run_case(case: TestCase) -> RunResult:
-    fn = _resolve(case.entry, case.target)
-
     buf_out, buf_err = io.StringIO(), io.StringIO()
-    cov = _start_coverage(case.target)
+    cov = _start_coverage(case.target_dir)
     start = time.time()
-    exception = None
+    exc: str | None = None
 
-    with Tracer() as tracer:
+    with TraceCollector() as tc:
         try:
             with contextlib.redirect_stdout(buf_out), contextlib.redirect_stderr(buf_err):
-                with _patch_human_input(reply="exit"), _patch_tools(case.tool_mocks):
-                    fn(**case.input_kwargs)
+                with _patch_human_input(case.human_input), _patch_tools(case.tool_mocks):
+                    case.entry()
         except SystemExit:
             pass
         except Exception as e:
-            exception = f"{type(e).__name__}: {e}"
-
-    duration = time.time() - start
-    code_lines = _stop_coverage(cov)
+            exc = f"{type(e).__name__}: {e}"
 
     return RunResult(
         case=case.name,
-        ok=(exception is None),
-        duration_sec=duration,
-        trace=tracer,
-        code_lines=code_lines,
+        ok=(exc is None),
+        duration_sec=time.time() - start,
+        trace=tc,
+        code_lines=_stop_coverage(cov),
+        exception=exc,
         stdout=buf_out.getvalue()[-2000:],
         stderr=buf_err.getvalue()[-2000:],
-        exception=exception,
     )
-
-
-if __name__ == "__main__":
-    # smoke：跑一个空 case 验证 import 通
-    print("runner.py 模块加载 OK")
-    print("TestCase / RunResult / run_case 已就绪")

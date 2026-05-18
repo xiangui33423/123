@@ -1,0 +1,19 @@
+# 测试方案运行时依赖。
+# 用法：python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# 课题指定的 LLM 后端（DeepSeek V4 pro/flash、qwen2.5-coder:7b 本地）通过 OPENAI_BASE_URL 切换，
+# 这里只列 SDK 依赖。
+
+# AutoGen 0.12.x = AG2 fork，向后兼容 SUT 用的 pyautogen 0.2.x API
+autogen[openai]>=0.12.0,<0.13
+
+# 多智能体 trace 采集（替代 v0.1 的 monkey-patch instrument.py）
+openinference-instrumentation-autogen>=0.1.13
+opentelemetry-sdk>=1.40
+
+# 行覆盖
+coverage>=7.0
+
+# v0.2b 待加：
+#   mutmut>=2.4              # mutation testing
+#   deepeval>=1.0            # LLM-as-judge / G-Eval
+#   pydantic>=2.0            # 结构化 oracle 输出 schema

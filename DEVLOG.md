@@ -4,7 +4,77 @@
 
 ---
 
-## v0.1 — scaffold（当前）
+## v0.2a — oracle-centric 重组 + 最小端到端 pipeline（已 commit，待 push）
+
+**重新设计方案的动机：** v0.1 铺的"覆盖率 6 维加权 → 单 score"思路抓错了重点：题目难点不是"怎么收 trace"，是"LLM 系统没有可写 `assert x == expected` 的 oracle"。新方案以 **3 类 Oracle 并行 + 3 类覆盖率分开看** 为中心，**不做单一加权 score**。
+
+**调研结论（30 分钟 PyPI/GitHub 检索）：**
+
+| 工具 | 在新方案的角色 |
+|---|---|
+| `openinference-instrumentation-autogen` (Arize, ag2 ≥0.5) | **替代 v0.1 的 `instrument.py`**——一行 `AutogenInstrumentor().instrument()` 拿结构化 OTel trace；PoC 5/5 关键信号到位 |
+| DeepEval | Oracle-C（LLM-as-judge）底座，v0.3 接入 |
+| mutmut / cosmic-ray | mutation testing，v0.4 上 |
+| TRAIL 21 类 + ReliabilityBench + AGENTCOLLABBENCH | 故障 ontology + 故障注入轴借鉴 |
+
+**成果（端到端 smoke 跑通）：** 3 个简化 case → 3 个真违规、0 误报。
+- `happy_path`（正常 tool 调用）→ 0 violation ✅
+- `tool_error`（tool 抛 ValueError）→ 命中 `no_silent_error` ✅
+- `bad_args`（非法 JSON args）→ 命中 `tool_args_parseable` + `no_silent_error` ✅
+
+**`auto_tester/` 重组（扁平 7 文件）：**
+
+| 文件 | 职责 |
+|---|---|
+| `config.py` | LLM backend 切换（保留 v0.1） |
+| `coverage.py` | 7 维覆盖率聚合（rename from `coverage_metrics.py`；含 v0.1.1 的 output_schema） |
+| `trace.py` | **新**：OpenInference + OTel → 归一化 Event 流（含 `_parse_double_json` 处理 args 双重编码） |
+| `runner.py` | **重写**：挂 TraceCollector + mock human_input + mock tools + 行覆盖 |
+| `oracle.py` | **新**：Oracle-A 不变量（3 条起步） |
+| `pipeline.py` | **新**：cases → runner → oracle → coverage → report (JSON+MD) |
+| `requirements.txt` | **新**：ag2 0.12.x、openinference、opentelemetry-sdk、coverage |
+
+**踩坑：**
+1. **OTel 全局 `TracerProvider` 只能 set 一次**——v0.2a 第一版每 case 新建 provider，第二个 case 起报"Overriding of current TracerProvider is not allowed"。修：进程级共享 provider + exporter，每次 `with` 调 `exporter.clear()`。
+2. **OpenInference 的 `tool_call.function.arguments` 是双重 JSON 编码**——形如 `'"{\"x\": -1}"'`。一次 `strip('"') + json.loads` 解出来的是字面 `\"`，json.loads 失败。改 `_parse_double_json`：先 `json.loads` 拿到 inner string，再 `json.loads` 拿到 dict。否则 `tool_args_parseable` oracle 永远误报。
+3. **`register_reply` 的 reply_func 优先级最高、会接管 function_call 默认执行路径**——返回 `(True, ...)` 会让 ag2 跳过 execute_function。smoke 里直接显式调 `execute_function` 触发 tool span（v0.2b 上真 SUT 时让 reply_func 收到 function_call message 时返回 `(False, None)` 把控制权还给 ag2 默认路径）。
+4. **JSON 序列化失败 on tuple key**：`speaker_transitions` 原来用 `dict[tuple[str,str], int]`，json 不支持 tuple key。改成 `list[{"from","to","count"}]`，coverage.feed 同步改。
+
+**关键决策：**
+- **扁平 7 文件不分包**——按 CLAUDE.md "避免过度抽象"原则，单文件 100~250 行够用；等真有需要再拆 `generator/ runner/ oracle/ report/` 4 包
+- **in-process 先，subprocess 推 v0.2b**——SUT 崩主进程风险存在但 v0.2a 先验通骨架
+- **smoke 跑简化场景，不跑 IterativeCoding**——原因：真 SUT 的 LLM mock 是非平凡工作（要 patch `OpenAIWrapper.create` 之类），独立成 v0.2b 任务；v0.2a 目标是验证骨架
+- **PoC 文件不入 git**（`.gitignore` 已加 `/poc_*.py`），但保留本地方便回归 smoke
+
+**v0.2b 接力点：**
+1. 真 SUT 的 LLM mock：找 ag2 的 `OpenAIWrapper.create` patch 点
+2. subprocess 隔离 + 超时
+3. 跑通至少 IterativeCoding 一个 case，看 bugs_suspected 里 I-02/I-03/I-04 哪些被命中
+4. coverage 的 output_schema 维度接入：runner 抽 SUT 返回值喂给 `acc.feed_output(...)`
+
+---
+
+## v0.1.1 — SUT 还原 + ground truth + output_schema 第 7 维（已 commit `df467d5`）
+
+**做了三件事：**
+
+1. **SUT 还原**：三个 SUT 全部从官方 zip 重解，与原版**字节级一致**。前 AI 留下的混乱：
+   - financial 顶层 + 嵌套两份副本（重复占 git 历史）
+   - financial 缺 `src/reports/`（6 个 .py），原因不是有意删，而是 v0.1 的 `.gitignore` 用 `reports/` 这种**无前缀**模式，意外把 SUT 内 `src/reports/` 也排除了 → 修成 `/reports/` 限定根目录后恢复
+   - financial 缺 `.claude/`（前 AI 删了 zip 里的；不重要）
+   - IterativeCoding 本来没改，但 zip 副本缺一份（前 AI 漏存），补上 `AutoGen_IterativeCoding-main.zip`
+2. **`bugs_suspected.md`（ground truth 草稿）**：三 SUT 共 37 条候选故障，按 5 类标签（`app / framework / app-llm-fallback / pure-llm / unknown`）+ H/M/L 严重程度。每条标了"应被发现的信号"对应到覆盖率维度。**用途：作为 pipeline 调参的目标函数**——检出率 / 误报率 / 覆盖率与真实故障数的相关性都按这个表算。
+3. **`coverage.py` 加 `output_schema` 第 7 维**：抓"静默错误"（异常被 except 吞、metrics 全 0、字段值是 "服务繁忙"/None 字符串污染等）——这类故障 `code` / `exception` 维度看不到，因为没异常抛出但语义已经错。权重设 0.2（最高），因为 ground truth 里命中频率最高的就是这类。
+
+**关键决策修正（来自用户纠正）：** 之前我说"诊断器要滤掉 LLM 幻觉"——错。正解是**幻觉触发也要完整记录 + 打 5 类标签**，命题原话"故障报告包含真实故障与**误报**"，幻觉就是"误报"那栏的主要来源，是报告内容不是滤掉的内容。这点已写入 memory，影响后续 diagnoser 设计：每条 violation 必带 `category` 字段（5 类之一）+ `confidence` + `evidence_trace_excerpt`。
+
+**踩坑：**
+- v0.1 commit 把 SUT 同时入 git 平级 + 嵌套两份（前 AI 操作失误），导致 git ls-tree 看上去 financial 有 176 个文件。清理时用 `git add -u` + `git ls-files --deleted` 区分"工作树缺失 vs index 残留"。
+- `.gitignore` 的 `reports/` 没加 `/` 前缀，副作用至少持续了一个 v0.1 周期——加 `/poc_*.py` 同样需要 `/` 前缀。
+
+---
+
+## v0.1 — scaffold（已 commit `648163c`）
 
 **已有组件**
 
