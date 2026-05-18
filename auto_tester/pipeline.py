@@ -21,6 +21,10 @@ from typing import Iterable
 from .runner import TestCase, RunResult, run_case
 from .oracle import check_all, Violation
 from .coverage import TargetSpec, CoverageAccumulator, aggregate_score
+from .sut_shim import (
+    reset_triggers, compat_triggers_snapshot,
+    trigger_to_category, trigger_to_severity,
+)
 
 
 def run_pipeline(cases: Iterable[TestCase],
@@ -32,7 +36,9 @@ def run_pipeline(cases: Iterable[TestCase],
     run_results: list[RunResult] = []
 
     for case in cases:
+        reset_triggers()         # 每个 case 独立 shim trigger 计数
         rr = run_case(case)
+        triggers = compat_triggers_snapshot()
         run_results.append(rr)
         acc.feed(rr.trace.summary())
         acc.feed_events(rr.trace.events)
@@ -44,6 +50,17 @@ def run_pipeline(cases: Iterable[TestCase],
                 rule="case_uncaught_exception", severity="H",
                 category="unknown",  # 后续 diagnose 阶段细化
                 evidence={"type": rr.exception},
+            )))
+        # sut_shim 触发本身就是 oracle 信号——每条 patch 都暗示 SUT 在目标 ag2
+        # 版本上有兼容性 bug。confidence=0.8 因为是"强暗示但非铁证"（shim 也可能
+        # 在 SUT 写法过时但不算 bug 的场景触发）
+        for key, count in triggers.items():
+            all_violations.append((case.name, Violation(
+                rule=f"compat_shim:{key.split(':')[0]}",
+                severity=trigger_to_severity(key),
+                category=trigger_to_category(key),
+                evidence={"trigger": key, "count": count},
+                confidence=0.8,
             )))
 
     cov_report = acc.report()

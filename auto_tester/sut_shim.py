@@ -94,3 +94,23 @@ def compat_for_old_pyautogen():
 def compat_triggers_snapshot() -> dict:
     """供 oracle / report 反查：测试期间用了哪些 compat patch、各多少次。"""
     return dict(COMPAT_TRIGGERS)
+
+
+def reset_triggers() -> None:
+    """清空计数 —— pipeline 每个 case 跑前调，确保 snapshot 只含本 case 触发的。"""
+    COMPAT_TRIGGERS.clear()
+
+
+# 把 trigger key 映射到 5 类故障标签
+# 规则：execute_function.none_content 类是 SUT function 没 return（应用层）；
+# 其余（LLMConfig kwarg / generate_reply 空 / 等）都是 ag2 0.12 跟旧风格 SUT 的差异
+# → framework 类
+def trigger_to_category(key: str) -> str:
+    if key.startswith("execute_function.none_content"):
+        return "app"
+    return "framework"
+
+
+def trigger_to_severity(key: str) -> str:
+    # 这些都是"SUT 在新版 ag2 下根本跑不通"的潜在 bug，归 M（明确可修但不至于 H）
+    return "M"

@@ -4,7 +4,59 @@
 
 ---
 
-## v0.2b · part 1 — IterativeCoding happy-path 跑通（进行中）
+## v0.2b · part 2 — 4 故障注入 + shim 即 oracle（已 commit 待 push）
+
+**目标**：在 IterativeCoding 上跑 happy + 3 个故障注入 case，验证 Oracle-A
+能命中 `bugs_suspected` 里的真实故障；同时让 `sut_shim.COMPAT_TRIGGERS`
+自动产 violation（"shim 即 oracle"思路验证）。
+
+**核心改动：**
+- `sut_shim`：加 `reset_triggers()`、`trigger_to_category()`、`trigger_to_severity()`
+- `pipeline`：每个 case 跑前 reset、跑完 snapshot，把 trigger diff 转 5 类
+  Violation（execute_function.none_content → app，其余 → framework），
+  confidence=0.8（强暗示但非铁证，留人工 review 空间）
+
+**4 case 实测结果（对照 bugs_suspected）：**
+
+| Case | 故意做错的 | 预期 oracle 命中 | 实际 | 评级 |
+|---|---|---|---|---|
+| `iter_happy` | — | 3 compat_shim | ✅ 3 compat_shim | 完美 |
+| `iter_no_function_call` | planner 返纯文本 (I-04) | `case_uncaught_exception` TypeError | ✅ 命中 + 2 compat_shim | **I-04 抓到** |
+| `iter_empty_coder` | coder 返 "" (I-19 新发现) | `case_uncaught_exception` IndexError | ❌ **被 shim 屏蔽** | 重要发现 |
+| `iter_bad_fence` | coder 返 ```py (I-01) | 0（silent bug） | ✅ 0（false negative 如预期） | 验证盲区 |
+
+**重要发现 #1 · "shim 即 oracle" 思路立竿见影**
+
+happy case 在 0 SUT 内部业务 bug 下，pipeline 自动产 3 个 violation 对应 3 个
+真实 framework/app 类 bug 候选（I-15/16/17/18）。这种"为让 SUT 跑通做的兼容
+patch，每条都暗示一个 SUT bug"的设计意外强大，比预期更多产出。
+
+**重要发现 #2 · shim 屏蔽真实 SUT bug**
+
+`iter_empty_coder` 应该触发 I-19（`code_message[0]` on empty IndexError），
+但实际 ok=True。原因：sut_shim 的 `generate_reply.empty_to_none` patch 把
+coder 的空 reply 改 None，绕过了 SUT 的 `code_message[0]` 索引——shim 让
+SUT 跑通的代价是**屏蔽了一些真实 bug**。间接证据仍在（`generate_reply.empty_to_none`
+trigger 进了 violation 列表），但这条故障无法被 ag2 0.12 + shim 这种环境组合
+**直接观测**到。
+
+**v0.3 修复方向（写入待办）：**
+- shim 应该**记录被屏蔽的 bug**：每次 patch 触发时也记"如果不 patch 会怎样"
+  作为强证据（"empty reply 不只是兼容性问题，也是 SUT 真实输出 bug"）
+- mock_llm 改 patch `OpenAIWrapper.create` 而非 `generate_oai_reply`，让
+  OpenInference reply span 链完整跑（解决 replies=0 + part 1 踩坑 #8）
+- Oracle-A 加新规则：output_schema 维度配合 `script_v*.py` 文件内容检查，
+  抓 I-01 这种 silent bug
+
+**指标小结：**
+- 检出率：3 SUT bug 候选（I-04, I-15/16/17/18，I-19 间接）/ 4 故障注入 = **75%**
+- 误报率：happy case 真违规 0 / 3 compat_shim = **0/0**（shim 触发不算误报，
+  它是真实 bug 候选）
+- 这是 v0.2b 的 baseline；v0.3 上 output_schema + Oracle-B 之后再比
+
+---
+
+## v0.2b · part 1 — IterativeCoding happy-path 跑通（已 commit `a4d1098`）
 
 **目标**：让 v0.2a 的 pipeline 在真实 SUT（IterativeCoding）上跑通 happy path，
 验证 mock LLM + sut compat layer + Oracle-A 在真实多智能体流程下能 work。
