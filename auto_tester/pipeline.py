@@ -43,6 +43,23 @@ def run_pipeline(cases: Iterable[TestCase],
         acc.feed(rr.trace.summary())
         acc.feed_events(rr.trace.events)
         acc.feed_code(rr.code_lines)
+        # output_schema oracle：对 SUT 返回值逐条 check spec 里的规则
+        # （accumulator.feed_output 是跨 case 累计、用于覆盖率；这里 per-case
+        # 单独 check 是为了让 violation 能带 case_name 定位到具体哪个 case 违规）
+        if rr.output is not None and spec.output_schema:
+            for rule in spec.output_schema:
+                try:
+                    verdict = rule.check(rr.output)
+                except Exception as e:
+                    verdict = f"rule check raised {type(e).__name__}: {e}"
+                if verdict is not None:
+                    all_violations.append((case.name, Violation(
+                        rule=f"output_schema:{rule.name}",
+                        severity="M", category="app",
+                        evidence={"verdict": verdict, "desc": rule.description},
+                        confidence=0.9,
+                    )))
+            acc.feed_output(rr.output)
         for v in check_all(rr.trace):
             all_violations.append((case.name, v))
         if rr.exception:

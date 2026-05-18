@@ -40,6 +40,7 @@ class RunResult:
     ok: bool                                     # entry 没抛 = True
     duration_sec: float
     trace: TraceCollector
+    output: Any = None                           # entry() 的返回值，喂给 output_schema oracle
     code_lines: dict = field(default_factory=dict)
     exception: str | None = None
     stdout: str = ""
@@ -138,12 +139,13 @@ def run_case(case: TestCase) -> RunResult:
     cov = _start_coverage(case.target_dir)
     start = time.time()
     exc: str | None = None
+    output: Any = None
 
     with TraceCollector() as tc:
         try:
             with contextlib.redirect_stdout(buf_out), contextlib.redirect_stderr(buf_err):
                 with _patch_human_input(case.human_input), _patch_tools(case.tool_mocks):
-                    case.entry()
+                    output = case.entry()
         except SystemExit:
             pass
         except Exception as e:
@@ -154,6 +156,7 @@ def run_case(case: TestCase) -> RunResult:
         ok=(exc is None),
         duration_sec=time.time() - start,
         trace=tc,
+        output=output,
         code_lines=_stop_coverage(cov),
         exception=exc,
         stdout=buf_out.getvalue()[-2000:],

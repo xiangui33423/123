@@ -4,7 +4,58 @@
 
 ---
 
-## v0.2b · part 3 — SUT 3 (simple_autogen) 泛化验证（已 commit 待 push）
+## v0.3 step 1 — output_schema 维度接入 pipeline（已 commit 待 push）
+
+**目标**：补 v0.2b 的 SUT 3 盲区——shim 抓不到 F-04 / F-13 这类业务 bug。
+让 `coverage.OutputSchemaRule`（v0.1.1 写好的规则类）接入 pipeline，对每个
+case 的 SUT 返回值跑 schema check。
+
+**改动（小，3 处）**：
+- `runner.RunResult` 加 `output: Any = None` 字段
+- `runner.run_case`：`output = case.entry()` 而非丢返回值
+- `pipeline.run_pipeline`：每个 case 跑完对 `spec.output_schema` 逐条 check，
+  违规转 Violation（M/app, conf=0.9）；同时 acc.feed_output 用于覆盖率累积
+
+**SUT 3 验证规则**（按 bugs_suspected.md 设计）：
+```python
+OutputSchemaRule.not_all_zero("financial_metrics")            # F-04
+OutputSchemaRule.non_empty("data_analysis")                    # F-13 变体
+OutputSchemaRule.non_empty("investment_advice")                # F-13 变体
+OutputSchemaRule.forbidden_substr("investment_advice",
+    ["服务繁忙", "稍后再试", "服务异常", "None"])              # F-13 主线
+OutputSchemaRule.in_range("financial_metrics.roe", -200, 200)
+# + required + 其他
+```
+
+**SUT 3 实测 (3 case)**：
+
+| Case | 应触发 | 实际 | 评级 |
+|---|---|---|---|
+| `finance_happy_empty_data` | F-04 | ✅ `not_all_zero` 命中 | F-04 抓到 |
+| `finance_llm_busy` (mock 投资顾问"系统服务繁忙") | F-13 forbidden + F-04 | ✅ `forbidden_substr:investment_advice` + `not_all_zero` 双命中 | F-13 + F-04 |
+| `finance_empty_data_analyst` (mock data_analyst 返 "") | F-13 non_empty | ❌ 又被 shim 屏蔽 | 同 SUT 1 I-19 现象 |
+
+**关键发现 · shim 屏蔽 bug 是系统性现象**
+
+SUT 1 (`iter_empty_coder`) 和 SUT 3 (`finance_empty_data_analyst`) **同一个**
+`generate_reply.empty_to_none` patch 屏蔽了**两个不同 SUT 上的两个不同 bug**。
+shim trigger 提供间接证据，但**直接观测路径被切断**。
+
+v0.3 step 1+ 待做：让 shim 在 patch 触发时 raise 一个**额外的 trace event**
+"shim_bypassed: empty reply was None-ified"，让 oracle 能区分"真实 SUT 输出空"
+vs "shim 屏蔽了空"。
+
+**指标累计**：
+- SUT 1 检出率 (4 case)：3/4 = 75%（part 2 数据）
+- SUT 3 检出率 (3 case)：2/3 = 67%（1 个被 shim 屏蔽但有间接证据）
+- 0 误报（happy case 上的 not_all_zero 是真实 F-04 触发，因 fake empty financials）
+- 跨 SUT 通用 oracle 规则**可移植**：output_schema 同一组规则在 IterativeCoding
+  (返回结构不同) 不适用，但 schema check 框架本身可以用 (v0.3 step 2 把 SUT 1
+  也补一组 schema)
+
+---
+
+## v0.2b · part 3 — SUT 3 (simple_autogen) 泛化验证（已 commit `52c4250`）
 
 **目标**：把 v0.2b 的 pipeline + shim + mock_llm 应用到第二个 SUT，验证泛化
 能力 + 看 shim oracle 思路在不同 SUT 风格上的差异。
