@@ -21,7 +21,10 @@ htmlcov/
 # Claude 本地配置 / 权限
 .claude/
 
-# 运行产物
-runs/
-reports/
+# 运行产物（限定仓库根，避免误伤 SUT 里同名目录如 src/reports/、tests/runs/）
+/runs/
+/reports/
 trace_*.json
+
+# 一次性 PoC 脚本
+/poc_*.py
