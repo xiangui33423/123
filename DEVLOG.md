@@ -4,7 +4,56 @@
 
 ---
 
-## v0.2b · part 2 — 4 故障注入 + shim 即 oracle（已 commit 待 push）
+## v0.2b · part 3 — SUT 3 (simple_autogen) 泛化验证（已 commit 待 push）
+
+**目标**：把 v0.2b 的 pipeline + shim + mock_llm 应用到第二个 SUT，验证泛化
+能力 + 看 shim oracle 思路在不同 SUT 风格上的差异。
+
+**成果**：SUT 3 happy path **零修改跑通** —— 没写任何 SUT 3 专用代码，
+直接复用 v0.2a/b 的所有组件。结果 dict 字段齐全，4 个 analyst chat 全过。
+
+**SUT 1 vs SUT 3 对比**：
+
+| | SUT 1 (IterativeCoding) | SUT 3 (simple_autogen) |
+|---|---|---|
+| `LLMConfig.dropped` | 2 (`request_timeout`, `model`) | **0** |
+| `execute_function.none_content` | 1 (`write_settled_plan`) | **0** |
+| `generate_reply.empty_to_none` | 0 (没触发) | 1 |
+| 总 shim trigger | 3 | 1 |
+| 真崩 | I-04 TypeError | 没崩过 |
+
+**重要发现 · "shim 即 oracle" 思路有边界**
+
+SUT 3 是题目方**现写的简化版**，遵循较新的 ag2 风格，所以 shim 几乎不触发。
+SUT 1 是 pyautogen 0.2.x 时代的老项目，shim 大量触发——这恰好暴露了
+**"shim 即 oracle" 主要捕捉的是"老风格 SUT 在新 ag2 上的兼容性问题"，
+不是 SUT 业务逻辑 bug**。
+
+对 SUT 3 这种"工程整洁但有静默故障"的 SUT，shim 抓不到关键 bug 类型：
+- **F-01 / F-03 / F-04**：metrics 全 0 但 exception 被 except 吞 → 需要
+  `output_schema` 维度（not_all_zero rule）抓
+- **F-13**：LLM 返回 "服务繁忙" 污染下游 → 需要 Oracle-C LLM judge + 输出
+  长度/语义检查
+- **F-06**：`last_message()['content']` 为 None 污染下游 f-string → 需要
+  Oracle-A 加一条"agent reply content 不应为 None"规则
+
+**v0.3 接续目标**（顺序按价值/难度）：
+1. **output_schema 维度接入 pipeline**（coverage.py 已有规则类型 + accumulator，
+   需要在 pipeline 里调 `acc.feed_output(result)` —— 把 SUT 返回值喂进去）
+2. **加一条 Oracle-A 规则**：`reply_content_not_none`（用 trace.events 里的
+   reply event 检查）—— 抓 F-06
+3. **mock_llm 改 patch 点**到 `OpenAIWrapper.create`：让 OpenInference reply
+   span 真采到，覆盖率 transition/agent 维度恢复
+4. **Oracle-C / DeepEval 接入**：v0.4
+
+**指标小结（baseline）**：
+- SUT 1 检出率（4 个自造故障）：3/4 = **75%**
+- SUT 3 检出率（happy only）：N/A（还没注入故障）
+- 0 误报（happy path 没真违规）
+
+---
+
+## v0.2b · part 2 — 4 故障注入 + shim 即 oracle（已 commit `63b7859`）
 
 **目标**：在 IterativeCoding 上跑 happy + 3 个故障注入 case，验证 Oracle-A
 能命中 `bugs_suspected` 里的真实故障；同时让 `sut_shim.COMPAT_TRIGGERS`
