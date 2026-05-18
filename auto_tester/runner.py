@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import sys
 import time
 import unittest.mock as mock
@@ -47,16 +48,33 @@ class RunResult:
 
 @contextlib.contextmanager
 def _patch_human_input(reply: Any):
-    """mock builtins.input + ConversableAgent.get_human_input。"""
+    """mock builtins.input + ConversableAgent.get_human_input。
+
+    重要约定：ag2 reply chain 中 `check_termination_and_human_reply` 优先级高于
+    `generate_function_call_reply` / `generate_oai_reply`。
+    - human input 返 "exit" → 立刻终止 chat（function_call 永远没机会执行）
+    - human input 返 ""    → 让 chain 继续走 function_call → tool → LLM
+    - human input 返其他文本 → 用作 reply 继续 chat
+
+    所以 mock 时调用方需要精确控制序列：每个 chat 中需要 function_call 执行的
+    那一轮用 ""，要终止 chat 时用 "exit"。
+    fallback 取序列末尾元素（多半是 "exit"）。"""
     seq = [reply] if isinstance(reply, str) else list(reply)
     it = iter(seq)
-    fallback = seq[-1] if seq else "exit"
+    fallback = seq[-1] if seq else ""
+    _stats = {"i": 0, "used": []}
 
     def _next(*_a, **_kw):
+        _stats["i"] += 1
         try:
-            return next(it)
+            v = next(it)
         except StopIteration:
-            return fallback
+            v = fallback
+        _stats["used"].append(v)
+        if os.environ.get("AUTO_TESTER_DEBUG"):
+            import sys as _s
+            _s.__stderr__.write(f"[input #{_stats['i']}] → {v!r}\n")
+        return v
 
     with mock.patch("builtins.input", side_effect=_next):
         try:

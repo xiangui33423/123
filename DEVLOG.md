@@ -4,7 +4,64 @@
 
 ---
 
-## v0.2a — oracle-centric 重组 + 最小端到端 pipeline（已 commit，待 push）
+## v0.2b · part 1 — IterativeCoding happy-path 跑通（进行中）
+
+**目标**：让 v0.2a 的 pipeline 在真实 SUT（IterativeCoding）上跑通 happy path，
+验证 mock LLM + sut compat layer + Oracle-A 在真实多智能体流程下能 work。
+
+**成果**：1 个 case 完整跑完，`ok=True, violations=0, tool_calls=1, duration=0.5s`。
+write_settled_plan function 被 ag2 0.12 正确 execute、`MasterPlan.txt` 写入磁盘、
+3 个 AssistantAgent 构造成功。
+
+**新增/改文件**：
+- **新** `auto_tester/mock_llm.py`：patch `ConversableAgent.generate_oai_reply`，
+  按 `agent.name` 派发固定 reply 序列。**关键**：不在 replies dict 里的 agent
+  返 `(False, None)` 让 ag2 reply chain 继续，否则会接管 user_proxy 的
+  function_call 自动执行路径
+- **新** `auto_tester/sut_shim.py`：测试方案对老 pyautogen 0.2.x SUT 的运行时
+  兼容层。3 个 patch：
+  1. `LLMConfig.__init__` 自动丢弃 unknown kwargs（如 `request_timeout` / `model`）
+  2. `ConversableAgent.generate_reply` 返 `""` 时改返 `None`（0.12 严格校验拒绝空 content）
+  3. `ConversableAgent.execute_function` content=None 时改占位字符串
+  每条 patch 触发计数写入 `COMPAT_TRIGGERS` —— **shim 本身就是潜在 oracle 来源**：
+  每次 patch 触发都暗示一个 SUT bug
+- **新** `poc_smoke_iter.py`（不入 git）：IterativeCoding happy-path smoke
+- **改** `auto_tester/runner.py`：
+  - `_patch_human_input` 的 fallback 从 `"exit"` 改 `seq[-1]`，让 case 自己控制
+    序列末尾值（"" 让 chain 继续 vs "exit" 终止）
+  - 加 `AUTO_TESTER_DEBUG` 环境变量打印每次 input 消费，调试用
+
+**踩坑（依次发现 + 修复，每条都对应一个 SUT bug 候选）**：
+1. **AUTOGEN_USE_DOCKER 默认开**：ag2 0.12 `code_execution_config` 没显式
+   `use_docker=False` 时构造就要 docker → SUT 构造直接挂。环境变量 `=0` 绕过。
+   **bugs_suspected I-15 候选**（framework）
+2. **`request_timeout` kwarg 不再认**：SUT `IterativeTools.py:30` 硬编码。
+   **I-16 候选**（framework）
+3. **`model` 顶层 kwarg 不再认**：SUT 硬编码。**I-17 候选**（framework）
+4. **mock_llm 接管 user_proxy 的 function_call 执行路径**：mock 默认对所有 agent
+   生效，user_proxy 也被替换 → function_map 永远不被调。**这不是 SUT bug，是
+   mock 设计错**——修：mock 只对 replies dict 里的 agent 生效
+5. **`check_termination_and_human_reply` 优先级高于 `generate_function_call_reply`**：
+   human input 返 "exit" 立刻终止 chat，function_call 永远没执行机会。
+   修：让 mock human input 在需要 function 执行的轮次返 ""
+6. **`generate_reply` 返空字符串被 ag2 0.12 拒绝**：
+   `_default_auto_reply=""` + 0.12 严格 send() 校验。shim 把 `""` 改 `None`
+7. **`write_settled_plan` 没 `return`**：function result content=None → send 失败。
+   shim 把 None content 改占位字符串。**I-18 候选**（app）
+8. **OpenInference 没采到 reply span**：mock_llm 把 generate_oai_reply 整个换掉，
+   覆盖了 OpenInference 的 hook 链。**v0.2c 修**：mock_llm 改 patch 更低层
+   `OpenAIWrapper.create`，让 OpenInference reply 链完整跑
+
+**v0.2b 待做（part 2）：**
+- 4 个故障注入 case：触发 I-02 (max() 空) / I-03 (input[0]) / I-04 (planner 跳
+  function_call) / I-01 (```py 切片硬编码) —— 看 Oracle-A 命中哪些
+- 把 `sut_shim.COMPAT_TRIGGERS` 接入 pipeline report，让"shim 触发情况"作为
+  额外 oracle 信号（自动产出 framework 类 bug 候选）
+- 把 OpenInference 兼容修一下，让 reply span 真采到
+
+---
+
+## v0.2a — oracle-centric 重组 + 最小端到端 pipeline（已 commit `cbcc8bd`）
 
 **重新设计方案的动机：** v0.1 铺的"覆盖率 6 维加权 → 单 score"思路抓错了重点：题目难点不是"怎么收 trace"，是"LLM 系统没有可写 `assert x == expected` 的 oracle"。新方案以 **3 类 Oracle 并行 + 3 类覆盖率分开看** 为中心，**不做单一加权 score**。
 
