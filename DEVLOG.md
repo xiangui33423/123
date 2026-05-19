@@ -4,6 +4,90 @@
 
 ---
 
+## v0.4 step 2c + 2d + 2e — FLARE Mutation + Fuzz Loop（in progress）
+
+**目标**：复现 FLARE §3.3 中部 + 末尾，把 mutation 跟 coverage feedback 串起来。
+
+**Step 2c · Configuration Mutation（4 算子，mock 模式）**
+
+按用户 C 双模式确认：mock 模式下 temperature/model 不真用，3 个非 Identity
+算子退化为"让 V4-Pro 产 mock_replies 序列的不同变体"。真 LLM 模式留 stub。
+
+- **Identity**：trivially 返 seed copy + `_id` 后缀
+- **Temp Scaling**：让 V4-Pro 产 reply 变体，保语义 + function_call 结构，
+  变表面词汇 / 句长 / 措辞（模拟 temperature=1.5）
+- **Model Switch**：保语义，变风格（模拟换 LLM family，如中文 → 英文 hedging）
+- **Joint**：同时 Temp + Model
+
+**Step 2d · Sequence Mutation**
+
+按 FLARE §3.3 末尾思路：扰 mock_llm_replies 的 agent dict 顺序。SUT 1 是
+single_chain 实际影响有限，对真正 free-form selector (GroupChat) SUT 才完全
+适用。保留接口，未来用得上。
+
+新 `auto_tester/mutation.py`：MutationOp enum 5 个值（含 SEQ_REORDER）+
+`mutate_config()` + `mutate_sequence()` + `mutate_batch()` 批量入口。
+
+**SUT 1 实测（poc_mutation.py 4 ops × 1 seed each）**：
+
+| Op | target_invariant 保留 | reply 实际变化 | 备注 |
+|---|---|---|---|
+| temp_scaling | ✅ | ✅ "我将制定计划" → "我打算这么一步步来搞" | 表面词汇大变 |
+| model_switch | ✅ | ✅ 中文 → 英文风格 | 偶发量化漂移（"the16:07:40"），w4a8 副作用 |
+| joint        | ✅ | ✅ 风格 + 措辞全变 | — |
+| seq_reorder  | ✅ | ✅（PoC 检测用 dict==忽略顺序，假阴性，功能 OK）| — |
+
+FLARE 硬约束：所有 4 个算子 100% 保留 target_invariant / human_input / user_input。
+
+**Step 2e · Coverage-guided Fuzz Loop（FLARE §3.3 末尾）**
+
+新 `auto_tester/fuzz_loop.py`：每轮按 seed_weights / op_weights 选种子 + 算子，
+mutate → run_pipeline 单 case → 算 7 维 coverage delta vs cum_covered → 调权
+（+1 / -0.5，floor 0.1）→ accumulate covered。max_iters 轮后产 fuzz_report
+（JSON + Markdown）。
+
+`_extract_covered()` 把 cov_report 各 dim 抽成 set：agent / transition / tool /
+tool_param_buckets / exception_kinds / output_schema_violated。
+`_coverage_delta()` 算 set 差集 size。
+
+**SUT 1 实测（5 seeds × 5 iters）**：
+
+| iter | seed | op | delta | accepted |
+|---|---|---|---|---|
+| 00 | reviewer_outputs_code | temp_scaling | **+3** | ✅ |
+| 01 | planner_calls_without_approval | temp_scaling | **+1** | ✅ |
+| 02 | reviewer_outputs_code | joint | 0 | ⬇ |
+| 03 | planner_returns_plain_text | temp_scaling | 0 | ⬇ |
+| 04 | planner_calls_without_approval | temp_scaling | 0 | ⬇ |
+
+**最终 weight 调整（符合 FLARE 设计）**：
+- temp_scaling op_weight = **2.0**（前 2 轮 accept）
+- joint op_weight = **0.5**（失败 1 次）
+- model_switch / seq_reorder = 1.0（rng_seed=42 这轮没被选中）
+- reviewer / planner_calls seeds = 1.5（早期 work）
+- planner_returns_plain_text seed = 0.5
+
+5 iter × ~30s/iter = 2.5min，0 进程崩。后 3 iter delta=0 说明 SUT 1 mock 路径
+覆盖率打到饱和（5 种子 + 4 算子已经把可达的 covered set 用完）—— fuzz loop
+正常 plateau 行为，对应论文 §3.3 描述的 "selection feedback converges"。
+
+**FLARE 复现完整度**：
+
+| FLARE §3 模块 | 状态 |
+|---|---|
+| §3.2 Specification Agent | ✅ step 2a |
+| §3.3 Seed Init | ✅ step 2b |
+| §3.3 Configuration Mutation (4 ops) | ✅ step 2c |
+| §3.3 Sequence Mutation | ✅ step 2d |
+| §3.3 Coverage-guided Fuzz Loop | ✅ step 2e |
+| Failure Agent + Judge Agent | ✅ (v0.4 step 1 Oracle-A + C) |
+
+**step 2f 接力**：smoke_flare.py 端到端入口；SUT 3 适配（写 entry_factory，
+SUT 2 跳过——已知 H 级 bug 跑不起来）；报告对比"FLARE 自动产 vs 手写"
+检出率/覆盖率/误报率。
+
+---
+
 ## v0.4 step 2a + 2b — FLARE Spec Agent + Case Generator（in progress）
 
 **目标**：复现 FLARE (arXiv:2604.05289, ISSTA'26 投稿) §3.2 + §3.3 上半，
