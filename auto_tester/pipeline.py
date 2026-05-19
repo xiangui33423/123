@@ -21,6 +21,7 @@ from typing import Iterable
 from .runner import TestCase, RunResult, run_case
 from .oracle import check_all, Violation
 from .coverage import TargetSpec, CoverageAccumulator, aggregate_score
+from .mas_ir import StaticDiagnostic
 from .sut_shim import (
     reset_triggers, compat_triggers_snapshot, bypass_log_snapshot,
     trigger_to_category, trigger_to_severity,
@@ -28,12 +29,33 @@ from .sut_shim import (
 from .trace import Event
 
 
+def _static_diagnostic_to_violation(d: StaticDiagnostic) -> Violation:
+    """MAS-IR StaticDiagnostic → oracle.Violation。category 用 'framework'
+    (大多是 config 类) 或 'app' (blocking_input 这种业务逻辑)。"""
+    if d.rule in ("blocking_input_in_speaker_selector",):
+        category = "app"
+    else:
+        category = "framework"
+    ev = dict(d.evidence)
+    ev.update({"file": d.loc.file, "line": d.loc.line, "msg": d.message})
+    if d.bug_id_hint:
+        ev["bug_id_hint"] = d.bug_id_hint
+    return Violation(
+        rule=f"static_lint:{d.rule}",
+        severity=d.severity,
+        category=category,
+        evidence=ev,
+        confidence=1.0,     # AST 确定性结果,不像 LLM judge
+    )
+
+
 def run_pipeline(cases: Iterable[TestCase],
                  spec: TargetSpec | None = None,
                  out_dir: str = "runs",
                  *,
                  enable_oracle_c: bool = False,
-                 sut_desc: str = "") -> dict:
+                 sut_desc: str = "",
+                 static_diagnostics: list[StaticDiagnostic] | None = None) -> dict:
     """跑端到端 pipeline。
 
     enable_oracle_c=True 时会对每个 case 调 V4-Pro 做 LLM-as-judge，需要
@@ -120,6 +142,12 @@ def run_pipeline(cases: Iterable[TestCase],
             for v in c_results:
                 all_violations.append((case.name, v))
 
+    # 把 MAS-IR 静态分析 diagnostic 转 Violation 一次性 append（per-SUT,不分 case）
+    # 用 sentinel case name '<static>',与运行 case 区分,避免和 case-level violation 计数搞混
+    if static_diagnostics:
+        for d in static_diagnostics:
+            all_violations.append(("<static>", _static_diagnostic_to_violation(d)))
+
     cov_report = acc.report()
     score = aggregate_score(cov_report)
 
@@ -130,6 +158,7 @@ def run_pipeline(cases: Iterable[TestCase],
     def _src(rule: str) -> str:
         if rule.startswith("compat_shim:"):    return "shim_trigger"
         if rule.startswith("output_schema:"):  return "output_schema"
+        if rule.startswith("static_lint:"):    return "static_lint"
         if rule.startswith("oracle_c"):        return "oracle_c"
         if rule == "case_uncaught_exception":  return "exception"
         return "oracle_a"

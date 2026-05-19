@@ -12,17 +12,28 @@ mock：
 - 4 个 analyst 的 LLM
 - user_proxy 不 mock (NEVER 模式自己跑)
 """
+import contextlib
 import os
 import sys
 import unittest.mock as mk
 
 import pandas as pd
 
+from auto_tester.config import for_target
 from auto_tester.mock_llm import mock_llm
 from auto_tester.sut_shim import compat_for_old_pyautogen
 from auto_tester.runner import TestCase
 from auto_tester.pipeline import run_pipeline
 from auto_tester.coverage import TargetSpec, OutputSchemaRule
+
+
+@contextlib.contextmanager
+def _mock_llm_if_mock_mode(mode: str, replies: dict):
+    if mode == "mock":
+        with mock_llm(replies, fallback="(no more)"):
+            yield
+    else:
+        yield
 
 
 SUT_DIR = "autogen-financial-analysis-main/simple_autogen"
@@ -42,7 +53,14 @@ def _fake_yf_data():
     }
 
 
-def _make_entry(replies: dict):
+def _make_entry(replies: dict, mode: str | None = None):
+    """mode: 'mock' | 'real'。默认读 AUTO_TESTER_MODE 环境变量；缺省 'mock'。
+    real 模式跳过 mock_llm、直接覆盖 SimpleAutoGenSystem.llm_config 为 for_target() V4-Flash。
+    fake yfinance data 在两种模式都注入（避免网络 + 触发 F-04 路径）。"""
+    mode = (mode or os.environ.get("AUTO_TESTER_MODE", "mock")).lower()
+    if mode not in ("mock", "real"):
+        raise ValueError(f"AUTO_TESTER_MODE must be mock|real, got {mode!r}")
+
     def _entry():
         os.environ.setdefault("AUTOGEN_USE_DOCKER", "0")
         sys.path.insert(0, SUT_DIR)
@@ -52,10 +70,13 @@ def _make_entry(replies: dict):
         from simple_autogen_system import SimpleAutoGenSystem, SimpleDataCollector
 
         with compat_for_old_pyautogen(), \
-             mock_llm(replies, fallback="(no more)"), \
+             _mock_llm_if_mock_mode(mode, replies), \
              mk.patch.object(SimpleDataCollector, "collect_stock_data",
                              return_value=_fake_yf_data()):
             sys_instance = SimpleAutoGenSystem(openai_api_key="fake-key-for-test")
+            if mode == "real":
+                # 覆盖 SUT 内 hardcoded gpt-3.5-turbo 配置，让 4 个 analyst 真调 V4-Flash
+                sys_instance.llm_config = for_target()
             result = sys_instance.analyze_stock("AAPL")
             import sys as _s
             _s.__stderr__.write(f"[result keys] {sorted(result.keys())}\n")
@@ -135,8 +156,15 @@ SUT3_DESC = (
 
 
 if __name__ == "__main__":
-    print(">>> v0.3 smoke: SUT 3 + output_schema oracle 接入")
-    report = run_pipeline(cases, spec=sut3_spec, out_dir="runs/v03_finance")
+    from auto_tester.mas_ir import build_mas_ir, run_all_passes
+    _mode = os.getenv("AUTO_TESTER_MODE", "mock").lower()
+    _out = "runs/v03_finance" if _mode == "mock" else "runs/v05_real_finance"
+    print(f">>> v0.3 smoke: SUT 3 + output_schema oracle 接入 · mode={_mode}")
+    _ir = build_mas_ir(SUT_DIR)
+    _static = run_all_passes(_ir)
+    print(f">>> MAS-IR: {len(_ir.agents)} agents, {len(_static)} static diagnostics")
+    report = run_pipeline(cases, spec=sut3_spec, out_dir=_out,
+                          static_diagnostics=_static)
     print()
     print("=" * 60)
     print(f"cases run   : {report['n_cases']}")
@@ -155,4 +183,4 @@ if __name__ == "__main__":
     for v in report["violations"]:
         print(f"  · {v['case']:20} · {v['rule']:50} "
               f"({v['severity']}/{v['category']}, conf={v['confidence']})")
-    print(f"\nfull report -> runs/v02b_finance/{{report.json, report.md}}")
+    print(f"\nfull report -> {_out}/{{report.json, report.md}}")

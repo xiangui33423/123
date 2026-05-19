@@ -55,9 +55,14 @@ def get_config(backend: str | None = None,
 
 def for_target(role: str = "main") -> dict:
     """被测系统 (SUT) 用的配置。命题指定 DeepSeek V4 flash + qwen2.5-coder:7b 本地。
-    默认 sii_flash，环境变量 TARGET_LLM_BACKEND 可覆盖（如改 ollama 走本地 qwen）。"""
+    默认 sii_flash，环境变量 TARGET_LLM_BACKEND 可覆盖（如改 ollama 走本地 qwen）。
+
+    **必须显式传 model / api_key / base_url**——否则 get_config 内部 fallback 会读
+    TESTER_LLM_MODEL 等 tester 侧 env，让 TARGET 配置串到 TESTER 端（model 名漏）。
+    real 模式跑 SUT 时这条 bug 直接 404，mock 模式因为 mock_llm 拦截永远发现不了。"""
     backend = os.getenv("TARGET_LLM_BACKEND", "sii_flash")
     return get_config(backend=backend,
+                      model=os.getenv("TARGET_LLM_MODEL"),
                       api_key=os.getenv("TARGET_LLM_API_KEY"),
                       base_url=os.getenv("TARGET_LLM_BASE_URL"))
 
@@ -67,6 +72,7 @@ def for_tester(role: str = "judge") -> dict:
     默认 sii_pro，环境变量 TESTER_LLM_BACKEND 可覆盖。"""
     backend = os.getenv("TESTER_LLM_BACKEND", "sii_pro")
     return get_config(backend=backend,
+                      model=os.getenv("TESTER_LLM_MODEL"),
                       api_key=os.getenv("TESTER_LLM_API_KEY"),
                       base_url=os.getenv("TESTER_LLM_BASE_URL"))
 

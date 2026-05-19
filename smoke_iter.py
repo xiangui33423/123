@@ -11,16 +11,42 @@
                            → silent: script_v1.py 内容被错切，oracle 当前
                            抓不到（验证 false negative，v0.3 output_schema 修）
 """
+import contextlib
 import os
 import sys
 import tempfile
 from pathlib import Path
 
+from auto_tester.config import for_target
 from auto_tester.mock_llm import mock_llm
 from auto_tester.sut_shim import compat_for_old_pyautogen
 from auto_tester.runner import TestCase
 from auto_tester.pipeline import run_pipeline
 from auto_tester.coverage import TargetSpec, OutputSchemaRule
+
+
+@contextlib.contextmanager
+def _mock_llm_if_mock_mode(mode: str, replies: dict):
+    """mock 模式包 mock_llm；real 模式 no-op，让 ag2 真调 for_target() 后端。"""
+    if mode == "mock":
+        with mock_llm(replies, fallback="(no more)"):
+            yield
+    else:
+        yield
+
+
+def _build_gpt_cfg(mode: str) -> dict:
+    """mock 模式给 fake-key（被 mock_llm 拦截不真调）；real 走 for_target() V4-Flash。"""
+    if mode == "real":
+        cfg = for_target()
+        # SUT 的 IterativeCoding 默认 temperature=0 / seed=42；real 模式也保留以求复现度
+        cfg["temperature"] = 0.0
+        cfg["seed"] = 42
+        return cfg
+    return {
+        "config_list": [{"model": "gpt-3.5-turbo", "api_key": "fake-key"}],
+        "timeout": 60, "seed": 42, "temperature": 0,
+    }
 
 
 SUT_DIR = "AutoGen_IterativeCoding-main"
@@ -35,8 +61,16 @@ _HAPPY_FC = {
 }
 
 
-def _make_entry(replies: dict):
-    """每个 case 用不同 reply 包；其他通用部分（tmpd / shim / gpt_cfg）共享。"""
+def _make_entry(replies: dict, mode: str | None = None):
+    """每个 case 用不同 reply 包；其他通用部分（tmpd / shim / gpt_cfg）共享。
+
+    mode: 'mock' | 'real'。默认读 AUTO_TESTER_MODE 环境变量；缺省 'mock'。
+    real 模式跳过 mock_llm 并用 for_target() 注入真 V4-Flash 配置——给最终交付时
+    sanity check 用，**replies 参数在 real 模式被忽略**。
+    """
+    mode = (mode or os.environ.get("AUTO_TESTER_MODE", "mock")).lower()
+    if mode not in ("mock", "real"):
+        raise ValueError(f"AUTO_TESTER_MODE must be mock|real, got {mode!r}")
 
     def _entry():
         os.environ.setdefault("AUTOGEN_USE_DOCKER", "0")
@@ -57,11 +91,8 @@ def _make_entry(replies: dict):
         cwd = os.getcwd()
         os.chdir(tmpd)
         try:
-            gpt_cfg = {
-                "config_list": [{"model": "gpt-3.5-turbo", "api_key": "fake-key"}],
-                "timeout": 60, "seed": 42, "temperature": 0,
-            }
-            with compat_for_old_pyautogen(), mock_llm(replies, fallback="(no more)"):
+            gpt_cfg = _build_gpt_cfg(mode)
+            with compat_for_old_pyautogen(), _mock_llm_if_mock_mode(mode, replies):
                 p = IterativeCoding(gpt_cfg)
                 p.n_code_iterations = 1
                 p.setProjectDir("IterCode_Projects/")
@@ -221,11 +252,19 @@ SUT1_DESC = (
 
 if __name__ == "__main__":
     import os as _os
+    from auto_tester.mas_ir import build_mas_ir, run_all_passes
     enable_c = _os.getenv("AUTO_TESTER_ORACLE_C") == "1"
+    _mode = _os.getenv("AUTO_TESTER_MODE", "mock").lower()
+    _out = "runs/v03_iter_full" if _mode == "mock" else "runs/v05_real_iter"
     print(f">>> v0.3 smoke: IterativeCoding × 4 cases + output_schema oracle"
-          f"{' + Oracle-C (V4-Pro LLM-judge)' if enable_c else ''}")
-    report = run_pipeline(cases, spec=sut1_spec, out_dir="runs/v03_iter_full",
-                          enable_oracle_c=enable_c, sut_desc=SUT1_DESC)
+          f"{' + Oracle-C (V4-Pro LLM-judge)' if enable_c else ''} · mode={_mode}")
+    # MAS-IR 静态分析:per-SUT 跑一次,产 StaticDiagnostic 喂 pipeline 当新 violation source
+    _ir = build_mas_ir(SUT_DIR)
+    _static = run_all_passes(_ir)
+    print(f">>> MAS-IR: {len(_ir.agents)} agents, {len(_static)} static diagnostics")
+    report = run_pipeline(cases, spec=sut1_spec, out_dir=_out,
+                          enable_oracle_c=enable_c, sut_desc=SUT1_DESC,
+                          static_diagnostics=_static)
     print()
     print("=" * 60)
     print(f"cases run     : {report['n_cases']}")
@@ -251,4 +290,4 @@ if __name__ == "__main__":
             print(f"    (none)")
         for v in by_case[case_name]:
             print(f"    · {v['rule']:50} ({v['severity']}/{v['category']}, conf={v['confidence']})")
-    print(f"\nfull report -> runs/v02b_iter_full/{{report.json, report.md}}")
+    print(f"\nfull report -> {_out}/{{report.json, report.md}}")

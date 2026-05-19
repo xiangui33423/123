@@ -33,6 +33,7 @@ from pathlib import Path
 from auto_tester.spec_agent import analyze_spec, load_sut_files
 from auto_tester.case_generator import generate_cases
 from auto_tester.fuzz_loop import fuzz_loop
+from auto_tester.mas_ir import build_mas_ir, run_all_passes, diagnostics_to_dict
 
 # 复用 smoke_iter / smoke_finance 里的 SUT 适配器（_make_entry）+ spec + desc
 from smoke_iter import _make_entry as _make_entry_sut1, SUT1_DESC, sut1_spec
@@ -71,16 +72,37 @@ def run_flare(sut_key: str = "sut1",
     if sut_key not in SUT_REGISTRY:
         raise ValueError(f"unknown SUT {sut_key!r}; choose from {list(SUT_REGISTRY)}")
     reg = SUT_REGISTRY[sut_key]
-    out_root = Path(f"runs/v04_flare_{sut_key}")
+    mode = os.environ.get("AUTO_TESTER_MODE", "mock").lower()
+    # mock 与 real 数据分目录落盘，避免互相覆盖（mock 是 fuzz 主体、real 是 sanity）
+    out_subdir = f"runs/v04_flare_{sut_key}" if mode == "mock" else f"runs/v05_real_{sut_key}"
+    out_root = Path(out_subdir)
     out_root.mkdir(parents=True, exist_ok=True)
 
     print(f"=== FLARE end-to-end on {sut_key} ===")
+    print(f"  mode:    {mode}")
     print(f"  root:    {reg['root']}")
     print(f"  n_seeds: {n_seeds}    max_iters: {max_iters}    oracle_c: {enable_oracle_c}")
     print()
 
+    # Step 0 · MAS-IR 静态分析（编译原理多 pass)——产 StaticDiagnostic 喂下游
+    print("[0/4] mas_ir: AST → MAS-IR → 多 pass 静态分析 ...")
+    ir = build_mas_ir(reg["root"])
+    static_diags = run_all_passes(ir)
+    (out_root / "mas_ir_diagnostics.json").write_text(
+        json.dumps(diagnostics_to_dict(static_diags), ensure_ascii=False, indent=2),
+        encoding="utf-8")
+    print(f"      → {len(ir.agents)} agents, {len(ir.tool_functions)} tool fns, "
+          f"{len(static_diags)} static diagnostics")
+    if static_diags:
+        for d in static_diags[:6]:
+            print(f"        · {d.severity} {d.rule:42} @ {d.loc}"
+                  + (f" [→{d.bug_id_hint}]" if d.bug_id_hint else ""))
+        if len(static_diags) > 6:
+            print(f"        ... {len(static_diags) - 6} more")
+    print()
+
     # Step 1 · spec_agent
-    print("[1/3] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...")
+    print("[1/4] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...")
     files = load_sut_files(reg["root"])
     spec = analyze_spec(reg["desc"], files)
     (out_root / "spec.json").write_text(
@@ -90,7 +112,7 @@ def run_flare(sut_key: str = "sut1",
     print()
 
     # Step 2 · case_generator
-    print(f"[2/3] case_generator: SpecJSON → {n_seeds} 个 seed CaseConfig ...")
+    print(f"[2/4] case_generator: SpecJSON → {n_seeds} 个 seed CaseConfig ...")
     seeds = generate_cases(reg["desc"], spec, n_cases=n_seeds)
     (out_root / "seeds.json").write_text(
         json.dumps(seeds, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -101,7 +123,7 @@ def run_flare(sut_key: str = "sut1",
     print()
 
     # Step 3 · fuzz_loop
-    print(f"[3/3] fuzz_loop: {max_iters} 轮 coverage-guided fuzz ...")
+    print(f"[3/4] fuzz_loop: {max_iters} 轮 coverage-guided fuzz ...")
     report = fuzz_loop(
         seeds=seeds,
         sut_spec=reg["spec"],
@@ -109,6 +131,7 @@ def run_flare(sut_key: str = "sut1",
         sut_desc=reg["desc"],
         max_iters=max_iters,
         enable_oracle_c=enable_oracle_c,
+        static_diagnostics=static_diags,    # MAS-IR pass 结果注入第 0 iter
         out_dir=str(out_root / "fuzz"),
         rng_seed=42,
     )
@@ -135,6 +158,10 @@ if __name__ == "__main__":
 
     if not os.getenv("TESTER_LLM_API_KEY"):
         print("ERROR: TESTER_LLM_API_KEY 未设置。先 `source scripts/activate_sii.sh`")
+        sys.exit(1)
+    if os.environ.get("AUTO_TESTER_MODE", "mock").lower() == "real" \
+            and not os.getenv("TARGET_LLM_API_KEY"):
+        print("ERROR: AUTO_TESTER_MODE=real 需要 TARGET_LLM_API_KEY。先 `source scripts/activate_sii.sh`")
         sys.exit(1)
 
     run_flare(sut, n_seeds=n_seeds, max_iters=max_iters,
