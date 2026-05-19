@@ -4,6 +4,81 @@
 
 ---
 
+## v0.5 step 2 — 跨学科方法论补调研（编译原理 / SE / HCI）（docs-only commit）
+
+**目标**：v0.3 step 4 第一轮调研偏 LLM agent 测试这条线，命题原话 "综合运用智能体、
+软件工程、人机交互等领域知识 / 修读软件工程、编译原理或软件测试" 要求的三个传统学科
+没系统挖。这一轮专门补，找跨学科创新点。
+
+**产出**：`docs/跨学科调研.md`（~23KB）—— 三方向 SOTA 论文 + 经典理论 + 工具盘点 + 候选打包建议。
+
+**核心发现（按对本课题的 ROI 排序）**:
+
+1. ⭐⭐⭐ **Anthropic Agentic PBT** (NeurIPS'25 Workshop, [arXiv:2510.09907](https://arxiv.org/abs/2510.09907))
+   —— **几乎就是 v0.4 step 2 generator 的现成模板**。6 步 pipeline（Analyze →
+   Understand → Propose properties → Write tests → Execute+triage → Report），
+   100 个 Python 包上 56% 有效 bug，已修复 NumPy 等真实仓库 bug。和 FLARE 比更轻量，
+   纯 markdown prompt 驱动。**对照远程 v0.4 step 2a-2f 已实现的 FLARE 路线**：
+   两条路其实**互补**，FLARE 走 spec → space → fuzz 重型路径；Anthropic PBT 走
+   property-driven 轻型路径。我们可以**两者混合**：Anthropic PBT 思路给 spec_agent
+   补一层 "property inference" step
+
+2. ⭐⭐ **MORTAR** ([arXiv:2412.15557](https://arxiv.org/abs/2412.15557)) ——
+   multi-turn metamorphic testing for LLM dialogue 的 SOTA。3 步（建 KG 基线 →
+   施加扰动 → 比对响应一致性）—— **直接对应我们 Oracle-B 计划**
+
+3. ⭐⭐ **AdverTest** ([arXiv:2602.08146](https://arxiv.org/abs/2602.08146)) ——
+   Dual-agent 对抗 mutation testing：Test Generator vs Mutant Generator 双向反馈。
+   Defects4J +8.56% fault detection。**和远程刚做完的 fuzz_loop + mutation
+   并行参考**
+
+4. **Daikon-style invariant mining** —— 经典 Ernst 2001 工作 + RunVS LLM 版。
+   **MAS 上的应用调研里没看到论文做过** → 真正的差异化点。可以做：跑 happy path
+   N 次 → 自动 mine invariant → 反向当 Oracle-A 新规则
+
+5. **SliceMate** ([arXiv:2507.18957](https://arxiv.org/abs/2507.18957)) +
+   **ARISE** ([arXiv:2605.03117](https://arxiv.org/abs/2605.03117)) ——
+   LLM agent 做 program slicing；可以升级故障归因（不靠 LLM judge）
+
+**对当前项目方向的核对**（v0.4 step 2a-2f 完成后）:
+
+| 命题/学科要求 | 项目现状 | 调研建议 |
+|---|---|---|
+| "测试用例生成" 命题硬要求 | ✅ FLARE 风格 spec_agent + case_generator + fuzz_loop（远程 v0.4 step 2a-2f） | ✅ 已与 FLARE SOTA 对齐；可选叠加 Anthropic PBT property inference 层 |
+| "综合运用 SE / 编译原理 / HCI" | ⚠️ AST 静态分析已用 (script_v1_no_undefined_names)，其他还没 | 选 4 个跨学科亮点见 §4 |
+| Mutation testing 论证测试集强度 | ❌ 未做 (DEVLOG v0.2a 列了 TODO) | 装 mutmut，3-5 天能跑出 SUT 1 mutation score |
+| 多轮 Metamorphic Oracle-B | ❌ 未做 | 借 MORTAR 思路在 mock_llm 加 perturbation 层 |
+
+**§4 候选 4 个跨学科亮点**（详细见 docs/跨学科调研.md §4）:
+
+1. **🥇 Mutation Testing (mutmut/cosmic-ray)** — 3-5 天工作量，**直接回答评审"测试集够强吗"**
+2. **🥈 Daikon-lite invariant mining → Oracle-A 自扩展** — 1-2 周，MAS 上的差异化
+3. **🥉 CFG-based MAS 行为图覆盖率（def-use coverage）** — 引 Rapps&Weyuker 1985 给 7 维加权一个 SE 标准依据
+4. **4️⃣ MORTAR-lite multi-turn metamorphic → Oracle-B** — 1 周
+
+**新增关键论文 10 篇**（PDF 本地缓存 docs/papers/）:
+- 2510.09907 Anthropic Agentic PBT / 2412.15557 MORTAR / 2602.08146 AdverTest /
+  2507.18957 SliceMate / 2406.09843 LLM Mutation 综述 / 2605.03117 ARISE /
+  2512.03568 Synthetic CW / 2504.09407 UXAgent / 2508.17393 ATA / 2506.09550
+  SymExec+LLM
+
+**经典论文非 arXiv 但要引**：
+- Rapps & Weyuker 1985 IEEE TSE / Ernst 2001 Daikon / Weiser 1981 ICSE /
+  DeMillo Lipton Sayward 1978 / Cousot 1977 POPL / Meyer 1986 Eiffel /
+  Claessen & Hughes 2000 QuickCheck / Liu et al. 2021 DialTest ISSTA
+
+**写到项目报告的章节建议**: §2 "跨学科方法论" 三小节（§2.1 编译原理 / §2.2 SE /
+§2.3 HCI），每条都有传统学科 SOTA 论文背书 + 我们工程落地。专治评审 "你这就是
+搬 LLM 论文" 的质疑。
+
+**v0.5 step 3 接力点**（按 ROI 排）:
+1. mutmut 跑 SUT 1 → mutation score
+2. Daikon-lite 实现：跑 happy path N 次抽 invariant
+3. MORTAR-lite 实现 Oracle-B：mock_llm reply 加 perturbation
+4. 项目报告 §2 跨学科章节起草
+
+---
+
 ## v0.5 step 1 — 评测脚本 (precision/recall/F1 vs ground truth)（in progress）
 
 **目标**：把命题"故障报告含真实故障与误报"量化。对 fuzz_report.violations
