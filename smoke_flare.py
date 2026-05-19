@@ -155,7 +155,8 @@ def run_flare(sut_key: str = "sut1",
     print()
 
     # Step 3 · fuzz_loop
-    print(f"[3/4] fuzz_loop: {max_iters} 轮 coverage-guided fuzz ...")
+    print(f"[3/4] fuzz_loop: {max_iters} 轮 coverage-guided fuzz "
+          f"+ MORTAR-lite metamorphic check on top seeds ...")
     report = fuzz_loop(
         seeds=seeds,
         sut_spec=reg["spec"],
@@ -165,6 +166,8 @@ def run_flare(sut_key: str = "sut1",
         enable_oracle_c=enable_oracle_c,
         static_diagnostics=static_diags,    # MAS-IR pass 结果注入第 0 iter
         mined_invariants=mined_invariants,  # Daikon-lite 每 iter 都查
+        enable_metamorphic=True,            # MORTAR-lite Oracle-B (step 10)
+        metamorphic_k_seeds=2,              # 在 top-2 weighted seeds 上跑 MR
         out_dir=str(out_root / "fuzz"),
         rng_seed=42,
     )

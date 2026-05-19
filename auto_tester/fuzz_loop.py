@@ -29,6 +29,7 @@ from .case_generator import case_config_to_test_case
 from .coverage import TargetSpec
 from .mas_ir import StaticDiagnostic
 from .invariant_miner import MinedInvariant
+from .metamorphic import metamorphic_check
 from .mutation import MutationOp, mutate_config
 from .pipeline import run_pipeline
 
@@ -94,6 +95,8 @@ def fuzz_loop(seeds: list[dict],
               enable_oracle_c: bool = False,
               static_diagnostics: list[StaticDiagnostic] | None = None,
               mined_invariants: list[MinedInvariant] | None = None,
+              enable_metamorphic: bool = False,
+              metamorphic_k_seeds: int = 2,
               out_dir: str = "runs/fuzz_loop",
               rng_seed: int = 42,
               weight_up: float = 1.0,
@@ -175,6 +178,44 @@ def fuzz_loop(seeds: list[dict],
               f"delta=+{delta:>3}  ok' n_viol={sub_report['n_violations']:>3}  "
               f"{'✅ accept' if accepted else '⬇ down-weight'}")
 
+    # Metamorphic check · 在 top-K weighted seeds (按 final seed_weights 排序)
+    # 上各跑 N=3 perturbation,聚合 MR violations
+    mr_reports: list = []
+    if enable_metamorphic:
+        top_seeds_by_weight = sorted(seed_weights.items(),
+                                      key=lambda kv: -kv[1])[:metamorphic_k_seeds]
+        print(f"\n[metamorphic] running MR check on top-{len(top_seeds_by_weight)} "
+              f"weighted seeds ...")
+        for seed_name, _w in top_seeds_by_weight:
+            seed_cfg = seed_by_name[seed_name]
+            try:
+                rep = metamorphic_check(seed_cfg, entry_factory, rng=rng)
+                mr_reports.append({
+                    "seed_name": seed_name,
+                    "n_perturbations": len(rep.perturbed),
+                    "n_violations": len(rep.violations),
+                    "perturbed_summary": [
+                        {"mr_name": p["mr_name"],
+                         "equal_to_original": p.get("equal_to_original", False)}
+                        for p in rep.perturbed
+                    ],
+                })
+                # MR violation 转格式入 all_violations,source 端 pipeline 用 'metamorphic'
+                for v in rep.violations:
+                    from dataclasses import asdict as _asdict
+                    all_violations.append({
+                        "case": f"mr_probe_{seed_name}",
+                        "source": "metamorphic",
+                        "iter": "post_fuzz",
+                        "fuzz_case": seed_name,
+                        **_asdict(v),
+                    })
+                marker = "❌" if rep.violations else "✅"
+                print(f"  {marker} seed={seed_name[:35]:35} MR violations: {len(rep.violations)}/"
+                      f"{len(rep.perturbed)}")
+            except Exception as e:
+                print(f"  ⚠️ MR check on {seed_name[:30]} failed: {type(e).__name__}: {e}")
+
     # 最终聚合
     final_cov_serializable = {
         k: sorted(list(s) if not s or not isinstance(next(iter(s)), tuple) else [list(t) for t in s])
@@ -190,6 +231,7 @@ def fuzz_loop(seeds: list[dict],
         "n_violations":       len(all_violations),
         "violations":         all_violations,
         "history":            history,
+        "metamorphic":        mr_reports,
     }
     (out_root / "fuzz_report.json").write_text(
         json.dumps(final_report, ensure_ascii=False, indent=2), encoding="utf-8")

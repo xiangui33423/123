@@ -166,6 +166,7 @@ def run_pipeline(cases: Iterable[TestCase],
         if rule.startswith("output_schema:"):  return "output_schema"
         if rule.startswith("static_lint:"):    return "static_lint"
         if rule.startswith("daikon:"):         return "daikon"
+        if rule.startswith("metamorphic:"):    return "metamorphic"
         if rule.startswith("oracle_c"):        return "oracle_c"
         if rule == "case_uncaught_exception":  return "exception"
         return "oracle_a"
