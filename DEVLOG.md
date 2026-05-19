@@ -4,7 +4,54 @@
 
 ---
 
-## v0.3 step 1 — output_schema 维度接入 pipeline（已 commit 待 push）
+## v0.3 step 2 — shim 注入 trace event + SII endpoint 配置（已 commit 待 push）
+
+**两件事一起做：**
+
+### A. 修 "shim 屏蔽 SUT bug" 系统性现象
+
+v0.2b/0.3 step 1 实测发现：`sut_shim` 的 `generate_reply.empty_to_none` patch
+把 agent 真返空 reply 改成 None 让 ag2 0.12 send 不挂，但**屏蔽了 SUT
+真实的输出层 bug**。SUT 1 (I-19) 和 SUT 3 (F-13 变体) 都因此漏报。
+
+**修法**：
+- `sut_shim` 加 `BYPASS_LOG: list` —— 每次 patch 触发时追加 `{type, agent,
+  has_llm}`，跟 `COMPAT_TRIGGERS` 计数解耦，记录更细的上下文
+- `sut_shim._gen_compat` 区分 `has_llm=True` (真 LLM agent 返空 = SUT bug)
+  vs `has_llm=False` (user_proxy 类终止链返空 = 正常)
+- `pipeline` 每 case 跑完调 `bypass_log_snapshot()`，把每条 bypass 转
+  `trace.Event(kind="shim_bypassed")` 注入到 `rr.trace.events`
+- `oracle` 加 `rule_agent_emitted_empty_reply`：扫 trace 里 `kind=shim_bypassed`
+  + `type=empty_to_none` + `has_llm=True` 的事件，confidence=0.95 报 app 类
+- `pipeline` 同时给 trigger→Violation 加 skip 规则，避免 `generate_reply.empty_to_none`
+  这条同时被 oracle 和 compat_shim 报两遍（去重）
+
+**实测**：
+- SUT 1 `iter_empty_coder` → 现在直接命中 **`agent_emitted_empty_reply`
+  (M/app, conf=0.95)** ✅
+- SUT 3 `finance_empty_data_analyst` → 同上 ✅
+- happy case 0 误报（user_proxy 终止链返空被 has_llm 过滤掉）
+
+### B. SII OpenAPI endpoint 配上 config.py
+
+用户拿到题目方 SII 学院的 OpenAPI endpoint：
+- `sii_pro` (测试方案侧): `https://o8kjqm58o8ogcm5ek8aggddkb5ggk8dp.openapi-sj.sii.edu.cn/v1`，model 暂填 `DeepSeek-V4-Pro`
+- `sii_flash` (SUT 侧):    `https://ds-v4-flash-w8a8-vllm-ascend.openapi-sj.sii.edu.cn/v1`，model 暂填 `Deepseek-V4-Flash`
+
+`for_target` / `for_tester` 现在分别走 sii_flash / sii_pro，环境变量
+`TARGET_*` / `TESTER_*` 可独立 override。
+
+**待验证**（用户 curl /v1/models 后回报）：
+- model 实际接受的字符串（vllm `--served-model-name` 可能跟 URL 描述不一致）
+- 是否需要 Bearer auth（pro 的 URL 子域名是 random hash 可能 token in URL；
+  flash 是描述性命名可能要 Bearer）
+
+**注意**：pipeline 当前完全离线（mock_llm 接管 SUT 的 LLM），endpoint 配上
+后**不会立刻有不同行为**——真用 LLM 是 v0.4 上 Oracle-C / generator 之后。
+
+---
+
+## v0.3 step 1 — output_schema 维度接入 pipeline（已 commit `3ce7cfc`）
 
 **目标**：补 v0.2b 的 SUT 3 盲区——shim 抓不到 F-04 / F-13 这类业务 bug。
 让 `coverage.OutputSchemaRule`（v0.1.1 写好的规则类）接入 pipeline，对每个

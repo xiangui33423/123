@@ -72,11 +72,32 @@ def rule_no_silent_error() -> InvariantRule:
     return InvariantRule("no_silent_error", "M", "app", _c)
 
 
+def rule_agent_emitted_empty_reply() -> InvariantRule:
+    """sut_shim 的 generate_reply.empty_to_none patch 会把空 reply 改成 None
+    防止 ag2 0.12 send 失败 —— 但这会**屏蔽 SUT 真实的输出层 bug**（agent 输出空
+    reply 意味着 LLM 调用 / agent 逻辑出问题）。
+    pipeline 把屏蔽事件注入 trace（kind=shim_bypassed），oracle 在这里只对
+    has_llm=True 的 agent 报警（user_proxy 类走 reply chain 末尾返 "" 是正常
+    终止机制，不算 bug）。"""
+    def _c(tc: TraceCollector) -> list:
+        return [Violation(
+            rule="agent_emitted_empty_reply", severity="M", category="app",
+            evidence={"agent": e.data.get("agent"),
+                      "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"},
+            confidence=0.95,
+        ) for e in tc.events
+            if e.kind == "shim_bypassed"
+               and e.data.get("type") == "empty_to_none"
+               and e.data.get("has_llm")]
+    return InvariantRule("agent_emitted_empty_reply", "M", "app", _c)
+
+
 def default_invariants() -> list:
     return [
         rule_max_round_respected(),
         rule_tool_args_parseable(),
         rule_no_silent_error(),
+        rule_agent_emitted_empty_reply(),
     ]
 
 

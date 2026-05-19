@@ -25,6 +25,11 @@ import inspect
 # 记录每条 patch 在测试期间被触发了多少次 + 关联的 bug ID，供 diagnose 反查
 COMPAT_TRIGGERS: dict = {}
 
+# 每条 patch 触发时的详细 bypass 记录（agent name、是否真 LLM agent 等），
+# pipeline 会把它转成 trace.Event 注入 trace，让 oracle 能直接命中"shim 屏蔽了
+# 真实 SUT bug"这种情况，而不仅靠 trigger 计数间接推
+BYPASS_LOG: list = []
+
 
 def _bump(key: str) -> None:
     COMPAT_TRIGGERS[key] = COMPAT_TRIGGERS.get(key, 0) + 1
@@ -62,7 +67,17 @@ def compat_for_old_pyautogen():
     def _gen_compat(self, *a, **kw):
         r = orig_gen(self, *a, **kw)
         if r == "":
-            _bump("generate_reply.empty_to_none")
+            agent_name = getattr(self, "name", "?")
+            # 区分：有 llm_config 的 agent 真返空 reply = SUT 输出层 bug；
+            #       llm_config=False 的 user_proxy 类走 reply chain 末尾返 "" =
+            #       ag2 0.12 + NEVER 模式的正常终止机制，不是 SUT bug
+            has_llm = bool(getattr(self, "llm_config", None))
+            _bump(f"generate_reply.empty_to_none:{'llm' if has_llm else 'no_llm'}")
+            BYPASS_LOG.append({
+                "type": "empty_to_none",
+                "agent": agent_name,
+                "has_llm": has_llm,
+            })
             return None
         return r
 
@@ -76,8 +91,13 @@ def compat_for_old_pyautogen():
     def _exec_compat(self, func_call, *a, **kw):
         success, msg = orig_exec(self, func_call, *a, **kw)
         if isinstance(msg, dict) and msg.get("content") is None:
+            func_name = func_call.get("name", "?")
             msg["content"] = "(function returned None)"
-            _bump(f"execute_function.none_content:{func_call.get('name', '?')}")
+            _bump(f"execute_function.none_content:{func_name}")
+            BYPASS_LOG.append({
+                "type": "none_content",
+                "func": func_name,
+            })
         return success, msg
 
     LLMConfig.__init__ = _init_compat
@@ -96,9 +116,15 @@ def compat_triggers_snapshot() -> dict:
     return dict(COMPAT_TRIGGERS)
 
 
+def bypass_log_snapshot() -> list:
+    """供 pipeline 把 bypass 转 trace.Event 用，让 oracle 直接命中具体 agent/func。"""
+    return list(BYPASS_LOG)
+
+
 def reset_triggers() -> None:
-    """清空计数 —— pipeline 每个 case 跑前调，确保 snapshot 只含本 case 触发的。"""
+    """清空计数 + bypass log —— pipeline 每个 case 跑前调。"""
     COMPAT_TRIGGERS.clear()
+    BYPASS_LOG.clear()
 
 
 # 把 trigger key 映射到 5 类故障标签

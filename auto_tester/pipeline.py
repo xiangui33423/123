@@ -22,9 +22,10 @@ from .runner import TestCase, RunResult, run_case
 from .oracle import check_all, Violation
 from .coverage import TargetSpec, CoverageAccumulator, aggregate_score
 from .sut_shim import (
-    reset_triggers, compat_triggers_snapshot,
+    reset_triggers, compat_triggers_snapshot, bypass_log_snapshot,
     trigger_to_category, trigger_to_severity,
 )
+from .trace import Event
 
 
 def run_pipeline(cases: Iterable[TestCase],
@@ -39,6 +40,11 @@ def run_pipeline(cases: Iterable[TestCase],
         reset_triggers()         # 每个 case 独立 shim trigger 计数
         rr = run_case(case)
         triggers = compat_triggers_snapshot()
+        # 把 shim 屏蔽的具体行为注入 trace，让 oracle 能直接定位（agent / func）
+        # 而不是只看 trigger 计数推测
+        import time as _t
+        for b in bypass_log_snapshot():
+            rr.trace.events.append(Event(ts=_t.time(), kind="shim_bypassed", data=b))
         run_results.append(rr)
         acc.feed(rr.trace.summary())
         acc.feed_events(rr.trace.events)
@@ -69,9 +75,13 @@ def run_pipeline(cases: Iterable[TestCase],
                 evidence={"type": rr.exception},
             )))
         # sut_shim 触发本身就是 oracle 信号——每条 patch 都暗示 SUT 在目标 ag2
-        # 版本上有兼容性 bug。confidence=0.8 因为是"强暗示但非铁证"（shim 也可能
-        # 在 SUT 写法过时但不算 bug 的场景触发）
+        # 版本上有兼容性 bug。confidence=0.8 因为是"强暗示但非铁证"。
+        # generate_reply.empty_to_none 已被 Oracle-A 的 rule_agent_emitted_empty_reply
+        # 专门处理（区分真 LLM agent vs user_proxy 终止链），这里 skip 避免重复报告。
+        _SKIP_TRIGGER_PREFIXES = ("generate_reply.empty_to_none",)
         for key, count in triggers.items():
+            if any(key.startswith(p) for p in _SKIP_TRIGGER_PREFIXES):
+                continue
             all_violations.append((case.name, Violation(
                 rule=f"compat_shim:{key.split(':')[0]}",
                 severity=trigger_to_severity(key),

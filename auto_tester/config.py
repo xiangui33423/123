@@ -13,10 +13,14 @@ from typing import Any
 
 
 _PRESETS = {
-    "openai":   {"base_url": None,                              "model": "gpt-4o-mini"},
-    "deepseek": {"base_url": "https://api.deepseek.com/v1",     "model": "deepseek-chat"},
-    "ollama":   {"base_url": "http://localhost:11434/v1",       "model": "qwen2.5-coder:7b"},
-    "sii":      {"base_url": None,                              "model": "deepseek-v4-flash"},
+    "openai":     {"base_url": None,                                                       "model": "gpt-4o-mini"},
+    "deepseek":   {"base_url": "https://api.deepseek.com/v1",                              "model": "deepseek-chat"},
+    "ollama":     {"base_url": "http://localhost:11434/v1",                                "model": "qwen2.5-coder:7b"},
+    # 题目指定：SII 学院 OpenAPI 部署（vllm + OpenAI 兼容协议）
+    "sii_pro":    {"base_url": "https://o8kjqm58o8ogcm5ek8aggddkb5ggk8dp.openapi-sj.sii.edu.cn/v1",
+                   "model": "DeepSeek-V4-Pro"},        # 测试方案侧
+    "sii_flash":  {"base_url": "https://ds-v4-flash-w8a8-vllm-ascend.openapi-sj.sii.edu.cn/v1",
+                   "model": "Deepseek-V4-Flash"},      # 被测系统侧
 }
 
 
@@ -49,13 +53,21 @@ def get_config(backend: str | None = None,
 
 
 def for_target(role: str = "main") -> dict:
-    """被测系统用的配置。命题指定 V4 flash + qwen 本地。"""
-    return get_config()
+    """被测系统 (SUT) 用的配置。命题指定 DeepSeek V4 flash + qwen2.5-coder:7b 本地。
+    默认 sii_flash，环境变量 TARGET_LLM_BACKEND 可覆盖（如改 ollama 走本地 qwen）。"""
+    backend = os.getenv("TARGET_LLM_BACKEND", "sii_flash")
+    return get_config(backend=backend,
+                      api_key=os.getenv("TARGET_LLM_API_KEY"),
+                      base_url=os.getenv("TARGET_LLM_BASE_URL"))
 
 
 def for_tester(role: str = "judge") -> dict:
-    """测试方案用的配置。命题指定 V4 pro。"""
-    return get_config()
+    """测试方案用的配置。命题指定 DeepSeek V4 pro。
+    默认 sii_pro，环境变量 TESTER_LLM_BACKEND 可覆盖。"""
+    backend = os.getenv("TESTER_LLM_BACKEND", "sii_pro")
+    return get_config(backend=backend,
+                      api_key=os.getenv("TESTER_LLM_API_KEY"),
+                      base_url=os.getenv("TESTER_LLM_BASE_URL"))
 
 
 if __name__ == "__main__":
