@@ -4,6 +4,53 @@
 
 ---
 
+## v0.5 step 13 — 重读题目纠偏 (交付物 + 通用性 + 3 SUT + 反思闭环)
+
+**触发**: 用户连续质问 (1) 为啥不测 sut2 (2) 手工 case 对着答案写=过拟合
+(3) 报告没体现所有方法检出 (4) 不该把手工基线给老师看 (5) 测试方法应该是
+通用全自动 pipeline 对任意输入同流程, 不是"提前知道适合啥选啥"。
+
+重读 `2026夏令营命题-软件测试.pdf` page4-5, 确认我之前理解错了交付物:
+- 题目输出 = 算法代码+文档 + 项目报告[方案设计/覆盖率指标设计/**3 SUT 上
+  的测试覆盖率+故障报告(真实故障+误报)**/效果分析]
+- 我之前: 只测 sut1/sut3 / eval 没覆盖率 / 报告散在 runs/ / 手工基线
+  recall=1.0 当头条 / 静态分析结果没汇进最终报告
+
+**修正 (step 13 a/b/c/d)**:
+
+- **13a** SUT2 接入: MAS-IR 加 GPTAssistantAgent + pass_hardcoded_assistant_id
+  (纯静态抓 R-07 三处, H 级)。smoke_research.py entry 适配层 mock 启动障碍
+  (langchain stub / GPTAssistantAgent→ConversableAgent / config_list_from_json
+  create=True / 4 tool requests mock) —— 这是"如何启动 SUT"非攻 bug, 被 mock
+  的障碍由 MAS-IR+shim 记录。SUT2 动态跑通 replies=28。注册进 SUT_REGISTRY,
+  3 SUT 统一通用 pipeline。
+- **13b** pre_setup 通用化: case_generator schema 加 pre_setup 字段 + prompt
+  教 LLM 按 spec 推断启动分支自动布置 (不是我手写)。mutation 修 bug (变异
+  漏补 pre_setup)。step12 hand-craft case 标"内部沙箱不进交付"。
+- **13c** LLM 反思迭代闭环 (Anthropic PBT Step5→Step4): 主 fuzz 跑完聚合
+  覆盖缺口 → generate_reflective_cases 喂回 V4-Pro 产针对性补充 case 再跑。
+  全自动闭环。fuzz_loop 加 raw_spec/reflect_rounds, smoke_flare 默认开。
+- **13d** final_report.py 聚合器: 读 3 SUT FLARE 自动线产出 → 题目格式
+  (7 维覆盖率 + 故障报告: 真实故障/误报候选/漏报, 每条标来源方法/严重度/
+  类别/置信度)。**手工基线不进交付**。产 runs/final/故障报告_sut{1,2,3}.md
+  + 最终汇总.md。
+
+**首跑聚合 (用 step13 前的旧 fuzz 数据, 重跑后会涨)**:
+- sut1: 6/12 recall=0.5 (旧数据无 pre_setup/反思)
+- sut2: 1/2 recall=0.5 (smoke_research 单次, GT 只 R-07/R-09)
+- sut3: 8/11 recall=0.727
+
+**关键认知**: 交付的"测试方案" = smoke_flare 通用 pipeline (对任意 AutoGen
+MAS 同流程, 唯一 SUT-specific 是 entry_factory 启动适配, FLARE 论文 §5 同样
+承认)。手工基线 + step12 hand-craft 是内部沙箱验证 pipeline 上限用, 不交付。
+
+**已知真缺口 (诚实记)**: 覆盖率 7 维框架在, 但 TargetSpec 的 target 元素集
+(合法 agent/transition 全集) 没从 SpecJSON 填实 → agent/tool ratio 默认 1.0
+不可信, 只有 covered 元素集 + 跨 iter 并集规模有意义。这是题目"覆盖率指标
+设计"的待补项, 留 step 14。
+
+---
+
 ## v0.5 step 5-10 — 大版本 (mode 双轨 + MAS-IR + Daikon + PBT + mutmut + 客观评估)
 
 按命题"综合运用智能体 + 软件工程 + 人机交互 + 编译原理等"硬要求,加 5 个跨学科 step (5/6/7/8/9) + 客观评估 (10b)。每个 step 都在 mock + real 双模式都测过。
