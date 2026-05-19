@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent OS 调研汇报 — 演讲稿</title>
+<style>
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #1a1a1a;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 30px 40px;
+    background: #fff;
+  }
+  h1 { font-size: 22px; color: #1E3A8A; border-bottom: 2px solid #1E3A8A; padding-bottom: 8px; margin-top: 30px; }
+  h2 { font-size: 17px; color: #1E3A8A; background: #EFF6FF; padding: 6px 12px; border-left: 4px solid #1E3A8A; margin-top: 28px; }
+  h3 { font-size: 15px; color: #374151; margin-top: 20px; }
+  p { margin: 10px 0; }
+  blockquote { background: #F9FAFB; border-left: 3px solid #9CA3AF; margin: 12px 0; padding: 8px 16px; color: #555; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 13px; }
+  th { background: #1E3A8A; color: white; padding: 8px 12px; text-align: left; }
+  td { padding: 7px 12px; border: 1px solid #E5E7EB; }
+  tr:nth-child(even) { background: #F9FAFB; }
+  code { background: #F3F4F6; padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12px; }
+  pre { background: #F3F4F6; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 12px; line-height: 1.5; }
+  strong { color: #B91C1C; }
+  hr { border: none; border-top: 1px solid #E5E7EB; margin: 24px 0; }
+  @media print {
+    body { max-width: 100%; padding: 20px; }
+    h2 { page-break-before: auto; }
+  }
+</style>
+</head>
+<body>
+<h1>Agent OS 调研汇报 — 演讲稿</h1>
+<blockquote>
+<p>预计 20 分钟，每页约 1 分钟
+【】内是提示，不用念出来
+说话要自然，不用一字不差照读</p>
+</blockquote>
+<hr />
+<h2>常用缩写备查</h2>
+<p>| 缩写 | 英文全称 | 中文 |
+|------|---------|------|
+| CLI | Command Line Interface | 命令行界面 |
+| GUI | Graphical User Interface | 图形用户界面 |
+| ACI | Agent-Computer Interface | 智能体-计算机接口 |
+| HCI | Human-Computer Interaction | 人机交互 |
+| API | Application Programming Interface | 应用程序编程接口 |
+| RAG | Retrieval-Augmented Generation | 检索增强生成 |
+| MCP | Model Context Protocol | 模型上下文协议 |
+| LLM | Large Language Model | 大语言模型 |</p>
+<hr />
+<h2>P1 封面（30秒）</h2>
+<p>&quot;大家好，我今天汇报的题目是 Agent OS 调研。</p>
+<p>我这周主要调研了 LLM（Large Language Model，大语言模型）Agent 的基础概念、与系统的交互方式、资源调度、性能特征这几个方向，重点有可靠的论文数据支撑。</p>
+<p>我们开始。&quot;</p>
+<hr />
+<h2>P2 目录（20秒）</h2>
+<p>&quot;整体分八个板块，从 Agent 是什么开始，讲到分类、与系统交互、调度、工作流，然后是性能数据，最后是安全和总结。</p>
+<p>其中第六部分性能特征是我重点调研的方向，有具体的论文数据。&quot;</p>
+<hr />
+<h2>P3 什么是 Agent（60秒）</h2>
+<p>&quot;首先，Agent 是什么。</p>
+<p>这里先说明一点：Agent 这个词其实是个很宽泛的概念，从五十年代的专家系统到 AlphaGo，都叫 Agent。我这次汇报专指<strong>以大语言模型为核心的 LLM Agent</strong>。</p>
+<p>LLM Agent 的核心定义是：**LLM 加上感知（Perception）、记忆（Memory）、规划（Planning）、行动（Action）**这四个模块。这个框架来自 2023 年 Wang 等人的综述论文（arXiv:2308.11432，Frontiers of Computer Science），现在已更新到第七版，是这个领域引用最多的综述之一。</p>
+<p>一句话概括：传统软件是剧本，流程提前写死；Agent 是即兴表演，每一步根据执行结果实时决策。</p>
+<p>具体来说，一个 Agent 能感知环境——读取文件、看截屏、解析网页；能规划多步任务——分解、排序、执行；能记忆历史信息——上下文、经验、知识；能行动改变环境——执行代码、点击按钮、调用 API；能自我反思并修正错误——反馈、重试、改进。&quot;</p>
+<hr />
+<h2>P4 Agent 核心循环 ReAct（60秒）</h2>
+<p>&quot;Agent 具体怎么工作？最主流的范式叫 ReAct（Reasoning + Acting），就是推理和行动交替进行。</p>
+<p>流程是：感知环境 → LLM 推理，想下一步做什么 → 执行动作 → 观察结果 → 再循环，直到任务完成。</p>
+<p>关键特点是<strong>走一步看一步</strong>——如果某个工具调用失败了，它会在 Thought（思考）里重新规划，而不是直接崩掉。</p>
+<p>这个框架来自姚顺雨等人发表在 ICLR 2023 的论文（arXiv:2210.03629）。它的核心 Insight 是：之前的方法要么只推理（Chain-of-Thought，会产生幻觉、出错没法纠正），要么只执行动作（没有反思能力、一步错步步错）。ReAct 把两者交替起来，用观测结果实时校正推理——在 ALFWorld 家居任务上比纯执行方法高出 24 个百分点，Claude Code、SWE-agent 都在用这个范式。&quot;</p>
+<hr />
+<h2>P5 分类——按交互目标（60秒）</h2>
+<p>&quot;Agent 按照它操控什么系统来分，可以分六类。</p>
+<p>CLI（命令行界面）Agent：通过命令行操作电脑，代表是 SWE-agent 和 Claude Code；
+Web Agent：控制浏览器；
+桌面 GUI（图形用户界面）Agent：控制鼠标键盘；
+移动 GUI Agent：控制手机触摸屏，这个和我们组的方向很相关；
+具身 Agent：控制物理机器人；
+科研 Agent：比如自动做化学实验。</p>
+<p>很多实际系统是混合型的。这个分类体系参考了 2025 年 LLM Agent Survey（arXiv:2503.21460）的分类框架。&quot;</p>
+<hr />
+<h2>P6 分类——按架构（60秒）</h2>
+<p>&quot;按系统架构分，有四种：</p>
+<p>单 Agent，一个 LLM 完成所有步骤；
+多 Agent 协作，多个 LLM 角色分工，MetaGPT 里有产品经理、架构师、工程师分工写软件；
+层级 Agent，上层分派任务给下层，微软的 UFO2 就是这种；
+竞争 Agent，多个 Agent 辩论投票达成共识。</p>
+<p>有两个重要数据可以对比着看：</p>
+<p>2025 年 NeurIPS 发了一篇叫 MAST 的论文（arXiv:2503.13657），<strong>专门研究多 Agent 系统为什么失败</strong>，分析了 1600 多条执行轨迹，发现多 Agent 系统失败率高达 41% 到 86.7%。更重要的是他们归纳出三大类、14 种失败模式——第一类是系统设计问题，比如任务拆分不合理；第二类是 Agent 间对齐不足，多个 Agent 目标不一致、沟通出错；第三类是任务验证失败，Agent 以为完成了但实际没完成。</p>
+<p>今年（2026 年）4 月更新的 HiveMind 论文（arXiv:2604.17111）给了一个更直接的数据：LangGraph、CrewAI、AutoGen 这些主流框架完全没有资源管理——在并发压力下，无调度的多 Agent 失败率高达 72% 到 100%；加上 OS 式调度后，降到 0% 到 18%。</p>
+<p>这两个数据加在一起说明：失败是普遍的，但有了调度能大幅改善。&quot;</p>
+<hr />
+<h2>P7 与系统交互——CLI 命令行（60秒）</h2>
+<p>&quot;说到 Agent 怎么和系统交互，最基础的是命令行 CLI（Command Line Interface）。</p>
+<p>机制：Agent 生成 bash 或 Python 命令，在沙箱里执行，读取 stdout/stderr 输出，再决定下一步。</p>
+<p>这里有个重要概念叫 ACI（Agent-Computer Interface，智能体-计算机接口），类比 HCI（Human-Computer Interaction，人机交互）。2024 年普林斯顿发的 SWE-agent（arXiv:2405.15793）不直接给 Agent 用原始 bash，而是设计了专为 Agent 定制的高层命令，比如 open、edit、search_dir。Insight 是：<strong>LLM 是一类新型'用户'，需要紧凑输出、结构化反馈</strong>，就像给实习生提供标准表格模板而不是让他自己设计，出错概率大幅降低。SWE-bench 上达到 12.5%，超越了所有之前的非交互式方法。</p>
+<p>另一个代表是 ICML 2024 的 CodeAct（arXiv:2402.01030）：把动作改成直接执行 Python 代码。Insight：<strong>Python 本身就是通用的'动作语言'</strong>——一段代码可以描述循环、条件判断，报错有 traceback 可以自调试，不需要另外设计动作格式。成功率比 JSON 动作格式高出 20%，Claude Code 用的就是这种模式。&quot;</p>
+<hr />
+<h2>P8 与系统交互——桌面 GUI（60秒）</h2>
+<p>&quot;桌面 GUI（Graphical User Interface）Agent 的技术链路是：
+截屏 → 多模态 LLM（能同时处理图片和文字的大模型）理解界面 → 定位控件坐标 → 生成 click 或 type 动作 → 执行 → 新截屏 → 循环。</p>
+<p>【多模态 LLM 关键：没有看图能力，Agent 就是瞎子，根本不知道屏幕上有什么】</p>
+<p>重点案例是微软去年（2025 年）四月发的 UFO2，他们叫它 Desktop AgentOS（arXiv:2504.14603）。</p>
+<p>核心 Insight：<strong>Windows 系统已经有完整的 UIA 辅助功能接口，暴露了每个按钮的名称、类型、状态，不需要只靠截屏猜</strong>——纯视觉的方案像只靠眼睛，UFO2 同时用'眼睛'和'神经系统'，就像开车既看截图又看路标。</p>
+<p>四个创新点：
+混合控制检测——UIA API 加视觉双路融合；
+统一 GUI-API 动作层——点击和调原生 Windows 接口二选一，选更可靠的；
+推测性多动作执行——预测动作序列，减少 LLM 调用次数约 30%；
+画中画隔离——Agent 和用户在不同虚拟桌面并行操作，互不干扰。</p>
+<p>结果：Windows Agent Arena 成功率 30.5%，OSWorld-W 32.7%，当时 SOTA。&quot;</p>
+<hr />
+<h2>P9 与系统交互——移动 GUI（90秒）</h2>
+<p>&quot;移动端更难：屏幕小、控件密集、还要跨 App 操作。</p>
+<p>这里重点介绍三个开源系统，<strong>和我们组后续实验直接相关</strong>：</p>
+<p>第一个是字节跳动 2025 年的 UI-TARS（arXiv:2501.12326），走端到端路线——Insight 是不依赖任何系统接口，<strong>只用截图直接输出动作</strong>，一个模型同时支持 Android、Windows、macOS。AndroidWorld 46.6%、OSWorld 24.6%，开源。GitHub: github.com/bytedance/UI-TARS</p>
+<p>第二个是 NeurIPS 2025 的 MobileUse（arXiv:2507.16853），Insight 是<strong>分层反思要按需触发</strong>——动作级、轨迹级、全局级三层，只在置信度低的时候才反思，避免过度反思引入新错误。AndroidWorld 62.9%，<strong>开源工具包支持在真实物理 Android 设备上运行</strong>。GitHub: github.com/MadeAgents/mobile-use</p>
+<p>第三个是阿里巴巴 Qwen 团队 2025 年 8 月的 Mobile-Agent-v3（arXiv:2508.15144），CCL 2025 最佳 Demo，四角色分工——Manager 规划、Worker 执行、Reflector 反思、Notetaker 跨 App 记住关键信息（比如验证码）。AndroidWorld 73.3%、OSWorld 37.7%，开源 SOTA。GitHub: github.com/X-PLUG/MobileAgent</p>
+<p>关键基准数据：
+AndroidWorld（ICLR 2025）：最强模型超过 90%，接近饱和；
+更难的 MobileWorld（arXiv:2512.19432）：最强系统只有 51.7%，平均 27.8 步，62% 是跨 App 复合任务，特别是需要主动问用户的任务和 MCP 工具任务当前几乎全部失败——这正是我们组后续可以切入的方向。&quot;</p>
+<hr />
+<h2>P10 调度——问题定义（60秒）</h2>
+<p>&quot;讲完交互，说调度。</p>
+<p>核心问题：只有一块 GPU、一个 LLM，但同时有五个 Agent 要用，怎么办？</p>
+<p>这和操作系统的 CPU 调度完全类比：</p>
+<p>LLM 就是 CPU，Agent 就是进程，Agent Scheduler 就是进程调度器，保存 KV-Cache 就相当于保存 CPU 寄存器，上下文管理相当于虚拟内存，时间片轮转对应 Agent 轮转调度。</p>
+<p>FIFO（先来先服务）：A 做完才轮到 B，不公平——后面的 Agent 等很久；
+Round-Robin（轮转）：A 做一步让给 B，B 让给 C，公平，但切换时要保存和恢复 KV-Cache。&quot;</p>
+<hr />
+<h2>P11 调度——AIOS 方案（90秒）</h2>
+<p>&quot;针对这个问题，Rutgers 大学在语言模型顶会 COLM 2025 发了 AIOS，全称 LLM Agent Operating System（arXiv:2403.16971）。</p>
+<p>核心 Insight：<strong>当 Agent 在等 bash 执行或 API 返回时，LLM 是空闲的——这段空闲时间可以给其他 Agent 用，不要浪费</strong>。就像操作系统用时间片轮转让多个程序'同时'运行，AIOS 把这个思路搬到 Agent 层。</p>
+<p>架构分三层：应用层是各种 Agent 框架（ReAct、AutoGen、MetaGPT），中间是 AIOS Kernel（内核），底层是 LLM。</p>
+<p>Kernel 里核心模块：
+Agent Scheduler 做调度，支持 FIFO 和 Round-Robin；
+Context Manager 负责切换时保存恢复 Agent 的上下文——对闭源 LLM（如 GPT-4 API），只能保存已生成的文字，恢复时重新编码，叫 Text-based 模式；对开源 LLM（如 Llama），可以直接保存 KV-Cache，叫 Logits-based 模式，更快；
+Memory Manager、Tool Manager、Access Manager 做权限隔离，防止 Agent 互相干扰。</p>
+<p>关键数据：比 FIFO 串行快 <strong>2.1 倍</strong>，支持最多 <strong>250 个 Agent 并发</strong>，兼容 ReAct、Reflexion、AutoGen、MetaGPT 这些框架。&quot;</p>
+<hr />
+<h2>P12 调度——PagedAttention（60秒）</h2>
+<p>&quot;GPU 层面还有一个很优雅的优化叫 PagedAttention，UC Berkeley 在系统领域顶会 SOSP 2023 发的（arXiv:2309.06180），是 vLLM 推理框架的核心。</p>
+<p>问题：KV-Cache 内存碎片化严重，现有系统实际显存利用率只有 <strong>20%~38%</strong>，大量空间预留但没用上。</p>
+<p>核心 Insight 来自操作系统：<strong>虚拟内存分页——物理内存不要求连续，逻辑上连续就行</strong>。把这个搬到 GPU：16-32 个 token 为一块，按需分配，块不要求在显存里连续存放。页表对应 KV Block Table，物理页帧对应 GPU 内存块，写时复制对应共享 Prefix KV-Cache。</p>
+<p>效果：vLLM 比 HuggingFace Transformers 吞吐量快 <strong>24 倍</strong>，显存利用率接近 <strong>100%</strong>，内存浪费降到 4% 以下。LMSYS（Chatbot Arena 运营方）用 vLLM 后，同等流量 GPU 数量减少了 50%。&quot;</p>
+<hr />
+<h2>P13 市场软件（75秒）</h2>
+<p>&quot;说说市场上主要的 Agent 软件。</p>
+<p>OpenClaw：最热门的开源个人 AI 助手，72 小时 8000 stars，支持 WhatsApp、Slack 等十几个渠道；
+OpenHands：开源 AI 软件工程师，GitHub 5 万 stars，基于 CodeAct + Docker 沙箱；
+Claude Code：我们现在用的 CLI Agent；
+AutoGLM（智谱）：手机操控；
+UFO2（微软）：Windows 桌面操控；
+AIOS：Agent OS 内核。</p>
+<p>这些软件都需要沙箱环境来安全执行代码。E2B 是目前最主流的 Agent 沙箱服务，从 2024 年 3 月的 4 万会话每月，增长到 2025 年 3 月的 <strong>1500 万每月，375 倍增长</strong>，约 50% 的 Fortune 500 公司在用。这个数字直接反映了 Agent 工业化部署的规模。</p>
+<p>协议层面，Anthropic 2024 年发布 MCP（Model Context Protocol），Google 2025 年发布 A2A（Agent-to-Agent）协议，让不同框架的 Agent 能互通，整个行业从各自为政走向标准化。&quot;</p>
+<hr />
+<h2>P14 时间延迟★（90秒）</h2>
+<p>&quot;现在说性能数据，这是我重点调研的部分。</p>
+<p>先说延迟，数据来自两篇论文。</p>
+<p>一篇是 NeurIPS 2024 发的 OSWorld（arXiv:2404.07972），建立了跨平台真实桌面 benchmark，369 个任务。核心数据：<strong>同一任务，人类约 2 分钟，AI Agent 超过 20 分钟，慢 10 倍。</strong></p>
+<p>另一篇是 ICML 2025 的 OSWorld-Human（arXiv:2506.16042），专门做了步骤级的延迟拆解，发现<strong>规划和反思步骤占总延迟 75%~94%</strong>，每步都要调 LLM。随着任务步骤增多，单步延迟还会增加 3 倍，因为上下文越来越长，处理起来越来越慢。</p>
+<p>准确率方面进步很快——GPT-4V 初始只有 12.24%，人类基线 72.36%，到 2025 年 10 月系统达到 76.26%，超过了人类。但延迟还是 10 倍差距。</p>
+<p>另外 Agent 走的路径更冗余：实际步骤是最优路径的 <strong>1.4 倍</strong>，说明 Agent 还没有找到人类那种直接有效的路径。&quot;</p>
+<hr />
+<h2>P15 计算特征★（90秒）</h2>
+<p>&quot;计算上，Transformer 推理分两个阶段：</p>
+<p>Prefill（预填充）：处理输入 prompt，计算密集，GPU 可以高度并行；
+Decode（解码）：逐 token 生成，访存密集，必须串行——<strong>这是延迟瓶颈</strong>，每次生成一个 token 都要把全部模型参数读一遍。</p>
+<p>计算量公式：FLOPs 约等于 2 × 参数量 × 输入 token 数。Llama-70B 处理 1000 个 token 约需 140 TFLOPs，H100 大约 0.14 秒。</p>
+<p>Attention 复杂度是 O(n²)——序列翻倍，计算量翻四倍。Agent 多轮对话让上下文线性增长，计算量就平方增长，这是长上下文的根本瓶颈。</p>
+<p>这个问题有一个很优雅的解法，叫 FlashAttention，NeurIPS 2022 发表（arXiv:2205.14135）。Insight：<strong>问题不是 FLOPs 太多，而是 GPU 显存带宽不够</strong>——标准 Attention 把 N×N 的注意力矩阵反复写到慢速显存（HBM）再读回来。FlashAttention 用分块（Tiling）把计算留在快速的片上缓存（SRAM）里，不写 N×N 矩阵。结果：显存从 O(n²) 降到 O(n)，Attention 计算快 7.6 倍，现在是所有主流推理框架的标配。&quot;</p>
+<hr />
+<h2>P16 内存特征★（60秒）</h2>
+<p>&quot;内存分四层，类比计算机存储层次：</p>
+<p>KV-Cache 在 GPU 显存，最快，推理引擎自动管理；
+LLM 上下文窗口是短期记忆，现在最大 1M token；
+RAG（检索增强生成）是工作记忆，约 100ms；
+持久化数据库是长期记忆。</p>
+<p>KV-Cache 大小：Llama-70B 在 4K token 下约 40GB，128K token 就要 1.28TB——所以多 Agent 切换时保存和恢复 KV-Cache 开销很大，这就是为什么 AIOS 的 Context Manager 是关键模块。</p>
+<p>这里有一个反直觉的发现，叫 Lost in the Middle（TACL 2024，arXiv:2307.03172）——把关键信息放在上下文中间位置，模型性能下降约 <strong>40%</strong>。名义上支持 1M token，但有效利用的可能只有开头和结尾部分。</p>
+<p>针对记忆管理，2025 年有一篇 MemOS（arXiv:2507.03724）把 OS 的内存调度思想用来统一管理 AI 的三种记忆（KV-Cache、文本、模型参数），在 LOCOMO 基准上时间推理能力比 OpenAI 全局记忆提升 <strong>159%</strong>，token 开销减少 <strong>60.95%</strong>。&quot;</p>
+<hr />
+<h2>P17 成本特征★（60秒）</h2>
+<p>&quot;成本有个反直觉的特征。</p>
+<p>同一个 14 token 的问题：第 1 轮 $0.0018，第 260 轮 $2.41——差了 <strong>1339 倍</strong>。</p>
+<p>为什么：每次 API（应用程序编程接口）调用都要重发所有历史对话。用户消息只占总 token 的 1.3%，<strong>98.7% 是系统提示和上下文重放</strong>。上下文越长，每一轮就越贵，而且是指数级增长——这是 MemOS 这类工作的核心动机。</p>
+<p>实际任务成本：SWE-bench 一个 bug 修复任务用 DeepSeek 约 $1.30；Claude Code 普通用户每天不到 $12，重度使用 8 个月大约 $15,000。&quot;</p>
+<hr />
+<h2>P18 沙箱隔离与安全（60秒）</h2>
+<p>&quot;Agent 执行代码必须隔离，不然写错一行命令就把服务器删了。</p>
+<p>主流方案是 MicroVM（微型虚拟机），代表是 E2B 用的 Firecracker，启动约 150ms，每个沙箱独立内核，比 Docker 容器安全——Docker 共享内核，一个漏洞可以逃逸到宿主机；MicroVM 是硬件级隔离。</p>
+<p>安全威胁这里重点说一个很惊人的结论。2024 年 ICML 有一篇 Agent Smith（arXiv:2402.08567），发现了'传染性越狱'攻击：攻击者<strong>只需要把一张精心设计的对抗图片放进一个 Agent 的记忆里</strong>，这个 Agent 就会在和其他 Agent 对话时自然地把这张图片传递出去，像病毒一样指数级扩散。他们模拟了 100 万个 Agent 的环境，几轮内几乎全部被感染，而且目前没有根本性的防御方案。</p>
+<p>其他威胁：提示注入（外部内容植入恶意指令）、AgentPoison（NeurIPS 2024，污染 RAG 知识库）、隐私泄露（从 Agent 记忆提取用户隐私）。</p>
+<p>安全方向在所有 Agent 论文里占比 <strong>15.2%</strong>，是最大子方向。&quot;</p>
+<hr />
+<h2>P19 总结与展望（60秒）</h2>
+<p>&quot;总结六个趋势：</p>
+<p>从 Demo 到生产——E2B 沙箱使用量 375 倍增长；
+Agent OS 成型——AIOS、UFO2、MemOS 分别在 2025 年落地；
+GUI Agent 突破——OSWorld 成功率 12% 到 76%，准确率已超越人类，但效率还差 10 倍；
+协议标准化——MCP 和 A2A 让 Agent 互通；
+安全研究爆发——占所有论文 15%，Agent Smith 揭示了多 Agent 环境的传染性风险；
+记忆主动管理——从被动存储到 MemOS 的系统调度。</p>
+<p>四个开放问题：准确率超人类但延迟 10 倍；多 Agent 失败率 41%~87%（MAST 归纳了 14 种失败模式）；长对话成本指数级膨胀；提示注入无根本解。</p>
+<p>Agent OS 的本质，是把<strong>操作系统五十年的智慧</strong>，重新搬到<strong>智能体时代</strong>。</p>
+<p>谢谢大家，请提问。&quot;</p>
+<hr />
+<h2>可能被问到的问题</h2>
+<p><strong>Q：Agent 和传统 RPA（Robotic Process Automation，机器人流程自动化）有什么区别？</strong></p>
+<blockquote>
+<p>RPA 是把固定流程录下来回放，路径改了就挂；Agent 能理解意图、自适应变化。</p>
+</blockquote>
+<p><strong>Q：AIOS 的 2.1 倍加速有没有代价？</strong></p>
+<blockquote>
+<p>有，KV-Cache 的保存和恢复本身有开销，论文没有详细量化，是局限性之一。</p>
+</blockquote>
+<p><strong>Q：OSWorld 成功率超过人类了，Agent 不是比人强了？</strong></p>
+<blockquote>
+<p>准确率超了，但效率差 10 倍。而且 OSWorld 是受限测试集，现实任务更复杂。</p>
+</blockquote>
+<p><strong>Q：上下文窗口这么大（1M token），为什么不直接全塞进去？</strong></p>
+<blockquote>
+<p>一是贵，1M token 的 KV-Cache 约 15GB，每个用户都这样服务器撑不住；二是 Lost in the Middle 现象：信息在上下文中间位置，模型性能下降约 40%。名义窗口不等于有效窗口。</p>
+</blockquote>
+<p><strong>Q：你说的 Agent OS 是学术概念还是工业化了？</strong></p>
+<blockquote>
+<p>两者都有。AIOS 是学术系统，UFO2 是微软实际产品，E2B 是商业沙箱（每月 1500 万会话）。</p>
+</blockquote>
+<p><strong>Q：CLI 和移动 GUI 在研究上现在什么进度？</strong></p>
+<blockquote>
+<p>CLI：SWE-bench 最高已到 87.6%（Claude Opus 4.7）。移动 GUI：AndroidWorld 超 90% 已近饱和，MobileWorld 最高 51.7% 仍有大量空间，需要主动问用户的任务当前几乎全部失败。</p>
+</blockquote>
+<p><strong>Q：多 Agent 失败率这么高，为什么还要用？</strong></p>
+<blockquote>
+<p>单 Agent 能力有上限，有些任务必须多 Agent 协作才能完成。MAST 论文的贡献正是把失败原因系统归纳出来，为改进提供方向——知道错在哪，才能有针对性地修。</p>
+</blockquote>
+
+</body>
+</html>
