@@ -161,7 +161,8 @@ class StaticDiagnostic:
 # Pass 1 · AST → IR Builder
 # ============================================================
 
-_AGENT_CLASSES = {"AssistantAgent", "UserProxyAgent", "ConversableAgent", "GroupChatManager"}
+_AGENT_CLASSES = {"AssistantAgent", "UserProxyAgent", "ConversableAgent",
+                  "GroupChatManager", "GPTAssistantAgent"}
 _BLOCKING_INPUT_FUNCS = {"input"}        # builtins.input
 _SPEAKER_SELECTOR_NAMES = {"select_speaker", "speaker_selection_method", "_select_speaker"}
 
@@ -509,6 +510,32 @@ def pass_tool_schema_consistency(module: MASModule) -> list[StaticDiagnostic]:
     return out
 
 
+def pass_hardcoded_assistant_id(module: MASModule) -> list[StaticDiagnostic]:
+    """Pass · GPTAssistantAgent 的 llm_config 含硬编码 assistant_id 字符串字面量
+    → 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在 → 系统几乎
+    无法在评测机原样跑通 (research-agents-3.0 R-07 类预埋缺陷)。"""
+    out: list[StaticDiagnostic] = []
+    for a in module.agents:
+        if a.kind != "GPTAssistantAgent":
+            continue
+        cfg = module.llm_config_by_binding(a.llm_config_ref) if a.llm_config_ref else None
+        if not cfg:
+            continue
+        aid = cfg.extras.get("assistant_id")
+        if isinstance(aid, str) and aid.startswith("asst_"):
+            out.append(StaticDiagnostic(
+                rule="hardcoded_assistant_id",
+                severity="H",
+                loc=a.loc,
+                message=(f"GPTAssistantAgent '{a.name}' 的 llm_config 硬编码 "
+                         f"assistant_id='{aid}' —— 指向构造者私有 OpenAI 账号下的 "
+                         f"assistant, 别人机器上不存在, 系统无法原样跑通。"),
+                bug_id_hint="R-07",
+                evidence={"agent_name": a.name, "assistant_id": aid},
+            ))
+    return out
+
+
 def pass_dead_agent(module: MASModule) -> list[StaticDiagnostic]:
     """Pass · 每个 LLM-backed agent 应该至少 (a) 被 initiate_chat 当 recipient,
     或 (b) 在 GroupChat 的 agents 列表里, 或 (c) 是 GroupChatManager 自身。
@@ -545,6 +572,7 @@ ALL_PASSES = [
     pass_lint_missing_safety_config,
     pass_blocking_input_in_speaker_selector,
     pass_tool_schema_consistency,
+    pass_hardcoded_assistant_id,
     pass_dead_agent,
 ]
 

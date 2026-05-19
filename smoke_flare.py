@@ -39,17 +39,25 @@ from auto_tester.invariant_miner import (
 )
 from auto_tester.runner import run_case
 
-# 复用 smoke_iter / smoke_finance 里的 SUT 适配器（_make_entry）+ spec + desc
+# 复用 smoke_iter / smoke_finance / smoke_research 里的 SUT 适配器
 from smoke_iter import _make_entry as _make_entry_sut1, SUT1_DESC, sut1_spec
 from smoke_finance import _make_entry as _make_entry_sut3, SUT3_DESC, sut3_spec
+from smoke_research import make_entry as _make_entry_sut2, SUT2_DESC, sut2_spec
 
 
 def _sut1_entry_factory(cfg: dict):
-    return _make_entry_sut1(cfg.get("mock_llm_replies", {}))
+    return _make_entry_sut1(cfg.get("mock_llm_replies", {}),
+                            pre_setup=cfg.get("pre_setup"))
+
+
+def _sut2_entry_factory(cfg: dict):
+    return _make_entry_sut2(cfg.get("mock_llm_replies", {}),
+                            pre_setup=cfg.get("pre_setup"))
 
 
 def _sut3_entry_factory(cfg: dict):
-    return _make_entry_sut3(cfg.get("mock_llm_replies", {}))
+    return _make_entry_sut3(cfg.get("mock_llm_replies", {}),
+                            pre_setup=cfg.get("pre_setup"))
 
 
 SUT_REGISTRY = {
@@ -58,6 +66,12 @@ SUT_REGISTRY = {
         "desc":          SUT1_DESC,
         "spec":          sut1_spec,
         "entry_factory": _sut1_entry_factory,
+    },
+    "sut2": {
+        "root":          "research-agents-3.0-main",
+        "desc":          SUT2_DESC,
+        "spec":          sut2_spec,
+        "entry_factory": _sut2_entry_factory,
     },
     "sut3": {
         "root":          "autogen-financial-analysis-main/simple_autogen",

@@ -44,12 +44,39 @@ case 必须明确违反 spec.agent_tasks[*].invariants 或框架使用约束中�
         "<agent_name>": ["<reply 1>", "<reply 2>", "..."]
       },
       "human_input": ["<input 1>", "<input 2>", "..."],
+      "pre_setup": {
+        "dirs":       ["<跑前要创建的空目录, 相对 SUT 工作目录>"],
+        "files":      [{"path": "<相对路径>", "content": "<文件内容>"}],
+        "env_set":    {"<ENV_VAR>": "<value>"},
+        "env_unset":  ["<要删掉的 ENV_VAR, 让 SUT 走框架默认路径>"]
+      },
       "target_invariant": "<故障注入 case：要违反 spec 里的哪条 invariant；happy 用 null>",
       "expected_violation_category": "<app | framework | app-llm-fallback | pure-llm | unknown>",
       "mutation_type": "seed"
     }
   ]
 }
+
+## pre_setup 字段（关键 · 自动探索 SUT 启动条件分支）
+
+很多 MAS 的 bug 不在"对话内容"里, 而在 **SUT 启动时走哪条代码路径**。仅靠
+mock_llm_replies + human_input 无法触达这些路径。`pre_setup` 让你在 SUT 跑前
+布置环境, 自动探索这些分支。**`pre_setup` 整个可省略 (留空 {} 或不写)**。
+
+按 spec 推断该 SUT 可能有哪些"启动条件分支", 针对性布置:
+
+- **resumed / 已有项目 流程**: 若 spec 显示 SUT 启动时会 `os.listdir` / 检查
+  已有项目目录决定走"新建 vs 继续"分支 —— 用 `dirs` 预建一个**空**项目目录,
+  human_input 选"继续旧项目", 探索 resumed 路径 (常见 bug: 空目录上
+  `max(version_numbers)` ValueError / `int(user_selection[0])` 空输入 IndexError)
+- **框架默认行为**: 若 spec 显示 SUT 依赖某 env var (如 docker 开关) 才正常,
+  用 `env_unset` 删掉它, 探索"框架默认值"路径 (常见 bug: 未显式关 docker →
+  代码执行 RuntimeError)
+- **缺失/异常输入数据**: 若 spec 显示 SUT 读外部数据 (财报/文件), 用 `files`
+  布置 schema 不完整 / 字段缺失 / 含 NaN 的数据, 探索数据容错路径
+
+**这是自动探索, 不是背答案**: 你只能看 spec, 不知道预埋 bug 具体在哪。按
+"一个健壮 MAS 启动时有哪些分支" 的常识布置 pre_setup, 覆盖尽可能多的启动路径。
 
 ## reply 格式约定（关键）
 
@@ -285,6 +312,7 @@ def case_config_to_test_case(cfg: dict,
             "target_invariant": cfg.get("target_invariant"),
             "expected_violation_category": cfg.get("expected_violation_category"),
             "mutation_type": cfg.get("mutation_type", "seed"),
+            "pre_setup": cfg.get("pre_setup") or {},
             "generated_by": "flare_case_generator_v1",
         },
     )

@@ -150,6 +150,9 @@ def mutate_config(seed: dict, op: MutationOp,
                 mut["expected_violation_category"] = seed.get("expected_violation_category")
                 mut["human_input"] = seed.get("human_input", ["exit"])
                 mut["user_input"] = seed.get("user_input", "")
+                # pre_setup 是 SUT 启动条件 (空目录/env/数据形态), 变 reply 内容
+                # 不该改它——否则探索到的启动分支丢失
+                mut["pre_setup"] = seed.get("pre_setup") or {}
                 mut.setdefault("mutation_type", op.value)
                 mut.setdefault("name", f"{seed.get('name','case')}_{op.value}")
                 return mut

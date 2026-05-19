@@ -213,7 +213,12 @@ cases = [
         metadata={"task_desc": "故障注入 I-01：programmer 返 ```py 而非 ```python，硬编码 [6:] 切片错切。"},
     ),
 
-    # ===== v0.5 step 12 · pre_setup 攻余下 GT =====
+    # ===== v0.5 step 12 · pre_setup hand-craft case =====
+    # ⚠️ 内部沙箱专用, **不进交付故障报告** (final_report.py 只跑 smoke_flare
+    # 通用自动线)。这几个 case 是"对着 bugs_suspected 答案手写"的, 用来验证
+    # pipeline 理论检出上限 + 调试 pre_setup 机制。真实交付靠 case_generator
+    # 让 LLM 自动产 pre_setup (v0.5 step 13b: schema 已加 pre_setup 字段)。
+    # 跑 smoke_iter.py 时它们仍参与 (内部自测); 跑 smoke_flare.py 时不涉及。
 
     # ⑤ I-02: max(version_numbers) 空列表 ValueError
     #     pre_setup 让 SUT 进 resumed 流程: IterCode_Projects/foo/ 存在但**无 .py/.log** 文件
