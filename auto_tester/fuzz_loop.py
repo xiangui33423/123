@@ -148,7 +148,8 @@ def fuzz_loop(seeds: list[dict],
                                   enable_oracle_c=enable_oracle_c,
                                   sut_desc=sut_desc,
                                   static_diagnostics=(static_diagnostics if it == 0 else None),
-                                  mined_invariants=mined_invariants)
+                                  mined_invariants=mined_invariants,
+                                  raw_spec=raw_spec)
 
         new_covered = _extract_covered(sub_report["coverage"])
         delta = _coverage_delta(new_covered, cum_covered)
@@ -239,7 +240,8 @@ def fuzz_loop(seeds: list[dict],
                     sub_report = run_pipeline(
                         [tc], spec=sut_spec, out_dir=str(sub_dir),
                         enable_oracle_c=enable_oracle_c, sut_desc=sut_desc,
-                        mined_invariants=mined_invariants)
+                        mined_invariants=mined_invariants,
+                        raw_spec=raw_spec)
                 except Exception as e:
                     print(f"  ⚠️ reflect case {nc_name} 跑崩: {type(e).__name__}: {e}")
                     continue
@@ -295,6 +297,48 @@ def fuzz_loop(seeds: list[dict],
                       f"{len(rep.perturbed)}")
             except Exception as e:
                 print(f"  ⚠️ MR check on {seed_name[:30]} failed: {type(e).__name__}: {e}")
+
+    # Stage 2.3 · 「缺口→故障」闭环
+    # 反思 N 轮 + metamorphic 跑完后, 仍然没有任何 case 激活的 agent / 没走过的
+    # 期望 transition, 升级为 violation (动态 C 类: 路径不可达 / 触发条件根本不存在)。
+    # 与 mas_ir 静态 pass_dead_agent (静态 A 类) 形成双出口。
+    from dataclasses import asdict as _asdict_dc
+    cum_agents = cum_covered.get("agent", set())
+    cum_trans = cum_covered.get("transition", set())
+    expected_agents = set(sut_spec.agents)
+    expected_trans = set(sut_spec.expected_transitions)
+    for ag in sorted(expected_agents - cum_agents):
+        v = {
+            "case": "<gap_closure>",
+            "source": "coordination",
+            "iter": "post_reflect",
+            "rule": "C-DEAD/agent_never_activated",
+            "severity": "M",
+            "category": "app",
+            "confidence": 0.6,
+            "evidence": {
+                "agent": ag,
+                "reflect_rounds_run": reflect_rounds,
+                "reflect_cases_total": len(reflect_history),
+                "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达",
+            },
+        }
+        all_violations.append(v)
+    for fr_to in sorted(expected_trans - cum_trans):
+        fr, to = (fr_to if isinstance(fr_to, tuple) else (fr_to[0], fr_to[1]))
+        all_violations.append({
+            "case": "<gap_closure>",
+            "source": "coordination",
+            "iter": "post_reflect",
+            "rule": "C-DEAD/transition_never_taken",
+            "severity": "M",
+            "category": "framework",
+            "confidence": 0.6,
+            "evidence": {
+                "from": fr, "to": to,
+                "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移",
+            },
+        })
 
     # 最终聚合
     final_cov_serializable = {

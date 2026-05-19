@@ -9,6 +9,18 @@
 
 ---
 
+## 调研落地诚实分层（答辩口径，勿混淆"读过"与"用了"）
+
+| 档 | 调研项 | 在我们代码里的真实状态 |
+|---|---|---|
+| **真用**（算法在 `auto_tester/` 能跑） | 规约引导的配置变异测试管线（spec→case→变异→fuzz 闭环）；动态不变量挖掘（`invariant_miner.py`）；MAS-IR 多 pass 静态分析（`mas_ir.py`）；蜕变测试（`metamorphic.py`） | 端到端跑通，有真实 violation 产出 |
+| **浅用**（思路进了 prompt，算法未复刻） | 属性测试 6-step（写进 `case_generator.py` system prompt 当指令，无 step5→step4 反思回路那种严格闭环）；MAST/AgentRx 故障类（作 Stage2 检测器的分类参照，非接库） | prompt 级借鉴 |
+| **参考**（文档列了，代码 0 行 — 标 future work，**不作卖点**） | Who&When Hybrid 失败归因（all-at-once+step-by-step+二分，我们 `oracle_c` 是**单次 LLM-as-Judge 5 类标签**，不是 Hybrid）；CFG/def-use 覆盖；符号执行；program slicing；OpenInference 标准字段对齐 | 仅启发，未实现 |
+
+> 命名口径：对外（项目报告/算法说明/答辩）一律称本方法为「**规约引导的配置变异测试管线**（spec-guided configuration-mutation pipeline）」，思路参考 arXiv:2604.05289 一句带过，不通篇用论文名；`oracle_c` 一律称「**LLM-as-Judge（5 类标签，单次判定）**」，不称 Who&When/Hybrid/SOTA 归因。
+
+---
+
 ## 0. v2 相比 v1 的关键更新
 
 | 维度 | v1 | v2 |
@@ -179,10 +191,9 @@ git clone https://github.com/multi-agent-systems-failure-taxonomy/MAST
    - 字段命名向 `gen_ai.tool.name` / `openinference.span.kind="agent"` / `gen_ai.client.token.usage` 等对齐
    - 未来如答辩反馈要求标准化，可平滑迁移到 OTel/OpenInference
 
-5. **故障诊断借 AgentRx + Who&When 混合方案**：
-   - AgentRx 的 constraint synthesis 思路：从 SUT 文档/代码合成"应该满足的约束"，每步检查
-   - Who&When 的 Hybrid 方法（All-at-once 找 agent + Step-by-step 找 step）—— Best F1
-   - DeepSeek V4 pro 做 Judge，输出 (责任 agent, 步骤号, MAST 标签, AgentRx 9 类标签, 证据 trace 片段)
+5. **故障诊断现状与参考**（诚实口径）：
+   - **已实现**：`oracle_c` = 单次 LLM-as-Judge，输出 (category 5 类, severity, confidence, evidence, rationale)，与规则版 Oracle-A / 蜕变 Oracle-B 并行
+   - **参考未实现**（future work，不作卖点）：AgentRx 的 constraint synthesis（从文档/代码合成约束逐步检查）；Who&When 的 Hybrid 归因（All-at-once 找 agent + Step-by-step 找 step）—— 我们没做 Hybrid，勿在答辩中宣称
 
 6. **BMW 的 Expect DSL 思路写 oracle**：
    ```python

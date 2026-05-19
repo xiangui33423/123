@@ -38,14 +38,15 @@ SUTS = {
 }
 
 _SRC_LABEL = {
-    "oracle_a": "Oracle-A 不变量规则",
-    "oracle_c": "Oracle-C LLM-as-judge (V4-Pro)",
+    "oracle_a":      "流程不变量规则 (Oracle-A)",
+    "oracle_c":      "LLM-as-Judge 5 类标签 (V4-Pro)",
     "output_schema": "输出 schema 校验",
-    "static_lint": "MAS-IR 编译原理静态分析",
-    "daikon": "Daikon-lite 动态不变量",
-    "metamorphic": "MORTAR-lite 蜕变测试",
-    "shim_trigger": "兼容 shim 触发 (框架版本问题)",
-    "exception": "未捕获异常",
+    "static_lint":   "MAS-IR 多 pass 静态分析",
+    "daikon":        "动态不变量挖掘 (Daikon-lite)",
+    "metamorphic":   "蜕变测试 (Oracle-B)",
+    "coordination":  "MAS 协作故障结构化检测 (C-*)",
+    "shim_trigger":  "兼容 shim 触发 (框架版本问题)",
+    "exception":     "未捕获异常",
 }
 
 
@@ -148,7 +149,8 @@ def _render_sut_md(sut_key: str, data: dict) -> str:
         md.append("| 维度 | 覆盖情况 |")
         md.append("|---|---|")
         for dim in ("agent", "transition", "tool", "tool_param_buckets",
-                    "exception_kinds", "code", "output_schema"):
+                    "exception_kinds", "code", "output_schema",
+                    "fault_class", "unexpected_transitions"):
             v = c.get(dim)
             if isinstance(v, dict) and "ratio" in v:
                 cv = v.get("covered", [])
@@ -168,15 +170,32 @@ def _render_sut_md(sut_key: str, data: dict) -> str:
     else:
         md.append("_(无覆盖率数据——该 SUT 未跑动态 pipeline)_")
 
+    # 根因聚类: 把 violation 按 (rule, source) 去重, 得到不同根因数
+    root_causes: dict[tuple, int] = {}
+    for v in violations:
+        key = (v.get("rule"), v.get("source", "?"))
+        root_causes[key] = root_causes.get(key, 0) + 1
+    n_root_causes = len(root_causes)
+
     md += [
         "",
         "## 2. 故障报告",
         "",
-        f"- violation 总数: **{len(violations)}**",
+        f"- violation 总数: **{len(violations)}** (按 (rule, 来源) 去重后 = "
+        f"**{n_root_causes} 个不同根因簇**)",
         f"- 命中 ground truth (真实故障): **{cls['n_gt_hit']}/{cls['n_gt']}** "
         f"(recall={cls['recall']})",
         f"- precision 下界: **{cls['precision_lb']}** "
         f"(假设所有未匹 GT 的 violation 都是误报, 实际更高)",
+        "",
+        "### 2.0 根因簇概览 (top 8)",
+        "",
+        "| 出现次数 | 规则 | 来源方法 |",
+        "|---|---|---|",
+    ]
+    for (rule, src), n in sorted(root_causes.items(), key=lambda x: -x[1])[:8]:
+        md.append(f"| {n} | `{rule}` | {_SRC_LABEL.get(src, src)} |")
+    md += [
         "",
         "### 2.1 检测到的真实故障 (匹配 ground truth)",
         "",

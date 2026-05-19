@@ -904,6 +904,7 @@ PDF 本地缓存 ~30MB 不入仓库，`.gitignore` 加 `/docs/papers/`，论文�
    `oracle.Violation` 加 `mast_label: Optional[str]` 字段
 4. **Oracle-B (metamorphic)** — 重启等价性等弱不变性
 5. **failure attribution** — Who&When Hybrid 方法（all-at-once + step-by-step）
+   > 【后注 v0.5】此项未实现。实际只做了单次 LLM-as-Judge（`oracle_c`），非 Hybrid。对外口径见 `docs/RELATED_WORK.md` 诚实分层表，勿宣称 Who&When。
 
 **Skills 装备（写到 ~/.claude/skills/ 顶层，不入项目仓库）**:
 - `survey-topic` — 主题全面调研（4 节框架）

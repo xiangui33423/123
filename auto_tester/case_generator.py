@@ -221,7 +221,7 @@ def generate_cases(sut_desc: str,
                    model: str | None = None,
                    timeout: int = 600,
                    max_tokens: int = 8000,
-                   max_retries: int = 1,
+                   max_retries: int = 3,
                    static_diagnostics: list | None = None,
                    mined_invariants: list | None = None) -> list[dict]:
     """跑 Case Generator Agent，返 list[CaseConfig dict]。

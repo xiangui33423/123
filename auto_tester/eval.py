@@ -151,9 +151,67 @@ def match_violation(v: dict, gt: dict) -> bool:
     return any(kw.lower() in text for kw in gt.get("keywords", []))
 
 
+# ============================================================
+# LLM-as-Grader (Stage 3 · S3 替关键词 match, 让 recall/precision 数可信)
+# ============================================================
+
+_GRADER_SYSTEM = """你是软件测试评判专家。给你一条 violation (我们的测试方案产的) 和一条 ground-truth bug 描述, 判断这条 violation 是否"命中"该 bug (即两者描述的是同一个真实故障)。
+
+判定原则:
+- 命中 = violation 的 rule + evidence 指向的现象与 GT 描述的 bug 是**同一个根因**
+- 同一根因可不同表述 (如 GT 说"max(empty)→ValueError", violation 说"empty input crash" 也算命中)
+- rule 名不一样不等于不命中——以"现象+根因"为准
+- 关键词错位但根因吻合 → 命中
+- 关键词重合但根因明显不同 → 不命中
+
+只输出严格 JSON: {"hit": true|false, "reason": "<= 80 字"}"""
+
+
+def _grade_one(violation: dict, gt: dict, *, model: str | None = None,
+               timeout: int = 30) -> bool:
+    """单次 LLM 判定 (V4-Pro), 用于替 keyword match。"""
+    from openai import OpenAI
+    from .config import for_tester
+    cfg = for_tester()
+    entry = cfg["config_list"][0]
+    client = OpenAI(api_key=entry["api_key"], base_url=entry.get("base_url"))
+
+    user = (
+        f"## Violation\n"
+        f"rule: {violation.get('rule')}\n"
+        f"severity: {violation.get('severity')}\n"
+        f"category: {violation.get('category')}\n"
+        f"evidence: {json.dumps(violation.get('evidence', {}), ensure_ascii=False)[:600]}\n\n"
+        f"## Ground Truth\n"
+        f"id: {gt.get('id')}\n"
+        f"severity: {gt.get('severity')}\n"
+        f"category: {gt.get('category')}\n"
+        f"description: {gt.get('desc')}\n"
+        f"keywords (仅参考, 不是判定依据): {gt.get('keywords', [])}\n"
+    )
+    try:
+        resp = client.chat.completions.create(
+            model=model or entry["model"],
+            messages=[{"role": "system", "content": _GRADER_SYSTEM},
+                      {"role": "user", "content": user}],
+            temperature=0.0, max_tokens=300,
+            response_format={"type": "json_object"},
+            timeout=timeout,
+        )
+        data = json.loads(resp.choices[0].message.content or "{}")
+        return bool(data.get("hit"))
+    except Exception:
+        # LLM 挂时 fallback 到 keyword (诚实保底, 不假成命中)
+        return match_violation(violation, gt)
+
+
 def evaluate(violations: list[dict], sut_key: str,
-             include_low_severity: bool = False) -> dict:
+             include_low_severity: bool = False,
+             *, grader: str = "keyword") -> dict:
     """对一个 SUT 的 violations 算 precision / recall / F1。
+
+    grader="keyword" (默认, 离线/便宜): 字符串关键词匹配
+    grader="llm"     (Stage 3, 在线, 贵但准): V4-Pro 单对判定, 失败自动 fallback keyword
 
     include_low_severity=False 时只算 H/M 级 ground truth（L 多为死代码 /
     cosmetic，测试方案抓不到不能扣分）。
@@ -161,11 +219,14 @@ def evaluate(violations: list[dict], sut_key: str,
     gts_all = GROUND_TRUTH.get(sut_key, [])
     gts = gts_all if include_low_severity else [g for g in gts_all if g["severity"] != "L"]
 
+    def _match(v, gt) -> bool:
+        return _grade_one(v, gt) if grader == "llm" else match_violation(v, gt)
+
     hit_gt_ids: list[str] = []
     gt_to_violations: dict[str, list[str]] = {g["id"]: [] for g in gts}
     for gt in gts:
         for v in violations:
-            if match_violation(v, gt):
+            if _match(v, gt):
                 gt_to_violations[gt["id"]].append(v.get("rule", "?"))
         if gt_to_violations[gt["id"]]:
             hit_gt_ids.append(gt["id"])
@@ -173,7 +234,7 @@ def evaluate(violations: list[dict], sut_key: str,
     matched_violations: list[dict] = []
     unmatched_violations: list[dict] = []
     for v in violations:
-        if any(match_violation(v, gt) for gt in gts):
+        if any(_match(v, gt) for gt in gts):
             matched_violations.append(v)
         else:
             unmatched_violations.append(v)

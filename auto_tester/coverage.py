@@ -209,6 +209,13 @@ class CoverageAccumulator:
     seen_schema_violations: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     schema_rules_checked: set[str] = field(default_factory=set)
     n_schema_violations: int = 0
+    # Stage 2 · 故障类覆盖 (case set 触发了几类 MAS 协作故障 / 类比 mutation kill ratio)
+    seen_fault_classes: set[str] = field(default_factory=set)
+    # 协作 fault-class 全集 (与 detectors.coordination.RULE_PREFIXES 对齐)
+    _FAULT_CLASS_TOTAL: tuple = (
+        "C-DUP", "C-CONF", "C-ORD", "C-HS", "C-DL",
+        "C-LL", "C-RD", "C-CTX", "C-TERM",
+    )
 
     def feed(self, summary: dict) -> None:
         """summary 是 TraceCollector.summary() 的输出。"""
@@ -234,6 +241,19 @@ class CoverageAccumulator:
         for f, lines in files_lines.items():
             for ln in lines:
                 self.code_lines_hit.add((f, ln))
+
+    def feed_violations(self, violations: Iterable) -> None:
+        """记录被 case 集触发的 MAS 协作故障类 (C-DUP/CONF/ORD/...).
+        violations: Iterable[Violation] 或 Iterable[dict-with-rule]。
+        每条 violation.rule 前缀 'C-XXX/' → 加入 seen_fault_classes."""
+        for v in violations:
+            rule = getattr(v, "rule", None) or (v.get("rule") if isinstance(v, dict) else None)
+            if not isinstance(rule, str):
+                continue
+            for prefix in self._FAULT_CLASS_TOTAL:
+                if rule.startswith(prefix):
+                    self.seen_fault_classes.add(prefix)
+                    break
 
     def feed_output(self, output: Any) -> None:
         """对所有 schema 规则检查一遍 output；每次 run 跑完调一次。
@@ -286,14 +306,34 @@ class CoverageAccumulator:
                 ),
                 "violations": {k: sorted(v) for k, v in self.seen_schema_violations.items()},
             },
+            # Stage 2 · 协作故障类覆盖 (case set 强度, mutation kill ratio 思路)
+            "fault_class": {
+                "covered": sorted(self.seen_fault_classes),
+                "missed":  sorted(set(self._FAULT_CLASS_TOTAL) - self.seen_fault_classes),
+                "total":   len(self._FAULT_CLASS_TOTAL),
+                "ratio":   len(self.seen_fault_classes) / len(self._FAULT_CLASS_TOTAL),
+            },
+            # Stage 2 · 协作状态对——观察到但未在 SpecJSON 期望集里的 transition
+            # (信号: 要么 SpecJSON 漏边, 要么 SUT 运行出乎意料, 都是诊断线索)
+            "unexpected_transitions": {
+                "observed_not_in_spec": sorted(
+                    self.seen_transitions - self.spec.expected_transitions
+                ),
+                "count": len(self.seen_transitions - self.spec.expected_transitions),
+            },
         }
 
 
 def aggregate_score(report: dict, weights: dict[str, float] | None = None) -> float:
-    # 权重当前为拍脑袋，v0.4 用三 SUT 真实数据校准
-    weights = weights or {"code": 0.15, "agent": 0.15, "transition": 0.15,
-                          "tool": 0.15, "tool_param": 0.1, "exception": 0.1,
-                          "output_schema": 0.2}
+    """Stage 2 后权重表 (8 项, 和 = 1.0):
+       code 0.10 / agent 0.12 / transition 0.13 / tool 0.12 / tool_param 0.08
+       / exception 0.08 / output_schema 0.15 / fault_class 0.22
+    fault_class 权重最高——它直接衡量 case 集触发的 MAS 故障类多样性 (类比 mutation
+    kill ratio), 是 case-set 强度的硬指标, 比"覆盖了多少行/agent"更对得上"测试充分度"。
+    """
+    weights = weights or {"code": 0.10, "agent": 0.12, "transition": 0.13,
+                          "tool": 0.12, "tool_param": 0.08, "exception": 0.08,
+                          "output_schema": 0.15, "fault_class": 0.22}
     parts = {
         "code":       report["code"]["ratio"] or 0.0,
         "agent":      report["agent"]["ratio"],
@@ -303,5 +343,6 @@ def aggregate_score(report: dict, weights: dict[str, float] | None = None) -> fl
         "tool_param": (lambda v: 1 - 1 / (1 + (sum(v.values()) / max(len(v), 1))))(report["tool_param_buckets"] or {0: 0}),
         "exception":  min(1.0, len(report["exception_kinds"]) / 3),
         "output_schema": report["output_schema"]["violation_kinds_ratio"],
+        "fault_class": report.get("fault_class", {}).get("ratio", 0.0),
     }
     return sum(weights.get(k, 0) * v for k, v in parts.items())

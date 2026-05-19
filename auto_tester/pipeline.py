@@ -57,7 +57,8 @@ def run_pipeline(cases: Iterable[TestCase],
                  enable_oracle_c: bool = False,
                  sut_desc: str = "",
                  static_diagnostics: list[StaticDiagnostic] | None = None,
-                 mined_invariants: list[MinedInvariant] | None = None) -> dict:
+                 mined_invariants: list[MinedInvariant] | None = None,
+                 raw_spec: dict | None = None) -> dict:
     """跑端到端 pipeline。
 
     enable_oracle_c=True 时会对每个 case 调 V4-Pro 做 LLM-as-judge，需要
@@ -108,6 +109,21 @@ def run_pipeline(cases: Iterable[TestCase],
         if mined_invariants:
             for v in check_against_invariants(rr, mined_invariants):
                 all_violations.append((case.name, v))
+        # Stage 2 · MAS 协作故障结构化检测器 (C-DUP/CONF/ORD/HS/DL/LL/RD/CTX/TERM)
+        # 仅当上游传了 SpecJSON 才有判定依据 (ordering / role_drift / handshake 等
+        # 都靠 SpecJSON 的 agent_relationships / tool_calls); 没 spec 时跳过, 不报噪声
+        if raw_spec:
+            from .detectors import DetectorCtx, run_all as run_detectors
+            ctx = DetectorCtx(
+                trace_summary=rr.trace.summary(),
+                events=list(rr.trace.events),
+                sut_spec=raw_spec,
+                case_config=case.metadata.get("case_config") if isinstance(case.metadata, dict) else None,
+                case_output=rr.output,
+                static_diagnostics=list(static_diagnostics or []),
+            )
+            for v in run_detectors(ctx):
+                all_violations.append((case.name, v))
         if rr.exception:
             all_violations.append((case.name, Violation(
                 rule="case_uncaught_exception", severity="H",
@@ -154,6 +170,10 @@ def run_pipeline(cases: Iterable[TestCase],
         for d in static_diagnostics:
             all_violations.append(("<static>", _static_diagnostic_to_violation(d)))
 
+    # Stage 2 · 把所有 violation 喂入 coverage, 让 fault_class 维度统计 case-set
+    # 触发了哪些 MAS 协作故障类 (类比 mutation kill ratio)
+    acc.feed_violations(v for _cn, v in all_violations)
+
     cov_report = acc.report()
     score = aggregate_score(cov_report)
 
@@ -168,6 +188,10 @@ def run_pipeline(cases: Iterable[TestCase],
         if rule.startswith("daikon:"):         return "daikon"
         if rule.startswith("metamorphic:"):    return "metamorphic"
         if rule.startswith("oracle_c"):        return "oracle_c"
+        if rule.startswith(("C-DUP", "C-CONF", "C-ORD", "C-HS",
+                            "C-DL", "C-LL", "C-RD", "C-CTX", "C-TERM")):
+            return "coordination"
+        if rule.startswith("detector_call_failed/"): return "coordination"
         if rule == "case_uncaught_exception":  return "exception"
         return "oracle_a"
     by_source: dict[str, int] = {}

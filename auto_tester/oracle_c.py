@@ -42,15 +42,18 @@ SYSTEM_PROMPT = """你是软件测试专家，正在审查基于 AutoGen 框架�
 {
   "violations": [
     {
-      "rule":       "<snake_case 简短规则名>",
-      "category":   "<上述 5 类之一>",
-      "severity":   "H | M | L",
-      "confidence": <0.0-1.0 浮点>,
-      "evidence":   "<引用 trace 里的具体字段或值，最多 200 字>",
-      "rationale":  "<为什么是这类故障/严重度，最多 150 字>"
+      "rule":            "<snake_case 简短规则名>",
+      "category":        "<上述 5 类之一>",
+      "severity":        "H | M | L",
+      "confidence":      <0.0-1.0 浮点>,
+      "evidence":        "<引用 trace 里的具体字段或值，最多 200 字>",
+      "rationale":       "<为什么是这类故障/严重度，最多 150 字>",
+      "fix_suggestion":  "<可选: 一句话最小修复建议, app/framework 类才填; pure-llm 留空>"
     }
   ]
 }
+
+`fix_suggestion` 对题目要求"故障可通过修改代码缓解"的判定有直接价值——只在故障**确实可改代码缓解**时填, 风格如"在 X 处加判空兜底"/"AssistantAgent 加 max_consecutive_auto_reply=3"/"clear_history 改 False 保留上下文"。pure-llm 类故障不能改代码缓解, fix_suggestion 留空字符串。
 
 如果 trace 看起来正常或证据不足，返 {"violations": []}。**不要捏造**——证据必须能在输入里找到对应。"""
 
@@ -75,14 +78,18 @@ def _to_violation(d: dict) -> Violation:
         conf = float(d.get("confidence", 0.5))
     except (TypeError, ValueError):
         conf = 0.5
+    ev = {
+        "evidence":  d.get("evidence", ""),
+        "rationale": d.get("rationale", ""),
+    }
+    fix = d.get("fix_suggestion")
+    if isinstance(fix, str) and fix.strip():
+        ev["fix_suggestion"] = fix.strip()[:300]
     return Violation(
         rule=f"oracle_c:{d.get('rule', 'unnamed')}",
         severity=str(d.get("severity", "M"))[:1].upper() or "M",
         category=d.get("category", "unknown"),
-        evidence={
-            "evidence": d.get("evidence", ""),
-            "rationale": d.get("rationale", ""),
-        },
+        evidence=ev,
         confidence=max(0.0, min(1.0, conf)),
     )
 
