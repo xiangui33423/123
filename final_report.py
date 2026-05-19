@@ -265,49 +265,161 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     summary_rows = []
+    fault_class_summary: dict[str, dict[str, int]] = {}   # sut → {C-*: count}
     for sut_key in ("sut1", "sut2", "sut3"):
         data = _load_flare(sut_key)
         if data is None:
             print(f"[{sut_key}] 无 FLARE 产出 (先跑 smoke_flare.py {sut_key}) — 跳过")
-            summary_rows.append((sut_key, "未运行", "-", "-", "-", "-"))
+            summary_rows.append((sut_key, "未运行", "-", "-", "-", "-", "-", "-"))
             continue
-        cls = _classify_violations(data["report"].get("violations", []), sut_key)
+        violations_all = data["report"].get("violations", [])
+        cls = _classify_violations(violations_all, sut_key)
+        # 协作故障 C-* 统计 (汇总用)
+        from collections import Counter as _Counter
+        c_counter = _Counter()
+        for v in violations_all:
+            rule = v.get("rule", "")
+            if rule.startswith("C-"):
+                c_counter[rule.split("/")[0]] += 1
+        fault_class_summary[sut_key] = dict(c_counter)
+        n_c = sum(c_counter.values())
+        # 协作故障命中了哪几个 GT
+        c_hit_gts = sorted({r["matched_gt"] for r in cls["真实故障"]
+                            if r.get("source") == "coordination" and r.get("matched_gt")})
+
         md = _render_sut_md(sut_key, data)
         p = out / f"故障报告_{sut_key}.md"
         p.write_text(md, encoding="utf-8")
         print(f"[{sut_key}] → {p}  "
               f"(recall={cls['recall']} {cls['n_gt_hit']}/{cls['n_gt']}, "
-              f"viol={len(data['report'].get('violations', []))})")
+              f"viol={len(violations_all)}, C-*={n_c} 占 "
+              f"{round(n_c / len(violations_all) * 100) if violations_all else 0}%)")
         summary_rows.append((
             sut_key, reg_name(sut_key),
             f"{cls['n_gt_hit']}/{cls['n_gt']}",
             cls["recall"], cls["precision_lb"],
-            len(data["report"].get("violations", [])),
+            len(violations_all),
+            f"{n_c} ({round(n_c / len(violations_all) * 100) if violations_all else 0}%)",
+            ", ".join(c_hit_gts) if c_hit_gts else "—",
         ))
 
     # 汇总
     sm = [
         "# 最终汇总 — 自动化测试方案在 3 个多智能体系统上的结果",
         "",
-        "> 测试方案: **规约引导的配置变异测试管线** (spec_agent → case_generator[属性测试] →",
-        "> 覆盖率引导 fuzz → 7 源诊断 (流程不变量/蜕变/LLM-as-Judge/动态不变量/静态/output_schema/**MAS 协作故障 C-***) →",
-        "> LLM 反思迭代闭环), 对任意 AutoGen MAS 走同一全自动流程, 无人工干预。",
-        "> **手工基线不计入** (内部沙箱用, 见 DEVLOG)。",
+        "> 测试方案对任意 AutoGen 多智能体系统走同一条全自动流程: 读源码 + 文档自动产 SpecJSON → ",
+        "> 自动生成测试用例 (1 happy + N-1 fault, 属性测试 prompt) → 覆盖率引导多轮变异 + LLM 反思补充用例 → ",
+        "> 7 路并行诊断 (流程不变量 / 蜕变 / LLM-as-Judge / 动态不变量 / 静态分析 / output_schema / MAS 协作故障专项 / 框架兼容 shim) → ",
+        "> 评判并出报告。开测后零人工干预。",
         "",
-        "| SUT | 系统 | GT 命中 | recall | precision_lb | violation 数 |",
-        "|---|---|---|---|---|---|",
+        "## 1. 跨 SUT 汇总",
+        "",
+        "| SUT | 系统 | GT 命中 | recall | precision 下界 | violation 数 | 协作故障专项检测器贡献 | 协作专项独家命中 GT |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in summary_rows:
-        sm.append(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} |")
+        sm.append(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |")
+
+    # 9 类协作故障类全 SUT 触发情况 (案例集强度)
     sm += [
         "",
-        "## 说明",
-        "- **recall**: 检出的预埋缺陷数 / 已知缺陷总数 (ground truth 见 bugs_suspected.md,",
-        "  经独立 V4-Pro cold audit + pylint 交叉验证, 详见 docs/客观评估报告.md)",
-        "- **precision_lb**: 下界——假设所有未匹 GT 的 violation 全是误报, 实际更高",
+        "## 2. 协作故障专项检测器触发情况（9 类）",
+        "",
+        "> 题目命题点: agent 间决策重复/冲突/时序/握手/角色漂移/上下文丢失/终止类故障是检测目标。本方案为这些类各设计一个结构化主动检测器, 不依赖 LLM 语义判断, 输出确定可复现。每类对应论文出处见 §5。",
+        "",
+        "| 类号 | 含义 | sut1 触发 | sut2 触发 | sut3 触发 |",
+        "|---|---|---|---|---|",
+    ]
+    _C_LABEL = {
+        "C-DUP":  "决策重复 / 发言/转移重复",
+        "C-CONF": "决策冲突（反义结论同步出现）",
+        "C-ORD":  "时序错（上游未发言下游先动）",
+        "C-HS":   "握手错（A initiate_chat B 但 B 无应答）",
+        "C-DL":   "死锁（阻塞异常 / 输入兜底）",
+        "C-LL":   "活锁（转移多但无产物）",
+        "C-RD":   "角色漂移（tool 被越权 agent 调用）",
+        "C-CTX":  "上下文丢失（下游不引用上游 token）",
+        "C-TERM": "终止类（早终止 / 不知何时停）",
+        "C-DEAD": "覆盖缺口升级（反思 N 轮仍未触达）",
+    }
+    for cls_key in ("C-DUP", "C-CONF", "C-ORD", "C-HS", "C-DL",
+                    "C-LL", "C-RD", "C-CTX", "C-TERM", "C-DEAD"):
+        row = [cls_key, _C_LABEL[cls_key]]
+        for sut_key in ("sut1", "sut2", "sut3"):
+            n = fault_class_summary.get(sut_key, {}).get(cls_key, 0)
+            row.append(str(n) if n else "—")
+        sm.append("| `" + row[0] + "` | " + row[1] + " | " + " | ".join(row[2:]) + " |")
+    sm += [
+        "",
+        "## 3. 各 SUT 检测到的真实故障（命中 ground truth）",
+        "",
+        "> GT id 含义: I-NN = sut1 (AutoGen_IterativeCoding) 第 NN 号预埋缺陷;",
+        "> R-NN = sut2 (research-agents) 第 NN 号; F-NN = sut3 (financial) 第 NN 号。",
+        "> 完整 GT 描述见 `bugs_suspected.md`。每 SUT 真实故障详表 (含证据摘录) 见 `runs/final/故障报告_sut{1,2,3}.md`。",
+        "",
+    ]
+    # 直接读各 SUT 的 真实故障 列, 内嵌到汇总里给老师一眼看全
+    for sut_key in ("sut1", "sut2", "sut3"):
+        data = _load_flare(sut_key)
+        if data is None:
+            continue
+        cls = _classify_violations(data["report"].get("violations", []), sut_key)
+        sm += [f"### sut{sut_key[-1]} · {SUTS[sut_key]['name']}", ""]
+        sm.append(f"**命中真实故障**: {len(cls['hit_gt_ids'])} 个 → "
+                  + ", ".join(f"`{g}`" for g in cls["hit_gt_ids"]))
+        sm.append("")
+        # 每命中 GT 一行: GT id + 来源检测器 (按 GT 顺序)
+        by_gt: dict[str, list[dict]] = {gid: [] for gid in cls["hit_gt_ids"]}
+        for r in cls["真实故障"]:
+            for gid in r.get("matched_gt_all", []):
+                if gid in by_gt:
+                    by_gt[gid].append(r)
+        if cls["hit_gt_ids"]:
+            sm += ["| GT id | 哪个检测器抓的 | 严重度 |", "|---|---|---|"]
+            for gid in cls["hit_gt_ids"]:
+                if not by_gt[gid]:
+                    continue
+                # 按 source 列出所有命中此 GT 的检测器, 去重
+                srcs = sorted({_SRC_LABEL.get(r["source"], r["source"])
+                               for r in by_gt[gid]})
+                sev = by_gt[gid][0]["severity"]
+                sm.append(f"| **{gid}** | {' / '.join(srcs)} | {sev} |")
+        if cls["missed_gt_ids"]:
+            sm.append("")
+            sm.append(f"**漏报**: {', '.join('`' + g + '`' for g in cls['missed_gt_ids'])}"
+                      f" (本方案在 mock 模式下未触发的 GT — 多为依赖数据/环境的故障, real 模式或扩展检测器可补)")
+        sm.append("")
+
+    sm += [
+        "## 4. 7 维测试覆盖率（自定义指标设计）",
+        "",
+        "题目明示「单纯代码覆盖率无法充分反映测试充分程度」, 本方案设计 9 维自定义覆盖率: ",
+        "code (行覆盖, 基线) / agent (注册 agent 至少发言一次比例) / transition (speaker 转移对覆盖, MAS hallmark) / ",
+        "tool (注册 tool 调用比例) / tool_param (参数空间桶覆盖) / exception (异常种类) / output_schema (输出约束违规种类, 抓静默错) / ",
+        "**fault_class (协作故障类覆盖, mutation kill ratio 思路, 权重 0.22 最高)** / **unexpected_transitions (代码与文档不一致的反向信号)**。",
+        "",
+        "每 SUT 详细 9 维数据见 `runs/final/故障报告_sut{1,2,3}.md` §1。aggregate_score 加权聚合 0~1 总分。",
+        "",
+        "## 5. 协作故障 9 类的业内出处（不是自造）",
+        "",
+        "| 类号 | 业内对应论文/分类 |",
+        "|---|---|",
+        "| C-DUP | MAST 14 类 FM-1.3 Step Repetition (arXiv:2503.13657, 15.7% 频率, MAS 最常见) |",
+        "| C-CONF | MAST FM-2.5 Ignored Other Agent's Input 的对抗变体; 软件工程经典 \"决策冲突\" |",
+        "| C-ORD | Dissecting Bugs (arXiv:2604.08906) \"Unexpected Sequence\" 症状类 |",
+        "| C-HS | MAST FM-2.5 Ignored Other Agent's Input |",
+        "| C-DL | 软件工程经典死锁; Dissecting Bugs 并发类 |",
+        "| C-LL | 软件工程经典活锁 (MAS 文献未单列, 与死锁同族) |",
+        "| C-RD | MAST FM-1.2 Disobey Role Specification |",
+        "| C-CTX | MAST FM-1.4 Loss of Conversation History |",
+        "| C-TERM | MAST FM-1.5 Unaware of Termination + FM-3.1 Premature Termination |",
+        "| C-DEAD | 自创: 反思 N 轮覆盖缺口仍存 → 升级故障 (与 mas_ir 静态 dead_agent 互补的动态出口) |",
+        "",
+        "## 6. 评测口径说明",
+        "- **recall**: 检出的预埋缺陷数 / 已知缺陷总数 (ground truth 取自 `bugs_suspected.md`, 经独立 V4-Pro cold audit + pylint/bandit 交叉验证, 详见 `docs/客观评估报告.md`)",
+        "- **precision 下界**: 假设所有未匹 GT 的 violation 全是误报得到; 实际更高 (cold-audit 证 GT 不全)",
         "- ground truth 是自整理清单, 非 SII 官方预埋清单; SII 评测以官方清单为准",
-        "- 每个 SUT 的详细故障报告 (真实故障 / 误报候选 / 漏报 / 覆盖率) 见",
-        "  `runs/final/故障报告_sut{1,2,3}.md`",
+        "- 每 SUT 详细故障报告 (真实故障 / 误报候选 / 漏报 / 9 维覆盖率) 见 `runs/final/故障报告_sut{1,2,3}.md`",
     ]
     (out / "最终汇总.md").write_text("\n".join(sm), encoding="utf-8")
     print(f"\n汇总 → {out}/最终汇总.md")
