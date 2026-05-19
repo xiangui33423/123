@@ -13,7 +13,12 @@ opentelemetry-sdk>=1.40
 # 行覆盖
 coverage>=7.0
 
-# v0.2b 待加：
+# SUT 3 (autogen-financial-analysis/simple_autogen) 跑 smoke 需要
+# smoke_finance.py 在 entry 内 mock 掉 yfinance 的网络层，但 import 时仍需这些包存在
+yfinance>=0.2
+pandas>=2.0
+
+# v0.4 待加：
 #   mutmut>=2.4              # mutation testing
 #   deepeval>=1.0            # LLM-as-judge / G-Eval
 #   pydantic>=2.0            # 结构化 oracle 输出 schema

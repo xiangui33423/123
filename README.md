@@ -74,19 +74,26 @@
 ## 快速开始
 
 ```bash
+# 0. 如果之前 shell / git 配过代理（典型症状：clone 报 "Connection refused" 7890 端口），
+#    先清掉（SII 平台和 GitHub 都不应该走本机代理）
+unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
+git config --global --unset http.proxy 2>/dev/null
+git config --global --unset https.proxy 2>/dev/null
+
 # 1. clone
 git clone https://github.com/huxinyuan1215/sii-autogen-tester-2026.git
 cd sii-autogen-tester-2026
 
 # 2. venv（Python 3.10+）
+#    Debian/Ubuntu 系统第一次跑可能要：sudo apt install -y python3-venv
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
 .venv/bin/pip install -r requirements.txt
 
-# 3. 跑 smoke 验证 pipeline 端到端
-.venv/bin/python poc_smoke_v02a.py     # 简化 case：双 ConversableAgent + tool error
-.venv/bin/python poc_smoke_iter.py     # SUT 1: IterativeCoding × 4 case
-.venv/bin/python poc_smoke_finance.py  # SUT 3: simple_autogen × 3 case
+# 3. 跑 smoke 验证 pipeline 端到端（不需要真 LLM，全部 mock）
+.venv/bin/python smoke_basic.py     # 简化 case：双 ConversableAgent + tool error
+.venv/bin/python smoke_iter.py      # SUT 1: IterativeCoding × 4 case
+.venv/bin/python smoke_finance.py   # SUT 3: simple_autogen × 3 case
 
 # 4. 看报告
 cat runs/v03_iter_full/report.md
@@ -94,6 +101,15 @@ cat runs/v02b_finance/report.md
 ```
 
 完整 pipeline 离线运行——**不需要真 LLM**，所有 LLM 调用被 `mock_llm.py` 替换为固定 reply。
+
+### setup 常见报错
+
+| 报错 | 原因 | 解法 |
+|---|---|---|
+| `Failed to connect to 127.0.0.1:7890` 或 `172.x:7890` | shell/git 配了代理但代理没开 | 执行步骤 0 清代理 |
+| `ensurepip is not available` / `apt install python3.10-venv` | 系统没装 venv 工具 | `sudo apt install -y python3-venv` |
+| `error: externally-managed-environment` (PEP 668) | 没用 venv 直接 pip | 必须先 `python3 -m venv .venv` 再用 `.venv/bin/pip` |
+| `SSL_ERROR_SYSCALL` 调 SII endpoint | DNS 走 Tailscale / 公网解析不到 SII 内网域名 | 必须在 **SII 校园网** 下跑（公网 DNS 查不到 `*.openapi-sj.sii.edu.cn`） |
 
 ## 在 SII 网络下激活真 LLM
 
