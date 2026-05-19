@@ -30,7 +30,19 @@ from .trace import Event
 
 def run_pipeline(cases: Iterable[TestCase],
                  spec: TargetSpec | None = None,
-                 out_dir: str = "runs") -> dict:
+                 out_dir: str = "runs",
+                 *,
+                 enable_oracle_c: bool = False,
+                 sut_desc: str = "") -> dict:
+    """跑端到端 pipeline。
+
+    enable_oracle_c=True 时会对每个 case 调 V4-Pro 做 LLM-as-judge，需要
+    TESTER_LLM_API_KEY 环境变量（见 scripts/activate_sii.sh.example）。
+    默认 False，离线场景下不消耗 LLM 配额。
+
+    sut_desc 是 SUT 的简短文字描述，per-case 的 task_desc 写在 case.metadata 里。
+    两者都是给 oracle_c 喂上下文用。
+    """
     spec = spec or TargetSpec()
     acc = CoverageAccumulator(spec=spec)
     all_violations: list = []   # list[(case_name, Violation)]
@@ -90,16 +102,47 @@ def run_pipeline(cases: Iterable[TestCase],
                 confidence=0.8,
             )))
 
+        # Oracle-C · LLM-as-judge（V4-Pro 看 trace 给 5 类标签 + confidence + evidence）
+        # 放在 case 循环末尾跑：此时这个 case 的规则版 violation 已全部 append，
+        # 提取出来作为上下文喂给 LLM（"独立判断 + 对规则版补充/修正"）
+        if enable_oracle_c:
+            from .oracle_c import judge
+            case_rule_vs = [v for cn, v in all_violations if cn == case.name]
+            c_results = judge(
+                case_summary={"case": rr.case, "ok": rr.ok,
+                              "duration_sec": round(rr.duration_sec, 3),
+                              "exception": rr.exception},
+                trace_summary=rr.trace.summary(),
+                rule_violations=case_rule_vs,
+                sut_desc=sut_desc,
+                task_desc=case.metadata.get("task_desc", ""),
+            )
+            for v in c_results:
+                all_violations.append((case.name, v))
+
     cov_report = acc.report()
     score = aggregate_score(cov_report)
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
+    # 算每条 violation 的来源（让 report.json 下游消费者能筛）
+    def _src(rule: str) -> str:
+        if rule.startswith("compat_shim:"):    return "shim_trigger"
+        if rule.startswith("output_schema:"):  return "output_schema"
+        if rule.startswith("oracle_c"):        return "oracle_c"
+        if rule == "case_uncaught_exception":  return "exception"
+        return "oracle_a"
+    by_source: dict[str, int] = {}
+    for _cn, v in all_violations:
+        by_source[_src(v.rule)] = by_source.get(_src(v.rule), 0) + 1
+
     report = {
         "n_cases": len(run_results),
         "n_violations": len(all_violations),
-        "violations": [{"case": cn, **asdict(v)} for cn, v in all_violations],
+        "by_source": by_source,
+        "violations": [{"case": cn, "source": _src(v.rule), **asdict(v)}
+                       for cn, v in all_violations],
         "case_summary": [
             {"case": r.case, "ok": r.ok, "duration_sec": round(r.duration_sec, 3),
              "exception": r.exception,
@@ -114,10 +157,11 @@ def run_pipeline(cases: Iterable[TestCase],
                                      encoding="utf-8")
 
     md = [
-        "# Test Report (v0.2a)",
+        "# Test Report",
         "",
         f"- cases run: **{report['n_cases']}**",
-        f"- violations: **{report['n_violations']}**",
+        f"- violations: **{report['n_violations']}** "
+        f"({', '.join(f'{k}={v}' for k, v in sorted(by_source.items()))})",
         f"- aggregate score: **{score:.3f}**",
         "",
         "## Cases",

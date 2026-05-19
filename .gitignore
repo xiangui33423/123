@@ -28,3 +28,7 @@ trace_*.json
 
 # 一次性 PoC 脚本
 /poc_*.py
+
+# SII / LLM key 激活脚本（真实文件含 API key，绝对不能 commit；.example 入 git）
+/scripts/activate_*.sh
+!/scripts/activate_*.sh.example

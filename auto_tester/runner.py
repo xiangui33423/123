@@ -32,6 +32,8 @@ class TestCase:
     target_dir: str = ""                         # 行覆盖根目录；空串则不收行覆盖
     human_input: Any = "exit"                    # str | list[str]，注入 input() / get_human_input
     tool_mocks: dict = field(default_factory=dict)
+    metadata: dict = field(default_factory=dict)  # 自由扩展：task_desc / expected_bug_id / 故障注入说明等
+                                                  # （oracle_c 会读 metadata["task_desc"] 喂给 LLM judge）
 
 
 @dataclass

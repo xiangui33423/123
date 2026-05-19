@@ -4,6 +4,79 @@
 
 ---
 
+## v0.4 step 1 — Oracle-C (V4-Pro LLM-as-judge) 接 pipeline（in progress）
+
+**目标**：把"测试方案侧接真 LLM"这条任务的最小闭环跑通，命题要求的"自动化故障诊断"从规则版升级到 LLM 版并存。
+
+**起步状态：SII 网络两个 endpoint 都通了**
+- `https://o8kjqm58o8ogcm5ek8aggddkb5ggk8dp.openapi-sj.sii.edu.cn/v1` (V4-Pro) curl ping 200 / 0.6s
+- `https://ds-v4-flash-w8a8-vllm-ascend.openapi-sj.sii.edu.cn/v1` (V4-Flash) 同上 / 0.5s
+
+**新增 / 改文件**：
+- **新** `auto_tester/oracle_c.py`：单 case LLM-judge，输入 trace_summary + case_summary +
+  规则版 violation 上下文，调 V4-Pro 产 5 类标签 + confidence + evidence + rationale；
+  response_format=json_object；retries=1 兜 w4a8 量化模型偶发返畸形 JSON；
+  API/JSON 失败转 meta-violation `oracle_c_call_failed` (conf=0.0)
+- **新** `scripts/activate_sii.sh.example`：env 模板，真实文件 .gitignore 排除（key 不入 git）
+- **改** `auto_tester/runner.py`：`TestCase` 加 `metadata: dict` 字段，per-case 扩展（task_desc / expected_bug_id 等）
+- **改** `auto_tester/pipeline.py`：
+  - `run_pipeline` 加 `enable_oracle_c: bool=False` + `sut_desc: str=""` 两参数
+  - 跑完规则版 + output_schema + shim trigger 后，把这个 case 已有 violation 列表当上下文喂 LLM
+  - report.json 加 `by_source` 统计 + violation 多个 `source` 字段（基于 rule 前缀分类）
+  - report.md 标题行加 `by_source` 分布让评审一眼看清各层 oracle 命中数
+- **改** `smoke_iter.py`：
+  - SUT1_DESC 文案（给 oracle_c 喂 SUT 上下文）
+  - 4 个 case 加 `metadata["task_desc"]` 描述各自的故障注入点
+  - `AUTO_TESTER_ORACLE_C=1` env 开关启用 LLM judge
+- **改** `.gitignore`：加 `/scripts/activate_*.sh` 排除（含 key），保留 `.example` 入 git
+
+**SUT 1 实测（4 case，oracle_c=on）**：
+
+| 来源 | 命中数 |
+|---|---|
+| `oracle_a` (流程不变量) | 1 |
+| `output_schema` (字段约束) | 4 |
+| `shim_trigger` (兼容层) | 11 |
+| `oracle_c` (V4-Pro judge) | 18 |
+| **合计** | **34**（vs 上轮 16，新增 18 LLM）|
+
+**Oracle-C 真正有价值的增量**（不是 echo 规则版的，是新视角）：
+
+1. **机制级解释**：`iter_bad_fence` 上 `oracle_c:fence_slicing_off_by_one` (H/app, 0.95)
+   —— 规则版只能抓"script_v1 有未定义变量"症状，LLM 直接给出 I-01 的根因机制
+2. **跨类别拆责任**：`iter_no_function_call` 同一事件被分三个独立维度标：
+   - `missing_master_plan_file` (H/app, 0.95)        —— 应用结果故障
+   - `no_error_on_missing_plan` (H/app-llm-fallback, 0.9) —— 应用层缺兜底
+   - `llm_failed_to_call_tool`  (H/pure-llm, 0.85)        —— LLM 责任
+   —— 直接对齐命题要求的 5 类标签（pure-llm 也要"记录但不修"）；规则版做不到这种拆分
+3. **回声大量**：18 条里约 8-10 条是 echo 规则版（compat_shim_xxx 重复包装）—— 应在下版加去重规则
+
+**Oracle-C 误报案例**（命题要求的"故障报告含误报"，符合预期）：
+
+- `iter_happy` 上 `oracle_c:missing_programmer_execution` (H/app, 0.9) 是误报：
+  正常路径 mock LLM 让 programmer 没真跑（happy_FC 只走 planner → write_settled_plan），
+  LLM 把 mock 短路解读为应用层 bug。已在 task_desc 标 "trace 较短是因为 mock，不是 bug"
+  但 V4-Pro 还是报 H 级——**说明 prompt 调优还要继续**（或者保留作为"误报"展示给评审）
+
+**Oracle-C 工程细节**：
+
+- 第一轮 PoC 4 个 case 里 `iter_no_function_call` 报 `oracle_c_call_failed`，evidence 空。
+  根因：V4-Pro 量化模型 (w4a8) 偶发返非 JSON content；evidence 取的子键写错只显示了空字段
+- 修：(a) oracle_c 加 retries=1（再调一次几乎就好）；(b) 失败兜底打 finish_reason +
+  raw_excerpt 进 evidence；(c) PoC print 函数识别失败 case 时 dump 整个 evidence dict
+- 重跑后 4/4 全成功
+
+**v0.4 step 2 接力点**：
+
+1. **Oracle-C 去重规则**：rule 名 normalize（drop 大小写/下划线差异）+ 跨 oracle-a/c 同语义合并
+2. **iter_happy 误报**：要么 prompt 加更强的 "mock 路径预期" 约束、要么用 case.metadata.is_happy
+   提示 LLM 降级；保留作为评审展示"误报识别"也行
+3. **generator**：让 V4-Pro 静态扫 SUT 源码自动产 TestCase（命题"用例生成"步骤现在还是 hardcoded）
+4. **接 SUT 2 / SUT 3** 跑 oracle_c 验证泛化
+5. **Oracle-B / mutation testing**：v0.5
+
+---
+
 ## v0.3 step 3 — SUT 1 output_schema 规则 + 交付文档（已 commit 待 push）
 
 **目标**：完成 v0.2b 的 false negative 修补 —— SUT 1 的 I-01 silent bug（```py

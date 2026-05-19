@@ -98,6 +98,8 @@ cases = [
                      "", "exit",          # planner chat: "" 让 function_call 执行，"exit" 终止
                      "exit",              # coder chat
                      "exit"],             # reviewer chat
+        metadata={"task_desc": "正常路径：planner 调 write_settled_plan 写盘 master_plan，programmer 写 print('hello')。"
+                               "注意 trace 较短是因为测试方案 mock 了 LLM 让流程精简，**不是应用层 bug**。"},
     ),
 
     # ② I-04: planner 返纯文本 → MasterPlan.txt 不存在 → TypeError on `None + str`
@@ -111,6 +113,7 @@ cases = [
         }),
         human_input=["another python app", "TestProj2",
                      "exit", "exit", "exit", "exit"],
+        metadata={"task_desc": "故障注入 I-04：planner 返纯文本不调 write_settled_plan，应该让 master_plan 文件不存在。"},
     ),
 
     # ③ I-19: coder 返空字符串 → write_latest_iteration_manual 的 code_message[0] IndexError
@@ -123,6 +126,7 @@ cases = [
         }),
         human_input=["empty coder test", "TestProj3",
                      "", "exit", "exit", "exit"],
+        metadata={"task_desc": "故障注入 I-19：programmer 返空字符串，应该让 script_v1 为空或被 shim 改 None。"},
     ),
 
     # ④ I-01: coder 用 ```py 而非 ```python → 切片硬编码 [6:] 切错；
@@ -136,6 +140,7 @@ cases = [
         }),
         human_input=["bad fence test", "TestProj4",
                      "", "exit", "exit", "exit"],
+        metadata={"task_desc": "故障注入 I-01：programmer 返 ```py 而非 ```python，硬编码 [6:] 切片错切。"},
     ),
 ]
 
@@ -207,9 +212,20 @@ sut1_spec = TargetSpec(output_schema=[
 ])
 
 
+SUT1_DESC = (
+    "SUT 1: AutoGen_IterativeCoding —— 迭代式代码生成多智能体系统。"
+    "user_proxy + planner + programmer + commenter，planner 出 master_plan 写盘后"
+    "programmer 写脚本、commenter 加注释，多轮迭代。human_input_mode=ALWAYS，"
+    "测试时 input 和 LLM 被 mock。"
+)
+
 if __name__ == "__main__":
-    print(">>> v0.3 smoke: IterativeCoding × 4 cases + output_schema oracle")
-    report = run_pipeline(cases, spec=sut1_spec, out_dir="runs/v03_iter_full")
+    import os as _os
+    enable_c = _os.getenv("AUTO_TESTER_ORACLE_C") == "1"
+    print(f">>> v0.3 smoke: IterativeCoding × 4 cases + output_schema oracle"
+          f"{' + Oracle-C (V4-Pro LLM-judge)' if enable_c else ''}")
+    report = run_pipeline(cases, spec=sut1_spec, out_dir="runs/v03_iter_full",
+                          enable_oracle_c=enable_c, sut_desc=SUT1_DESC)
     print()
     print("=" * 60)
     print(f"cases run     : {report['n_cases']}")

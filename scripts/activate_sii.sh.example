@@ -1,0 +1,28 @@
+# SII 学院 OpenAPI key 激活模板。
+#
+# 用法：
+#   cp scripts/activate_sii.sh.example scripts/activate_sii.sh
+#   # 编辑 scripts/activate_sii.sh 填 key（题目方文档/钉钉群发的）
+#   source scripts/activate_sii.sh
+#   # 验通：
+#   curl -sS -m 10 "$TESTER_LLM_BASE_URL/chat/completions" \
+#     -H "Content-Type: application/json" \
+#     -H "Authorization: Bearer $TESTER_LLM_API_KEY" \
+#     -d '{"model":"'"$TESTER_LLM_MODEL"'","messages":[{"role":"user","content":"ping"}],"max_tokens":5}'
+#
+# 安全：scripts/activate_sii.sh 已被 .gitignore 排除；只 commit 这个 .example
+# 模板，**绝对不要**把 key 提交进 git / chat / 截图。
+
+# ===== 测试方案侧（Oracle-C / generator）→ DeepSeek V4 Pro =====
+export TESTER_LLM_BACKEND="sii_pro"
+export TESTER_LLM_API_KEY="<paste pro key here>"
+export TESTER_LLM_MODEL="ds-v4-pro"
+export TESTER_LLM_BASE_URL="https://o8kjqm58o8ogcm5ek8aggddkb5ggk8dp.openapi-sj.sii.edu.cn/v1"
+
+# ===== 被测系统侧（SUT 内部 LLM，当前 mock，留作 v0.5 smoke）→ V4 Flash =====
+export TARGET_LLM_BACKEND="sii_flash"
+export TARGET_LLM_API_KEY="<paste flash key here>"
+export TARGET_LLM_MODEL="ds-v4-flash"
+export TARGET_LLM_BASE_URL="https://ds-v4-flash-w8a8-vllm-ascend.openapi-sj.sii.edu.cn/v1"
+
+echo "[activate_sii] backends: tester=$TESTER_LLM_BACKEND target=$TARGET_LLM_BACKEND"
