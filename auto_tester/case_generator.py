@@ -91,17 +91,100 @@ human_input 的值按 SUT 调 `input()` / `get_human_input()` 的顺序依次被
 3. mock_replies 序列要够长（每个 agent 给 5~10 个 reply 兜底连续多轮的 chat）
 4. happy case 必须能跑通：所有 function_call 都正确调用，所有 reply 都符合
    下游 agent 期待的格式
+
+## Anthropic Agentic PBT 6-step (arXiv 2510.09907) —— 提升产 case 质量
+
+在产 case 前先在脑里走 PBT 6 步：
+
+**Step 1-2** (Analyze + Understand)：SUT 描述 / SpecJSON / mas_ir_diagnostics
+(static_lint 静态扫描结果) / daikon_invariants (happy 跑挖的 invariant) 都给你了
+
+**Step 3 · Propose properties** (重点)：列 3-5 个 SUT 应满足的"软件属性"。
+property 类型按 PBT 论文分 4 类:
+- **Invariant**: "agent X 永不输出空 reply" / "tool Y 必被调一次" /
+  "output 字段 K 永非空" / "metrics 字段全 != 0"
+- **Round-trip**: "write_plan(P) 后 read_plan() 应等于 P" / "序列化反序列化恒等"
+- **Metamorphic**: "改 agent 顺序 / 同义改写输入,核心输出 KG 应等价"
+- **Cross-function**: "tool A 调用前 tool B 必已调" / "存在前后依赖"
+
+**Step 4 · Write tests** (重点)：对每个 property,产 **1-2 个 CaseConfig 故意违反它**。
+具体策略 (这是产实测 case 时直接套的模板):
+
+a) **边界输入** (覆盖 max/min/empty/None/负数/极大值/类型混淆):
+   - mock_replies 给空字符串 "" / None / 极长字符串 / 控制字符 / 非 ASCII
+   - human_input 给 "" / "abc" / "1.5" / "-1" / 控制字符 → 看 SUT 是否崩
+b) **类型混淆**:
+   - function_call.arguments 给非 JSON 字符串 (`'not json'`)
+   - 应是 int 的参数给 str (`'{"x": "abc"}'`)
+   - 应是 list 的参数给 dict (`'{"items": {"k": 1}}'`)
+c) **缺字段 / 多字段**:
+   - function_call.arguments 漏掉 spec 要求的必需参数
+   - 加 spec 没声明的额外字段
+d) **跨函数依赖破坏**:
+   - 跳过先决条件 tool: A 应先调 setup() 再调 work(),但只让它调 work()
+   - 反向顺序: 应先 plan 后 code,但 code 先返
+e) **代码路径异常**:
+   - mock_replies 第 N 个 reply 是合理的,但第 N+1 立刻 'exit' → 中断
+   - 让 LLM 反复返同样 reply → 死循环 / max_round
+
+**Step 5-6** (Execute + Report)：测试方案自动跑,不用你产。
+
+## Property-Case 输出额外字段
+
+cases[] 里每条**加一个 property 字段**记录这条 case 攻哪个 property:
+
+```json
+{
+  "name": "fault_invariant_planner_empty_reply",
+  "property": "Invariant: planner agent 永不输出空 reply (P1)",
+  ...
+}
+```
+
+产 N 个 case 时,确保至少覆盖 3 类不同 property (不要全是 Invariant)。
 """
 
 
-def build_user_prompt(sut_desc: str, spec: dict, n_cases: int) -> str:
-    return (
-        f"## SUT 描述\n{sut_desc}\n\n"
-        f"## SpecJSON\n```json\n{json.dumps(spec, ensure_ascii=False, indent=2)}\n```\n\n"
-        f"## 任务\n请产 N={n_cases} 个 CaseConfig：1 happy + {n_cases - 1} fault。\n"
-        f"故障注入 case 应优先针对 spec.agent_tasks 里 invariants 列出的硬约束 + "
-        f"tool_calls 里 'declared_by: 未在 llm_config 中声明' 这类 framework 异常。"
+def build_user_prompt(sut_desc: str, spec: dict, n_cases: int,
+                       static_diagnostics: list | None = None,
+                       mined_invariants: list | None = None) -> str:
+    """v0.5 step 8: 加 PBT 模式 context (静态诊断 + Daikon invariant) 让 V4-Pro
+    propose properties 时有更细粒度的 SUT 结构信息可参考。两个 list 来自
+    pipeline 之前跑过的 mas_ir.run_all_passes / invariant_miner.mine_invariants。"""
+    parts = [
+        f"## SUT 描述\n{sut_desc}\n",
+        f"\n## SpecJSON\n```json\n{json.dumps(spec, ensure_ascii=False, indent=2)}\n```\n",
+    ]
+    if static_diagnostics:
+        # 只塞简化版,避免占太多 token
+        diag_lite = [
+            {"rule": d.get("rule"), "severity": d.get("severity"),
+             "loc": f"{d['loc']['file']}:{d['loc']['line']}" if isinstance(d.get("loc"), dict) else str(d.get("loc")),
+             "msg": d.get("message", "")[:120]}
+            for d in static_diagnostics[:20]
+        ]
+        parts.append(
+            f"\n## 静态诊断 (mas_ir, 编译原理多 pass 静态扫到的潜在 bug 点)\n"
+            f"```json\n{json.dumps(diag_lite, ensure_ascii=False, indent=2)}\n```\n"
+        )
+    if mined_invariants:
+        inv_lite = [
+            f"{i.get('predicate')}({i.get('path')})={i.get('value')!r}"
+            for i in mined_invariants[:30]
+        ]
+        parts.append(
+            f"\n## happy-mined invariant (Daikon-lite, 这些是 happy 跑时 100% hold 的不变量,fault case 故意违反它们最有效)\n"
+            + "\n".join(f"- {x}" for x in inv_lite) + "\n"
+        )
+    parts.append(
+        f"\n## 任务\n请按 PBT 6 步思路产 N={n_cases} 个 CaseConfig：\n"
+        f"- **1 个 happy path** (mock_replies 都合规,human_input 都让 SUT 顺跑完)\n"
+        f"- **{n_cases - 1} 个 fault** (按 PBT step 3 propose 的 property + step 4 边界/类型/缺字段/依赖破坏策略产)\n"
+        f"\n优先针对静态诊断报的 missing_max_consecutive_auto_reply / blocking_input "
+        f"/ tool_registered_but_not_declared 这些 bug 点产 case;同时 fault case "
+        f"应破坏 daikon invariant 里描述的 happy 行为。每条 case 必须填 `property` 字段。"
     )
+    return "".join(parts)
 
 
 def generate_cases(sut_desc: str,
@@ -110,11 +193,16 @@ def generate_cases(sut_desc: str,
                    *,
                    model: str | None = None,
                    timeout: int = 300,
-                   max_tokens: int = 8000) -> list[dict]:
+                   max_tokens: int = 8000,
+                   static_diagnostics: list | None = None,
+                   mined_invariants: list | None = None) -> list[dict]:
     """跑 Case Generator Agent，返 list[CaseConfig dict]。
 
     失败时 raise RuntimeError 让调用方决定（不像 oracle_c 失败转 meta-violation，
     generator 失败下游 pipeline 没东西跑）。
+
+    v0.5 step 8: 选传 static_diagnostics + mined_invariants 走 Anthropic PBT 模式
+    (system prompt 已内置 6-step pipeline)。两 list 都不传时走 baseline FLARE 行为。
     """
     from openai import OpenAI
     cfg = for_tester()
@@ -125,7 +213,10 @@ def generate_cases(sut_desc: str,
         model=model or entry["model"],
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": build_user_prompt(sut_desc, spec, n_cases)},
+            {"role": "user", "content": build_user_prompt(
+                sut_desc, spec, n_cases,
+                static_diagnostics=static_diagnostics,
+                mined_invariants=mined_invariants)},
         ],
         temperature=0.3,            # 比 spec 高些，让 case 更多样
         max_tokens=max_tokens,

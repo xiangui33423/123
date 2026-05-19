@@ -123,9 +123,10 @@ def run_flare(sut_key: str = "sut1",
     print("[1.5/4] daikon: 选第一个 seed 跑 3 次 → mine invariant (留作 oracle 新规则) ...")
     mined_invariants: list = []
 
-    # Step 2 · case_generator
-    print(f"[2/4] case_generator: SpecJSON → {n_seeds} 个 seed CaseConfig ...")
-    seeds = generate_cases(reg["desc"], spec, n_cases=n_seeds)
+    # Step 2 · case_generator (Anthropic PBT 6-step, 注入静态诊断作 context)
+    print(f"[2/4] case_generator: SpecJSON + static_diags → {n_seeds} 个 seed CaseConfig (PBT 模式) ...")
+    seeds = generate_cases(reg["desc"], spec, n_cases=n_seeds,
+                           static_diagnostics=diagnostics_to_dict(static_diags))
     (out_root / "seeds.json").write_text(
         json.dumps(seeds, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"      → {len(seeds)} 个 case:")
