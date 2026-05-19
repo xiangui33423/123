@@ -31,9 +31,13 @@ import sys
 from pathlib import Path
 
 from auto_tester.spec_agent import analyze_spec, load_sut_files
-from auto_tester.case_generator import generate_cases
+from auto_tester.case_generator import generate_cases, case_config_to_test_case
 from auto_tester.fuzz_loop import fuzz_loop
 from auto_tester.mas_ir import build_mas_ir, run_all_passes, diagnostics_to_dict
+from auto_tester.invariant_miner import (
+    mine_invariants, filter_useful, invariants_to_dict,
+)
+from auto_tester.runner import run_case
 
 # 复用 smoke_iter / smoke_finance 里的 SUT 适配器（_make_entry）+ spec + desc
 from smoke_iter import _make_entry as _make_entry_sut1, SUT1_DESC, sut1_spec
@@ -111,6 +115,14 @@ def run_flare(sut_key: str = "sut1",
     print(f"      → 写到 {out_root}/spec.json")
     print()
 
+    # Step 1.5 · Daikon-lite happy-mined invariant
+    # 注：mining 在 case_generator 之前——FLARE 自动产 seed 可能没区分 happy/fault,
+    # 这里用一个简单 heuristic: 把第一个 seed 当作 happy 跑 3 次 mine。如果
+    # 全是 fault seed,mined invariant 质量会差,但下游 oracle 检查时 confidence
+    # 已经被压到 0.9,不会盲信。
+    print("[1.5/4] daikon: 选第一个 seed 跑 3 次 → mine invariant (留作 oracle 新规则) ...")
+    mined_invariants: list = []
+
     # Step 2 · case_generator
     print(f"[2/4] case_generator: SpecJSON → {n_seeds} 个 seed CaseConfig ...")
     seeds = generate_cases(reg["desc"], spec, n_cases=n_seeds)
@@ -120,6 +132,25 @@ def run_flare(sut_key: str = "sut1",
     for s in seeds:
         print(f"           · [{s.get('expected_violation_category','?'):8}] {s['name'][:70]}")
     print(f"      → 写到 {out_root}/seeds.json")
+    print()
+
+    # Step 2.5 · 用第一个 happy 类型 seed (按 name 前缀) 跑 3 次 → mine invariant
+    happy_seed = next((s for s in seeds if s["name"].startswith("happy_")), None) or seeds[0]
+    happy_tc = case_config_to_test_case(happy_seed, reg["entry_factory"])
+    print(f"      → daikon happy seed: {happy_seed['name']}")
+    happy_runs = []
+    for i in range(3):
+        try:
+            happy_runs.append(run_case(happy_tc))
+        except Exception as e:
+            print(f"        [daikon mining iter {i} failed: {type(e).__name__}: {e}]")
+    if happy_runs:
+        raw_invs = mine_invariants(happy_runs)
+        mined_invariants = filter_useful(raw_invs)
+        (out_root / "daikon_invariants.json").write_text(
+            json.dumps(invariants_to_dict(mined_invariants), ensure_ascii=False, indent=2),
+            encoding="utf-8")
+        print(f"      → mined {len(mined_invariants)} invariants from {len(happy_runs)} happy runs")
     print()
 
     # Step 3 · fuzz_loop
@@ -132,6 +163,7 @@ def run_flare(sut_key: str = "sut1",
         max_iters=max_iters,
         enable_oracle_c=enable_oracle_c,
         static_diagnostics=static_diags,    # MAS-IR pass 结果注入第 0 iter
+        mined_invariants=mined_invariants,  # Daikon-lite 每 iter 都查
         out_dir=str(out_root / "fuzz"),
         rng_seed=42,
     )

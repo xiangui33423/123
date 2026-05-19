@@ -157,14 +157,19 @@ SUT3_DESC = (
 
 if __name__ == "__main__":
     from auto_tester.mas_ir import build_mas_ir, run_all_passes
+    from auto_tester.invariant_miner import mine_from_happy_cases
     _mode = os.getenv("AUTO_TESTER_MODE", "mock").lower()
     _out = "runs/v03_finance" if _mode == "mock" else "runs/v05_real_finance"
     print(f">>> v0.3 smoke: SUT 3 + output_schema oracle 接入 · mode={_mode}")
     _ir = build_mas_ir(SUT_DIR)
     _static = run_all_passes(_ir)
     print(f">>> MAS-IR: {len(_ir.agents)} agents, {len(_static)} static diagnostics")
+    _happy = [c for c in cases if "happy" in c.name][:1]
+    _invariants = mine_from_happy_cases(_happy, k=3) if _happy else []
+    print(f">>> Daikon-lite: mined {len(_invariants)} invariants from {len(_happy)} happy × 3 runs")
     report = run_pipeline(cases, spec=sut3_spec, out_dir=_out,
-                          static_diagnostics=_static)
+                          static_diagnostics=_static,
+                          mined_invariants=_invariants)
     print()
     print("=" * 60)
     print(f"cases run   : {report['n_cases']}")

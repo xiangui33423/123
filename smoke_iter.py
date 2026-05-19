@@ -253,18 +253,23 @@ SUT1_DESC = (
 if __name__ == "__main__":
     import os as _os
     from auto_tester.mas_ir import build_mas_ir, run_all_passes
+    from auto_tester.invariant_miner import mine_from_happy_cases
     enable_c = _os.getenv("AUTO_TESTER_ORACLE_C") == "1"
     _mode = _os.getenv("AUTO_TESTER_MODE", "mock").lower()
     _out = "runs/v03_iter_full" if _mode == "mock" else "runs/v05_real_iter"
     print(f">>> v0.3 smoke: IterativeCoding × 4 cases + output_schema oracle"
           f"{' + Oracle-C (V4-Pro LLM-judge)' if enable_c else ''} · mode={_mode}")
-    # MAS-IR 静态分析:per-SUT 跑一次,产 StaticDiagnostic 喂 pipeline 当新 violation source
+    # MAS-IR 静态分析 + Daikon-lite happy-mined invariant
     _ir = build_mas_ir(SUT_DIR)
     _static = run_all_passes(_ir)
     print(f">>> MAS-IR: {len(_ir.agents)} agents, {len(_static)} static diagnostics")
+    _happy = [c for c in cases if "happy" in c.name][:1]
+    _invariants = mine_from_happy_cases(_happy, k=3) if _happy else []
+    print(f">>> Daikon-lite: mined {len(_invariants)} invariants from {len(_happy)} happy × 3 runs")
     report = run_pipeline(cases, spec=sut1_spec, out_dir=_out,
                           enable_oracle_c=enable_c, sut_desc=SUT1_DESC,
-                          static_diagnostics=_static)
+                          static_diagnostics=_static,
+                          mined_invariants=_invariants)
     print()
     print("=" * 60)
     print(f"cases run     : {report['n_cases']}")

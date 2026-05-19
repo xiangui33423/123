@@ -22,6 +22,7 @@ from .runner import TestCase, RunResult, run_case
 from .oracle import check_all, Violation
 from .coverage import TargetSpec, CoverageAccumulator, aggregate_score
 from .mas_ir import StaticDiagnostic
+from .invariant_miner import MinedInvariant, check_against_invariants
 from .sut_shim import (
     reset_triggers, compat_triggers_snapshot, bypass_log_snapshot,
     trigger_to_category, trigger_to_severity,
@@ -55,7 +56,8 @@ def run_pipeline(cases: Iterable[TestCase],
                  *,
                  enable_oracle_c: bool = False,
                  sut_desc: str = "",
-                 static_diagnostics: list[StaticDiagnostic] | None = None) -> dict:
+                 static_diagnostics: list[StaticDiagnostic] | None = None,
+                 mined_invariants: list[MinedInvariant] | None = None) -> dict:
     """跑端到端 pipeline。
 
     enable_oracle_c=True 时会对每个 case 调 V4-Pro 做 LLM-as-judge，需要
@@ -102,6 +104,10 @@ def run_pipeline(cases: Iterable[TestCase],
             acc.feed_output(rr.output)
         for v in check_all(rr.trace):
             all_violations.append((case.name, v))
+        # Daikon-lite · mined invariant 检查 (输入 RunResult, 含 trace + output)
+        if mined_invariants:
+            for v in check_against_invariants(rr, mined_invariants):
+                all_violations.append((case.name, v))
         if rr.exception:
             all_violations.append((case.name, Violation(
                 rule="case_uncaught_exception", severity="H",
@@ -159,6 +165,7 @@ def run_pipeline(cases: Iterable[TestCase],
         if rule.startswith("compat_shim:"):    return "shim_trigger"
         if rule.startswith("output_schema:"):  return "output_schema"
         if rule.startswith("static_lint:"):    return "static_lint"
+        if rule.startswith("daikon:"):         return "daikon"
         if rule.startswith("oracle_c"):        return "oracle_c"
         if rule == "case_uncaught_exception":  return "exception"
         return "oracle_a"

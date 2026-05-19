@@ -28,6 +28,7 @@ from typing import Any, Callable
 from .case_generator import case_config_to_test_case
 from .coverage import TargetSpec
 from .mas_ir import StaticDiagnostic
+from .invariant_miner import MinedInvariant
 from .mutation import MutationOp, mutate_config
 from .pipeline import run_pipeline
 
@@ -92,6 +93,7 @@ def fuzz_loop(seeds: list[dict],
               ops: list[MutationOp] | None = None,
               enable_oracle_c: bool = False,
               static_diagnostics: list[StaticDiagnostic] | None = None,
+              mined_invariants: list[MinedInvariant] | None = None,
               out_dir: str = "runs/fuzz_loop",
               rng_seed: int = 42,
               weight_up: float = 1.0,
@@ -130,11 +132,13 @@ def fuzz_loop(seeds: list[dict],
 
         # 跑 pipeline 单 case
         sub_dir = out_root / f"iter_{it:03d}"
-        # 静态分析 diagnostic 只在第 0 轮注入（per-SUT 不随 case 变,后续 iter 重复无意义）
+        # 静态分析 diagnostic 只在第 0 轮注入（per-SUT 不随 case 变,后续 iter 重复无意义）；
+        # mined_invariants 每 iter 都检查（每个 mutated case 行为可能违反不同 invariant）
         sub_report = run_pipeline([tc], spec=sut_spec, out_dir=str(sub_dir),
                                   enable_oracle_c=enable_oracle_c,
                                   sut_desc=sut_desc,
-                                  static_diagnostics=(static_diagnostics if it == 0 else None))
+                                  static_diagnostics=(static_diagnostics if it == 0 else None),
+                                  mined_invariants=mined_invariants)
 
         new_covered = _extract_covered(sub_report["coverage"])
         delta = _coverage_delta(new_covered, cum_covered)
