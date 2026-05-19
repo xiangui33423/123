@@ -35,3 +35,5 @@ trace_*.json
 
 # 论文 PDF/TXT 本地缓存（arXiv 公开论文，给链接即可，避免 ~30MB 进仓库）
 /docs/papers/
+.mutmut-cache
+mutants/

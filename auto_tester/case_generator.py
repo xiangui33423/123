@@ -192,8 +192,9 @@ def generate_cases(sut_desc: str,
                    n_cases: int = 5,
                    *,
                    model: str | None = None,
-                   timeout: int = 300,
+                   timeout: int = 600,
                    max_tokens: int = 8000,
+                   max_retries: int = 1,
                    static_diagnostics: list | None = None,
                    mined_invariants: list | None = None) -> list[dict]:
     """跑 Case Generator Agent，返 list[CaseConfig dict]。
@@ -203,26 +204,42 @@ def generate_cases(sut_desc: str,
 
     v0.5 step 8: 选传 static_diagnostics + mined_invariants 走 Anthropic PBT 模式
     (system prompt 已内置 6-step pipeline)。两 list 都不传时走 baseline FLARE 行为。
+    PBT prompt 50% 更长,SII V4-Pro w4a8 量化算得慢易 stream timeout,默认 timeout 600s
+    + max_retries=1 (撞 InternalServerError/timeout 重试一次)。
     """
-    from openai import OpenAI
+    from openai import OpenAI, APITimeoutError, APIConnectionError, InternalServerError
     cfg = for_tester()
     entry = cfg["config_list"][0]
     client = OpenAI(api_key=entry["api_key"], base_url=entry.get("base_url"))
 
-    resp = client.chat.completions.create(
-        model=model or entry["model"],
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": build_user_prompt(
-                sut_desc, spec, n_cases,
-                static_diagnostics=static_diagnostics,
-                mined_invariants=mined_invariants)},
-        ],
-        temperature=0.3,            # 比 spec 高些，让 case 更多样
-        max_tokens=max_tokens,
-        response_format={"type": "json_object"},
-        timeout=timeout,
-    )
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": build_user_prompt(
+            sut_desc, spec, n_cases,
+            static_diagnostics=static_diagnostics,
+            mined_invariants=mined_invariants)},
+    ]
+
+    resp = None
+    last_err = None
+    for attempt in range(max_retries + 1):
+        try:
+            resp = client.chat.completions.create(
+                model=model or entry["model"],
+                messages=messages,
+                temperature=0.3,            # 比 spec 高些，让 case 更多样
+                max_tokens=max_tokens,
+                response_format={"type": "json_object"},
+                timeout=timeout,
+            )
+            break
+        except (APITimeoutError, APIConnectionError, InternalServerError) as e:
+            last_err = e
+            if attempt < max_retries:
+                import time as _t
+                _t.sleep(2 + attempt * 3)   # 简短退避
+                continue
+            raise RuntimeError(f"case_generator: API failed after {attempt+1} attempts: {type(e).__name__}: {e}")
     content = resp.choices[0].message.content or "{}"
     try:
         data = json.loads(content)
