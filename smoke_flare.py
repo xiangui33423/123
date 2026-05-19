@@ -182,6 +182,9 @@ def run_flare(sut_key: str = "sut1",
         mined_invariants=mined_invariants,  # Daikon-lite 每 iter 都查
         enable_metamorphic=True,            # MORTAR-lite Oracle-B (step 10)
         metamorphic_k_seeds=2,              # 在 top-2 weighted seeds 上跑 MR
+        reflect_rounds=1,                   # LLM 反思迭代闭环 (step 13c)
+        reflect_n_cases=3,                  # 每轮反思产 3 个针对缺口的 case
+        raw_spec=spec,                      # 反思要看 SpecJSON 的 agent_tasks invariant
         out_dir=str(out_root / "fuzz"),
         rng_seed=42,
     )

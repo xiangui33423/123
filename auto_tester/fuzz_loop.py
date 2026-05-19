@@ -97,6 +97,9 @@ def fuzz_loop(seeds: list[dict],
               mined_invariants: list[MinedInvariant] | None = None,
               enable_metamorphic: bool = False,
               metamorphic_k_seeds: int = 2,
+              reflect_rounds: int = 0,
+              reflect_n_cases: int = 3,
+              raw_spec: dict | None = None,
               out_dir: str = "runs/fuzz_loop",
               rng_seed: int = 42,
               weight_up: float = 1.0,
@@ -106,6 +109,10 @@ def fuzz_loop(seeds: list[dict],
 
     seeds: case_generator 产的 CaseConfig list
     entry_factory: SUT 适配器（同 case_generator.case_config_to_test_case）
+
+    reflect_rounds>0 时, 主 fuzz 循环跑完后进入 **LLM 反思迭代** (Anthropic
+    PBT Step5→Step4 回路): 聚合"已触发 invariant + 覆盖缺口" 喂回 V4-Pro,
+    让它产针对缺口的补充 case 再跑。这是全自动闭环, 不是人手写攻击。
     """
     rng = random.Random(rng_seed)
     ops = ops or DEFAULT_OPS
@@ -178,6 +185,79 @@ def fuzz_loop(seeds: list[dict],
               f"delta=+{delta:>3}  ok' n_viol={sub_report['n_violations']:>3}  "
               f"{'✅ accept' if accepted else '⬇ down-weight'}")
 
+    # ===== LLM 反思迭代 (Anthropic PBT Step5→Step4 闭环) =====
+    reflect_history: list[dict] = []
+    if reflect_rounds > 0:
+        from .case_generator import generate_reflective_cases
+
+        def _coverage_gap() -> tuple[list[str], list[str]]:
+            """算 (已触发摘要, 覆盖缺口)。缺口 = spec.agent_tasks 里的
+            invariant 没出现在任何 violation 的 rule/evidence 文本里。"""
+            vio_blob = " ".join(
+                f"{v.get('rule','')} {v.get('evidence','')}"
+                for v in all_violations).lower()
+            triggered, gap = [], []
+            spec_obj = raw_spec or {}
+            agent_tasks = spec_obj.get("agent_tasks", []) if isinstance(spec_obj, dict) else []
+            for at in agent_tasks:
+                for inv in (at.get("invariants") or []):
+                    key = str(inv)[:50]
+                    # 用 invariant 文本里的关键词粗判它有没有被测到
+                    toks = [t for t in key.lower().replace("_", " ").split()
+                            if len(t) > 3][:3]
+                    hit = toks and all(t in vio_blob for t in toks)
+                    (triggered if hit else gap).append(
+                        f"[{at.get('agent','?')}] {key}")
+            # coverage 维度空的也算缺口信号
+            for dim, covset in cum_covered.items():
+                if not covset:
+                    gap.append(f"coverage dim '{dim}' 完全未覆盖")
+            return triggered, gap
+
+        seed_pool = dict(seed_by_name)
+        for rd in range(reflect_rounds):
+            triggered, gap = _coverage_gap()
+            if not gap:
+                print(f"[reflect {rd}] 无覆盖缺口, 停止反思")
+                break
+            print(f"[reflect {rd}] 缺口 {len(gap)} 项 → 调 V4-Pro 产针对性补充 case ...")
+            try:
+                new_cases = generate_reflective_cases(
+                    sut_desc, raw_spec or {},
+                    triggered_summary=triggered, coverage_gap=gap,
+                    n_cases=reflect_n_cases)
+            except Exception as e:
+                print(f"[reflect {rd}] generate 失败: {type(e).__name__}: {e}")
+                new_cases = []
+            for ci, nc in enumerate(new_cases):
+                nc_name = nc.get("name") or f"reflect_r{rd}_c{ci}"
+                nc["name"] = nc_name
+                seed_pool[nc_name] = nc
+                tc = case_config_to_test_case(nc, entry_factory)
+                sub_dir = out_root / f"reflect_r{rd}_c{ci}"
+                try:
+                    sub_report = run_pipeline(
+                        [tc], spec=sut_spec, out_dir=str(sub_dir),
+                        enable_oracle_c=enable_oracle_c, sut_desc=sut_desc,
+                        mined_invariants=mined_invariants)
+                except Exception as e:
+                    print(f"  ⚠️ reflect case {nc_name} 跑崩: {type(e).__name__}: {e}")
+                    continue
+                nc_cov = _extract_covered(sub_report["coverage"])
+                nc_delta = _coverage_delta(nc_cov, cum_covered)
+                _merge_covered(cum_covered, nc_cov)
+                for v in sub_report.get("violations", []):
+                    all_violations.append({**v, "iter": f"reflect_r{rd}",
+                                           "fuzz_case": nc_name})
+                reflect_history.append({
+                    "round": rd, "case": nc_name,
+                    "task_desc": nc.get("task_desc", "")[:120],
+                    "delta": nc_delta,
+                    "n_violations": sub_report["n_violations"],
+                })
+                print(f"  [reflect r{rd} c{ci}] {nc_name[:30]:30} "
+                      f"Δ=+{nc_delta} n_viol={sub_report['n_violations']}")
+
     # Metamorphic check · 在 top-K weighted seeds (按 final seed_weights 排序)
     # 上各跑 N=3 perturbation,聚合 MR violations
     mr_reports: list = []
@@ -232,6 +312,7 @@ def fuzz_loop(seeds: list[dict],
         "violations":         all_violations,
         "history":            history,
         "metamorphic":        mr_reports,
+        "reflect_history":    reflect_history,
     }
     (out_root / "fuzz_report.json").write_text(
         json.dumps(final_report, ensure_ascii=False, indent=2), encoding="utf-8")

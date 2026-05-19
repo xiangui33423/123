@@ -290,6 +290,87 @@ def generate_cases(sut_desc: str,
     return cases
 
 
+REFLECT_SYSTEM_PROMPT = """你是软件测试用例生成专家。这是 **反思迭代** 阶段
+(Anthropic Agentic PBT 论文 Step5→Step4 回路)。
+
+第一轮 fuzz 已经跑过, 现在给你:
+1. SpecJSON (同前)
+2. **已触发的故障摘要** —— 哪些 invariant / 行为已经被测到了
+3. **覆盖缺口** —— 哪些 spec.agent_tasks invariant / agent 行为 **还没被任何
+   测试用例触发过**
+
+你的任务: **只针对覆盖缺口** 产新的 fault case, 不要重复已测的。每个新 case
+必须明确写 task_desc 说"这个 case 攻哪条还没测的 invariant / 哪个未覆盖行为"。
+
+输出 schema 跟第一轮 case_generator 完全一致 (含 pre_setup 字段——很多未覆盖
+的启动分支正是要靠 pre_setup 构造空目录/改 env/换数据形态才能触达)。
+
+**只输出一个 JSON 对象** {"cases": [...]}, 每个 case 字段同 generate_cases。
+不要 happy case, 全部是针对缺口的 fault case。
+"""
+
+
+def generate_reflective_cases(sut_desc: str,
+                              spec: dict,
+                              triggered_summary: list[str],
+                              coverage_gap: list[str],
+                              n_cases: int = 3,
+                              *,
+                              model: str | None = None,
+                              timeout: int = 600,
+                              max_tokens: int = 6000) -> list[dict]:
+    """反思迭代: 看"已测了啥 + 还缺啥" → 产针对缺口的补充 seed。
+
+    triggered_summary: 已触发的 invariant/rule 摘要 (每条一行字符串)
+    coverage_gap: 还没被任何 case 触发的 spec invariant / 未覆盖行为 (每条一行)
+
+    失败时返 [] (反思是增强, 失败不该让主 pipeline 崩)。
+    """
+    if not coverage_gap:
+        return []   # 没缺口, 不用反思
+    from openai import OpenAI, APITimeoutError, APIConnectionError, InternalServerError
+    cfg = for_tester()
+    entry = cfg["config_list"][0]
+    client = OpenAI(api_key=entry["api_key"], base_url=entry.get("base_url"))
+
+    user_prompt = (
+        f"## SUT 描述\n{sut_desc}\n\n"
+        f"## SpecJSON\n```json\n{json.dumps(spec, ensure_ascii=False, indent=2)}\n```\n\n"
+        f"## 已触发的故障摘要 (这些不要重复测)\n"
+        + "\n".join(f"- {s}" for s in triggered_summary[:40]) + "\n\n"
+        f"## 覆盖缺口 (只针对这些产新 case)\n"
+        + "\n".join(f"- {g}" for g in coverage_gap[:30]) + "\n\n"
+        f"## 任务\n产 N={n_cases} 个**只针对覆盖缺口**的 fault case。"
+    )
+    try:
+        resp = client.chat.completions.create(
+            model=model or entry["model"],
+            messages=[
+                {"role": "system", "content": REFLECT_SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.4,    # 比首轮高, 鼓励探索缺口
+            max_tokens=max_tokens,
+            response_format={"type": "json_object"},
+            timeout=timeout,
+        )
+    except (APITimeoutError, APIConnectionError, InternalServerError):
+        return []
+    content = resp.choices[0].message.content or "{}"
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError:
+        s, e = content.find("{"), content.rfind("}")
+        if s < 0 or e <= s:
+            return []
+        try:
+            data = json.loads(content[s:e + 1])
+        except json.JSONDecodeError:
+            return []
+    cases = data.get("cases") or []
+    return cases if isinstance(cases, list) else []
+
+
 # ============================================================
 # CaseConfig → TestCase 转换器
 # ============================================================
