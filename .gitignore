@@ -32,3 +32,6 @@ trace_*.json
 # SII / LLM key 激活脚本（真实文件含 API key，绝对不能 commit；.example 入 git）
 /scripts/activate_*.sh
 !/scripts/activate_*.sh.example
+
+# 论文 PDF/TXT 本地缓存（arXiv 公开论文，给链接即可，避免 ~30MB 进仓库）
+/docs/papers/

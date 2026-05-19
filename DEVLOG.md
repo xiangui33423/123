@@ -77,6 +77,77 @@
 
 ---
 
+## v0.3 step 4 — 文献调研 + 工程生态盘点 + 方向对照评估（docs-only commit）
+
+**目标**：写代码之前先确认大方向没偏。系统调研「多智能体系统自动化测试」相关
+论文、开源工程、SOTA 方法；然后对照 `auto_tester/` 现状评估有没有走歪。
+
+**产出（docs/ 三份新文档）**:
+
+1. **`docs/RELATED_WORK.md`** — 综合调研报告（4 节框架 + 跨论文对比 + 落地建议）
+2. **`docs/论文阅读.md`** — 17 篇论文逐篇笔记（9 篇 read-paper 框架全篇精读 + 8 篇速读）
+3. **`docs/工程生态盘点.md`** — 5 类开源工具表（observability / eval framework /
+   trace 标准 / 论文配套开源 / AutoGen 生态）+ 选型建议
+
+PDF 本地缓存 ~30MB 不入仓库，`.gitignore` 加 `/docs/papers/`，论文阅读.md
+顶部给批量下载脚本。
+
+**核心调研发现（按对本课题的重要性排序）**:
+
+1. ⭐⭐⭐ **FLARE (arXiv:2604.05289, ISSTA'26 投稿)** 几乎是命题的"对答案":
+   - 同样三步管线（源码→规范+行为空间→fuzz→失败报告）
+   - intra-agent + inter-agent coverage 两维（vs 我们 7 维，思路对齐）
+   - 16 个 AutoGen 应用上挖出 61 unique MAS bug
+   - **作者 Chengcheng Wan 来自上海创智学院本身**（命题方机构）
+2. ⭐⭐ **Dissecting Bugs (arXiv:2604.08906)**：5 个 agentic framework 共
+   409 fixed bug 实证研究，**AutoGen 是最多的（146 个）**；给出 10 个具体
+   GitHub issue 案例 + 5 层抽象（Orchestration/Intelligence/Knowledge/Action/Infra）
+3. ⭐⭐ **MAST (NeurIPS'25, arXiv:2503.13657)**：14 类故障模式 / 3 大类
+   （System Design 41.8% / Inter-Agent Misalignment 36.9% / Verification 21.3%），
+   `pip install agentdash` 直接 import
+4. ⭐⭐ **Who&When (ICML'25 Spotlight, arXiv:2505.00212)**：失败归因形式化，
+   作者就是 AG2 / AutoGen 团队（Chi Wang, Qingyun Wu）
+5. ⭐ **BMW 结构化测试 (arXiv:2601.18827)**：trace+mock+assert+test pyramid，
+   Apache 2.0 开源 — **思路和我们 `runner.py` / `trace.py` / `oracle.py` 完全一致**
+
+**方向对照评估（关键判断 · 写在 RELATED_WORK.md §6 与本条 DEVLOG 末尾）**:
+
+| 维度 | 项目现状 | 调研 SOTA | 对齐情况 |
+|------|---------|----------|---------|
+| Trace 采集 | `trace.py` 用 OpenInference + OTel | BMW 同路线；TRAIL benchmark 同格式 | ✅ |
+| Mock 链 | `runner.py` 三层 (input/LLM/tool) | BMW + FLARE 同思路 | ✅ |
+| 覆盖率多维 | 7 维（含 output_schema） | FLARE 2 维 + SC/BC | ✅ **维度比 FLARE 多** |
+| 故障 oracle | 4 条 invariant + Oracle-B/C 计划中 | FLARE Failure+Judge agent | ✅ 部分对齐 |
+| 5 类故障标签 | app / framework / app-llm-fallback / pure-llm / unknown | Dissecting Bugs 三层 task/app/framework | ✅ 我们更细 |
+| "shim 即 oracle" | sut_shim 每条 patch 触发 = framework bug 候选 | **调研里没论文这么做** | 🌟 **领先** |
+| MAST 14 类故障 schema | 暂未对接 | NeurIPS'25 社区标准 | ⚠️ 待加 `agentdash` 标签 |
+| Generator (LLM 自动产 case) | 未做（hardcoded） | FLARE Specification+Space Agent | ⚠️ v0.4 高优先级 |
+| Oracle-B 变形 / Oracle-C judge | 计划中 v0.4 | FLARE / Who&When 都用 | ⚠️ 待加 |
+| Failure attribution | 仅 trace evidence | Who&When + AgentRx | ⚠️ 可选 |
+
+**结论**：**大方向 100% 正确，没有需要推倒重来的部分**。8 个模块
+（config/trace/coverage/runner/oracle/pipeline/mock_llm/sut_shim）和分层都对，
+新工作按 v0.4 接力点继续。"shim 即 oracle" 双角色设计 + output_schema 第 7 维
++ bugs_suspected.md ground truth 表 这三个点甚至**领先于调研论文**。
+
+**v0.4 接力优先级（按价值/紧迫度，无时长）**:
+1. **generator.py** — LLM 读 SUT 文档+代码自动生成 TestCase（命题第一步硬要求）
+2. **Oracle-C (LLM-as-Judge)** — FLARE Failure+Judge Agent 思路，需 SII 网络
+3. **小幅扩展现有模块**：`coverage.py` 加 intra-agent 任务维度对齐 FLARE AAC；
+   `oracle.Violation` 加 `mast_label: Optional[str]` 字段
+4. **Oracle-B (metamorphic)** — 重启等价性等弱不变性
+5. **failure attribution** — Who&When Hybrid 方法（all-at-once + step-by-step）
+
+**Skills 装备（写到 ~/.claude/skills/ 顶层，不入项目仓库）**:
+- `survey-topic` — 主题全面调研（4 节框架）
+- `find-classics` — 里程碑论文 6-12 篇清单
+- `map-tools` — 开源工程生态盘点
+
+**注**：本条 "v0.4 接力优先级" 第 2 名 (Oracle-C) 已在上一节 v0.4 step 1 实施完成，
+该 commit 时序上虽晚于本调研，但实际开发并行，写入 DEVLOG 时按版本号倒序排列。
+
+---
+
 ## v0.3 step 3 — SUT 1 output_schema 规则 + 交付文档（已 commit 待 push）
 
 **目标**：完成 v0.2b 的 false negative 修补 —— SUT 1 的 I-01 silent bug（```py
