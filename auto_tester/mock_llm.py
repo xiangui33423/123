@@ -21,7 +21,39 @@
 from __future__ import annotations
 
 import contextlib
+import time as _time
 from typing import Any
+
+from .trace import Event, push_event
+
+
+def _emit_trace_events(agent_name: str, sender: Any, reply: Any) -> None:
+    """mock 替换了 ConversableAgent.generate_oai_reply，OpenInference 的 AGENT span
+    就不会产生。手动 push 等价 Event 到当前活跃 TraceCollector，让 oracle / coverage
+    在 mock 模式下也能看到 reply / tool_call 数据（否则 trace_summary 全 0）。"""
+    sender_name = getattr(sender, "name", "?") if sender is not None else "?"
+    ts = _time.time()
+    if isinstance(reply, dict):
+        content = reply.get("content")
+        function_call = reply.get("function_call")
+    else:
+        content = reply if isinstance(reply, str) else None
+        function_call = None
+    push_event(Event(ts=ts, kind="reply", data={
+        "from_": agent_name,
+        "to": sender_name,
+        "content_len": len(str(content or "")),
+        "has_function_call": function_call is not None,
+        "function_call": function_call,
+        "_source": "mock_llm",
+    }))
+    if function_call:
+        push_event(Event(ts=ts, kind="tool_call", data={
+            "func": function_call.get("name", "?"),
+            "args": function_call.get("arguments"),
+            "args_parseable": isinstance(function_call.get("arguments"), str),
+            "_source": "mock_llm",
+        }))
 
 
 @contextlib.contextmanager
@@ -58,13 +90,17 @@ def mock_llm(replies: dict, fallback: Any = "OK"):
             # 让 ag2 继续走 reply chain 的下一个：generate_function_call_reply /
             # check_termination_and_human_reply 等，保留 user_proxy 的 function 执行能力
             return False, None
-        return True, _next(name, messages or [])
+        reply = _next(name, messages or [])
+        _emit_trace_events(name, sender, reply)
+        return True, reply
 
     async def _mock_areply(self, messages=None, sender=None, config=None, **kw):
         name = getattr(self, "name", "?")
         if name not in replies:
             return False, None
-        return True, _next(name, messages or [])
+        reply = _next(name, messages or [])
+        _emit_trace_events(name, sender, reply)
+        return True, reply
 
     orig_sync = autogen.ConversableAgent.generate_oai_reply
     orig_async = autogen.ConversableAgent.a_generate_oai_reply

@@ -62,12 +62,26 @@ case 必须明确违反 spec.agent_tasks[*].invariants 或框架使用约束中�
 
 ## human_input 序列约定（ag2 0.12 行为）
 
-- `""` (空串)  → 让 ag2 reply chain 继续到 generate_function_call_reply / generate_oai_reply
-- `"exit"`    → 立刻终止当前 chat
-- 其他文本    → 作为下一个 user reply 继续 chat
+human_input 的值按 SUT 调 `input()` / `get_human_input()` 的顺序依次被消费：
 
-每个 chat 中需要 function_call 执行的那一轮用 `""`，要终止 chat 时用 `"exit"`。
-比如 single_chain SUT 三段 chat：可能要 `["", "exit", "", "exit", "", "exit"]`。
+- **`spec.initialization_inputs` 优先**：SUT 在 initiate_chat 之前可能通过
+  `input()` 询问初始化值（如 project_name / 任务描述）。这些**必须按 spec
+  里给的顺序放在 human_input 列表最前面**，用 `example_value` 填，**不要**用
+  空串或 'exit'，否则 SUT 启动就崩
+- **之后**才是 chat 控制流：
+  - `""` (空串)  → 让 ag2 reply chain 继续到 generate_function_call_reply / generate_oai_reply
+  - `"exit"`    → 立刻终止当前 chat
+  - 其他文本    → 作为下一个 user reply 继续 chat
+
+例子（SUT 有 2 个 init input + 3 段 chat 都需要 function_call 执行）：
+```
+["my python app", "TestProj1",      ← spec.initialization_inputs[0].example_value, [1]
+ "", "exit",                         ← chat 1: 让 function_call 执行, 然后终止
+ "", "exit",                         ← chat 2: 同上
+ "", "exit"]                         ← chat 3: 同上
+```
+
+例子（SUT 无 init input，human_input_mode=NEVER）：直接 `[]` 即可。
 
 ## 设计原则
 
@@ -95,7 +109,7 @@ def generate_cases(sut_desc: str,
                    n_cases: int = 5,
                    *,
                    model: str | None = None,
-                   timeout: int = 180,
+                   timeout: int = 300,
                    max_tokens: int = 8000) -> list[dict]:
     """跑 Case Generator Agent，返 list[CaseConfig dict]。
 

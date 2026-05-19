@@ -86,8 +86,23 @@ SYSTEM_PROMPT = """你是软件测试规范分析专家，正在审视一个基�
       "declared_by": "<agent whose llm_config.functions 声明此 tool>",
       "executed_by": "<agent whose function_map 注册此 tool>"
     }
+  ],
+  "initialization_inputs": [
+    {
+      "prompt_hint":       "<input() 调用提示词里的关键 token，如 'project name' / 'what python creation'>",
+      "purpose":           "<这个 input 给什么字段用，如 'manager_request' / 'project_name'>",
+      "example_value":     "<能让 SUT 正常运行的示例值（不要 'exit' 不要空串）>",
+      "called_before_chat": true
+    }
   ]
 }
+
+**关键提醒 · initialization_inputs**:
+SUT 在 initiate_chat 之前可能用 `input()` 询问几个初始化值（如 project name /
+user 任务描述）。这些 input **必须按出现顺序列出**——下游 case_generator 会
+把这些放到 human_input 列表**最前面**。如果 SUT 没有此类 input（如
+human_input_mode=NEVER 的 SUT），返回 `[]`。
+扫源码 `grep -n 'input('` 即可定位；务必把所有跨函数的初始 input 都列出。
 
 **重要约束**：
 - 所有字段必须能从给定源码里找到证据，**不要捏造**

@@ -30,6 +30,19 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 _PROVIDER = None
 _EXPORTER = None
 _INSTRUMENTED = False
+_CURRENT_TC: "TraceCollector | None" = None     # mock_llm / 其他 mock 层用 push_event 推 event 时用
+
+
+def push_event(event: "Event") -> None:
+    """对外 API：让 mock_llm 等替换层在 OpenInference hook 链被覆盖时，
+    手动把 reply / tool_call 事件推进当前活跃 TraceCollector。
+
+    背景：mock_llm patch `ConversableAgent.generate_oai_reply` 整个换掉，
+    OpenInference 的 AGENT span 不再产生 → TraceCollector._normalize 收到 0 span。
+    解决：mock_llm 在替换 reply 时直接 push 一条等价 Event。
+    """
+    if _CURRENT_TC is not None:
+        _CURRENT_TC.events.append(event)
 
 
 def _ensure_setup() -> None:
@@ -62,17 +75,21 @@ class TraceCollector:
     _provider: Any = field(default=None, repr=False)
 
     def __enter__(self) -> "TraceCollector":
+        global _CURRENT_TC
         _ensure_setup()
         _EXPORTER.clear()  # 清前一个 case 的 span
+        _CURRENT_TC = self
         return self
 
     def __exit__(self, exc_type, exc_val, tb):
+        global _CURRENT_TC
         if exc_type is not None:
             self.events.append(Event(
                 ts=time.time(), kind="exception",
                 data={"type": exc_type.__name__, "msg": str(exc_val), "where": "run"},
             ))
         self._normalize()
+        _CURRENT_TC = None
         return False  # 让异常往外抛，runner 自己决定要不要吞
 
     def _normalize(self) -> None:

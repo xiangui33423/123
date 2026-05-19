@@ -79,6 +79,168 @@
 
 ---
 
+## v0.5 step 3 — 客观工程现状评估 + 修 generator mock_replies 跑空（in progress）
+
+> **注**：这一段原本编号为 step 2，但远端 step 2 编号已被"跨学科调研"占用，
+> 改编号为 step 3。原跨学科调研 step 3 接力点（mutmut / Daikon / MORTAR / 报告）
+> 顺延为 step 4 接力点。
+
+**这一段是给最终报告用的诚实记录**——把"做完后看起来很好" vs "实际数据 / 已知缺陷"
+拉平。报告里所有数字 / 结论按这里写，不美化。
+
+### 当前真实数字（**不要美化**）
+
+跑了 `smoke_eval.py` 出来的 recall：
+
+| SUT | Source | recall | n_GT_hit |
+|---|---|---|---|
+| sut1 | 手写基线 (oracle_c=ON) | 0.545 | 6/11 |
+| sut1 | FLARE 自动产 (oracle_c=OFF) | 0.364 | 4/11 |
+| sut3 | 手写基线 (oracle_c=OFF) | 0.333 | 3/9 |
+| sut3 | FLARE 自动产 (oracle_c=OFF) | 0.111 | 1/9 |
+
+**真相**：最好的一组也只找到一半多一点，最差的找到 1/9。
+
+### 数字里藏的坑（评审会问的，先回答）
+
+1. **precision_lower_bound = 1.0 across all 是 circular reasoning**
+   GROUND_TRUTH 的 keywords 是从 bugs_suspected.md 抄的，跟 oracle 输出的
+   violation rule 名共享 prefix（`output_schema`, `compat_shim`,
+   `write_settled_plan`...）。"matched" 几乎是 trivial 的。
+   **真实 precision 不知道**——要人工 review 每条 violation 才能算。
+
+2. **fuzz_loop 后 3 iter delta=0 + "权重收敛" 是假象**
+   5 iter 太少，weight 数字只反映前 2 轮随机种子结果。FLARE 论文跑了几百 iter
+   才有意义。我们的 `temp_scaling=2.0 / joint=0.5` 没有统计意义。
+
+3. **Configuration Mutation 在 mock 模式下退化**
+   论文原版是改 LLM temperature / model family；我们 mock 模式下退化成
+   "让 V4-Pro 给 mock_replies 字符串换种说法"。**不是严格意义复现**。
+   step 2c 写"FLARE-lite"是诚实标注，但 commit message 里说"复现 §3.3 中部"
+   有水分，应在报告里写清楚边界。
+
+4. **大量自动产的 case 实际上跑空了**（这是 step 2 要修的）
+   v04_flare_sut1 多数 iter 里 `n_replies=0 / n_tool_calls=0`，意味着 LLM 写的
+   mock_replies 不符合 ag2 的 reply chain 协议或 agent 名对不上，agent 根本
+   没说话。等于 case 失效。
+
+5. **iter_happy 误报 prompt 调优无效**
+   task_desc 明确写"trace 较短是 mock 路径预期，不是 bug"，oracle_c 仍报
+   `missing_programmer_execution` H/app。说明 V4-Pro 对 metadata.task_desc 的
+   "提示性"内容当成"额外证据"看待，没遵从。
+
+6. **GROUND_TRUTH 是我自己写的**
+   bugs_suspected.md 是 v0 静态读代码猜的 37 条，**不是命题方真实预埋清单**。
+   评委用他们自己的清单算分。这里所有 recall 数字按真实清单可能归零。
+
+### 命题完整性盘点（哪些 ❌ 还没做）
+
+| 命题硬要求 | 现状 |
+|---|---|
+| 3 SUT 全跑 | ❌ 2/3，SUT 2 broken（这倒是命题预埋故障） |
+| 端到端无人工 | ⚠️ smoke_flare.py 一条命令 ✓，但每个 SUT 仍要手写 `_make_entry` 入口适配器 |
+| 真 LLM 跑通 | ❌ 全程 mock，未在真 V4-Flash 上验证 |
+| subprocess 隔离 | ❌ in-process，SUT 崩可能挂主进程 |
+| OpenInference 完整 trace | ❌ mock_llm 拦截 hook 链，reply span 收不到，coverage 的 transition/agent 维度数据残缺 |
+| 项目正式报告 | ❌（用户已要求"等所有事完整再写"） |
+| mutmut / cosmic-ray mutation testing | ❌ 衡量测试方案有效性的硬指标，FLARE 论文也用 |
+| 评测 ground truth 真实化 | ❌ 当前是自定，无法做到与命题方对齐 |
+
+### "FLARE 复现"的实际复现度（不夸大）
+
+| FLARE 模块 | 复现状态 |
+|---|---|
+| §3.2 Spec Agent | ✅ 真做了 |
+| §3.3 Seed Init | ✅ 真做了 |
+| §3.3 Configuration Mutation (4 ops) | ⚠️ 4 个 op 框架 ✓，但 mock 模式下 3 个非 Identity op 退化为"reply 字符串变体" |
+| §3.3 Sequence Mutation | ⚠️ 框架 ✓，对 single_chain SUT 实际影响为 0（GroupChat 才完全适用）|
+| §3.3 Coverage-guided Fuzz Loop | ✅ 框架 ✓，但只跑 5 iter，统计不显著 |
+| §3.4 Failure Agent + Judge Agent | ✅ Oracle-A (规则) + Oracle-C (LLM judge)，v0.4 step 1 |
+
+### 不应该做的事（避坑）
+
+- **不做 GT-guided fuzz**（用户原方案 B）：用 missed GT 反向驱动 generator
+  prompt = 把答案告诉考生，goodhart's law，命题方真实评测可能照样低。
+- **不再加新覆盖率维度 / 新 mutation 算子**：根本问题是"case 跑空"和
+  "ground truth 自定"，往现有架构加东西不解决这两个
+
+### 真要做的事（按价值排）
+
+按"修真 bug > 修可信度 > 写报告"：
+
+1. **修 generator 让产的 case 真跑起来** ← step 2 本次目标
+2. （可选）FLARE oracle_c=ON 公平对比，可能让 FLARE 自动产 recall 追到 0.5+
+3. 修真 LLM 模式 stub（让 SUT 侧切真 V4-Flash 跑一遍，验证 mock vs real 一致）
+4. 改 oracle_c prompt 解决 iter_happy 误报（这是 task_desc 用法问题）
+5. 项目正式报告（等 1-4 都做完）
+
+### 修复实施 + 实测（这一段是真做完的）
+
+**两个修复**：
+
+1. **`spec_agent` 加 `initialization_inputs` 字段**
+   - 让 LLM 显式列 SUT 在 initiate_chat 之前调 `input()` 的顺序 + 含义 +
+     example_value（不能空 / 不能 'exit'）
+   - SUT 1 实测：V4-Pro 准确识别 2 个 init input：
+     `manager_request` ("What python creation would you like?") +
+     `project_name`（"What name would you like to give this project?"）
+2. **`case_generator` 改 prompt + timeout 300s**
+   - 明确说 "spec.initialization_inputs 必须按顺序放在 human_input 最前面，
+     用 example_value 填，不要空串或 exit"
+   - 加 SUT 有 / 无 init input 两个示例
+
+**第二个根因（修了上面才浮出）**：trace 在 mock 模式下数据为 0 的 known
+limitation。stdout 显示 SUT 完整跑完（输出整段 AnalogClock Python 代码 +
+"TERMINATING RUN: User requested to end the conversation"），但 trace
+`n_replies=0 / n_tool_calls=0`。原因：mock_llm 把 `ConversableAgent.generate_oai_reply`
+整个换掉，OpenInference 的 AGENT span 不再产 → TraceCollector._normalize 收 0 span。
+
+**第二个修法**：mock_llm **直接往当前活跃 TraceCollector 推 Event**，绕开
+OpenInference hook 链。
+
+- `trace.py` 加 module-level `_CURRENT_TC` + `push_event()` API
+- `TraceCollector.__enter__/__exit__` 维护 `_CURRENT_TC`
+- `mock_llm._emit_trace_events()` 在 _mock_reply / _mock_areply 内 push reply +
+  （含 function_call 时）tool_call event，标 `data["_source"]="mock_llm"`
+
+**修复后实测**（SUT 1 用修复后 generator 产 3 case 跑 pipeline）：
+
+| 维度 | 修复前 | 修复后 |
+|---|---|---|
+| n_replies | 0 | 2-3 per case |
+| speaker_transitions | `[]` | `[{from:planner, to:programmer, count:1}]` |
+| replies_per_agent | `{}` | `{planner:1, programmer:2}` |
+| coverage `agent` ratio | N/A (covered=[]) | **1.0** |
+| coverage `transition` ratio | N/A (covered=[]) | **1.0** |
+| coverage `tool` ratio | N/A | **1.0** |
+| 手写 case (smoke_iter) trace | replies=0 tool_calls=0/1 | replies=4 tool_calls=2 |
+
+**但 evaluate recall 没涨**（诚实记录）：
+
+| 来源 | recall | hit |
+|---|---|---|
+| FLARE 自动产 (修复前) | 0.364 | I-01, I-04, I-16, I-17 |
+| FLARE 自动产 (修复后) | **0.364** | 同上 |
+| 手写 (oracle_c=OFF) | 0.545 | I-01, I-04, I-16, I-17, I-18, I-19 |
+
+**原因**：evaluate 脚本只看 violations 的 rule 名 + evidence 文本匹配 GT
+keyword，trace 数据完整不直接换算 violation 多。FLARE 漏的 I-18 / I-19 是
+**generator 没产对应故障注入 case** 导致的（I-18 要 case 让 planner 实际调
+function_call，I-19 要 case 让 programmer 返空字符串）。这是 case 多样性问题
+不是 trace 问题。
+
+**修复的真实价值**：
+- coverage 7 维数据完整（之前 transition/agent 始终空）→ 报告里"7 维加权
+  覆盖率"现在能真填，不再是占位
+- 后续 oracle_c 用 trace 上下文做判断会更准
+- iter_happy 误报问题应该会缓解（oracle_c 看到 trace 真有 reply 不再臆测）
+
+**step 2 真正得分**: ✅ 修了 2 个工程 bug（generator human_input 协议 + trace
+mock 数据缺失），代码质量上了一个台阶；recall 数字没动是因为评测脚本和
+generator case 多样性两个独立瓶颈，留给后续 step。
+
+---
+
 ## v0.5 step 1 — 评测脚本 (precision/recall/F1 vs ground truth)（in progress）
 
 **目标**：把命题"故障报告含真实故障与误报"量化。对 fuzz_report.violations
