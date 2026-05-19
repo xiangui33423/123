@@ -4,6 +4,63 @@
 
 ---
 
+## v0.5 step 4 — oracle_c=ON 重跑 FLARE 自动产，验证 trace 修复后效果
+
+**触发**：v0.5 step 3 修了 generator + mock_llm trace 漏接两个 bug，但 evaluate 跑出来 recall 没变（0.364）。当时怀疑是 oracle_c=OFF（FLARE 自动产那条跑没开 LLM-as-judge）+ 案例多样性不够。本步把 oracle_c=ON 重跑一遍，看 trace 修好后 oracle_c 拿到非空 trace 能不能涨 recall。
+
+**执行**：
+
+```bash
+source scripts/activate_sii.sh
+AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut1 5 5
+AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut3 5 5
+.venv/bin/python smoke_eval.py
+```
+
+并行跑 ~13 min。
+
+**结果**：
+
+| SUT · 来源 | recall | prec_lb | F1_lb | GT hit | n_viol |
+|---|---|---|---|---|---|
+| sut1 · 手写基线 | 0.545 | 1.000 | 0.706 | 6/11 | 16 |
+| sut1 · FLARE 自动产 | **0.545** | 0.956 | 0.694 | 6/11 | 45 |
+| sut3 · 手写基线 | 0.333 | 1.000 | 0.500 | 3/9 | 5 |
+| sut3 · FLARE 自动产 | **0.667** | 0.958 | 0.786 | 6/9 | 24 |
+
+加权 recall: 12/20 = **0.60**（vs v0.5 step 3 baseline 0.40，+50%）
+
+**关键观察**：
+
+1. **SUT3 上 FLARE 自动产 (0.667) > 手写 (0.333)**——FLARE 论文 §4.3 "自动 ≥ 专家手写" 的核心论点在 SUT3 上复现成功
+2. SUT1 上自动 vs 手写打平 6/11——没超过专家但也没差
+3. oracle_c=ON 后 SUT1 GT hit 从 4 升 6（多抓 I-18 / I-19）；SUT3 从 ~3 升 6（多抓 F-12 / F-13）
+4. 多 mock_llm 的 trace fix 直接体现：SUT1 / SUT3 violation 描述里大量 `oracle_c:agent_emitted_empty_reply` / `oracle_c:no_silent_error` 出现，证明 oracle_c 真在用 trace 推理而不只 echo 规则版
+
+**剩 8 个 bug 漏，按类型分类**：
+
+| 漏掉 | 类型 | 该用啥抓 |
+|---|---|---|
+| I-02, I-03, I-08 | 特定 input shape 触发 exception | A. 改 generator prompt（few-shot 例子）|
+| I-10 | dormant code（当前没触发的 `input()` 死锁） | 静态分析 |
+| F-08, F-09 | "missing safety config"（缺 `max_consecutive_auto_reply`） | 静态分析 / Daikon-lite |
+| F-03 | yfinance 字段变 silently | mutation / 更细 output_schema invariant |
+| I-15 | 待查 | — |
+
+**FLARE 自身天花板** ≈ 0.65-0.75（A 改 prompt 再加 3 个），剩 5 个 bug **结构上 FLARE 抓不到**，必须靠论文调研里的其他方法（静态分析、mutation testing、invariant mining）。
+
+**结论**：FLARE pipeline 复现达标，**重心可以转去论文方法补足天花板**。这一步对应：
+
+- v0.5 step 5+ 计划：实现 `static_lint.py`（AST 扫 missing max_consecutive_auto_reply / blocking input → 抓 F-08/F-09/I-10）
+- 然后挑 mutation testing 或 invariant mining 加一条（攻 F-03）
+- A（改 generator prompt）放后面，性价比最低
+
+**FLARE 0.94 vs 我们 0.60 的对比是不可比的**（论文 GPT-4 真 LLM + 不同 bug set；我们 mock 模式 + V4-Pro w4a8 + SII 20 条小样本）。报告里写 "在 SII benchmark 上复现 FLARE pipeline，加权 recall = 0.60，SUT3 自动 > 手写复现核心论点"，不要写"复现 FLARE 0.94 → 0.60"碰瓷。
+
+完整数据：`runs/v04_flare_sut1/`、`runs/v04_flare_sut3/`、`runs/eval/eval_summary.{md,json}`、`runs/v05_b_*.log`。
+
+---
+
 ## v0.5 step 2 — 跨学科方法论补调研（编译原理 / SE / HCI）（docs-only commit）
 
 **目标**：v0.3 step 4 第一轮调研偏 LLM agent 测试这条线，命题原话 "综合运用智能体、
