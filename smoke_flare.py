@@ -1,0 +1,141 @@
+"""FLARE 端到端入口（v0.4 step 2f）。
+
+命题硬要求"自动解析代码和文档生成测试用例"在这里走通：
+    SUT 源码  →  spec_agent (V4-Pro 3 步 CoT)  →  SpecJSON
+                       ↓
+              case_generator (V4-Pro seed init)
+                       ↓
+              N 个 CaseConfig (1 happy + N-1 fault)
+                       ↓
+              fuzz_loop (max_iters 轮, 4 mutation ops)
+                       ↓
+              fuzz_report.{json,md} + 跨 iter 累计 coverage + 所有 violations
+
+**0 人工干预**——从指定 SUT 目录到出报告，pipeline 自走。
+
+用法：
+    source scripts/activate_sii.sh
+    .venv/bin/python smoke_flare.py sut1                # SUT 1 (默认)
+    .venv/bin/python smoke_flare.py sut3                # SUT 3
+    AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut1 8 4
+    # 后两个数字：n_seeds + max_iters
+
+SUT 2 (research-agents) 不跑——hardcoded assistant_id 自身就是 H 级 bug，
+属于 bugs_suspected R-07 / R-09 的命题预埋故障，记录在 bugs_suspected.md。
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+from auto_tester.spec_agent import analyze_spec, load_sut_files
+from auto_tester.case_generator import generate_cases
+from auto_tester.fuzz_loop import fuzz_loop
+
+# 复用 smoke_iter / smoke_finance 里的 SUT 适配器（_make_entry）+ spec + desc
+from smoke_iter import _make_entry as _make_entry_sut1, SUT1_DESC, sut1_spec
+from smoke_finance import _make_entry as _make_entry_sut3, SUT3_DESC, sut3_spec
+
+
+def _sut1_entry_factory(cfg: dict):
+    return _make_entry_sut1(cfg.get("mock_llm_replies", {}))
+
+
+def _sut3_entry_factory(cfg: dict):
+    return _make_entry_sut3(cfg.get("mock_llm_replies", {}))
+
+
+SUT_REGISTRY = {
+    "sut1": {
+        "root":          "AutoGen_IterativeCoding-main",
+        "desc":          SUT1_DESC,
+        "spec":          sut1_spec,
+        "entry_factory": _sut1_entry_factory,
+    },
+    "sut3": {
+        "root":          "autogen-financial-analysis-main/simple_autogen",
+        "desc":          SUT3_DESC,
+        "spec":          sut3_spec,
+        "entry_factory": _sut3_entry_factory,
+    },
+}
+
+
+def run_flare(sut_key: str = "sut1",
+              n_seeds: int = 5,
+              max_iters: int = 5,
+              *,
+              enable_oracle_c: bool = False) -> dict:
+    if sut_key not in SUT_REGISTRY:
+        raise ValueError(f"unknown SUT {sut_key!r}; choose from {list(SUT_REGISTRY)}")
+    reg = SUT_REGISTRY[sut_key]
+    out_root = Path(f"runs/v04_flare_{sut_key}")
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    print(f"=== FLARE end-to-end on {sut_key} ===")
+    print(f"  root:    {reg['root']}")
+    print(f"  n_seeds: {n_seeds}    max_iters: {max_iters}    oracle_c: {enable_oracle_c}")
+    print()
+
+    # Step 1 · spec_agent
+    print("[1/3] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...")
+    files = load_sut_files(reg["root"])
+    spec = analyze_spec(reg["desc"], files)
+    (out_root / "spec.json").write_text(
+        json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"      → SpecJSON 5 字段: {list(spec.keys())}")
+    print(f"      → 写到 {out_root}/spec.json")
+    print()
+
+    # Step 2 · case_generator
+    print(f"[2/3] case_generator: SpecJSON → {n_seeds} 个 seed CaseConfig ...")
+    seeds = generate_cases(reg["desc"], spec, n_cases=n_seeds)
+    (out_root / "seeds.json").write_text(
+        json.dumps(seeds, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"      → {len(seeds)} 个 case:")
+    for s in seeds:
+        print(f"           · [{s.get('expected_violation_category','?'):8}] {s['name'][:70]}")
+    print(f"      → 写到 {out_root}/seeds.json")
+    print()
+
+    # Step 3 · fuzz_loop
+    print(f"[3/3] fuzz_loop: {max_iters} 轮 coverage-guided fuzz ...")
+    report = fuzz_loop(
+        seeds=seeds,
+        sut_spec=reg["spec"],
+        entry_factory=reg["entry_factory"],
+        sut_desc=reg["desc"],
+        max_iters=max_iters,
+        enable_oracle_c=enable_oracle_c,
+        out_dir=str(out_root / "fuzz"),
+        rng_seed=42,
+    )
+    print()
+    print("=" * 70)
+    print(f"accepted   :  {sum(1 for h in report['history'] if h['accepted'])}/{report['n_iters']}")
+    print(f"violations :  {report['n_violations']}")
+    print(f"final seed_weights (top 3):")
+    for n, w in sorted(report["final_seed_weights"].items(), key=lambda kv: -kv[1])[:3]:
+        print(f"  {n[:55]:55} → {w:.2f}")
+    print(f"final op_weights:")
+    for n, w in sorted(report["final_op_weights"].items(), key=lambda kv: -kv[1]):
+        print(f"  {n:15} → {w:.2f}")
+    print()
+    print(f"完整报告 -> {out_root}/{{spec.json, seeds.json, fuzz/fuzz_report.{{json,md}}}}")
+    return report
+
+
+if __name__ == "__main__":
+    sut = sys.argv[1] if len(sys.argv) > 1 else "sut1"
+    n_seeds = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+    max_iters = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+    enable_c = os.getenv("AUTO_TESTER_ORACLE_C", "0") == "1"
+
+    if not os.getenv("TESTER_LLM_API_KEY"):
+        print("ERROR: TESTER_LLM_API_KEY 未设置。先 `source scripts/activate_sii.sh`")
+        sys.exit(1)
+
+    run_flare(sut, n_seeds=n_seeds, max_iters=max_iters,
+              enable_oracle_c=enable_c)

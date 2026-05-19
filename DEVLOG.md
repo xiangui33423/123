@@ -4,6 +4,86 @@
 
 ---
 
+## v0.4 step 2f — FLARE 端到端入口 smoke_flare.py + 跨 SUT 验证（in progress）
+
+**目标**：把 step 2a-2e 串成"0 人工干预"端到端入口，2 个 SUT 跑通泛化验证。
+
+**新文件 `smoke_flare.py`**：
+
+命题硬要求"自动解析代码和文档生成测试用例"的入口。流程：
+
+```
+.venv/bin/python smoke_flare.py sut1 [n_seeds=5] [max_iters=5]
+   ↓
+[1/3] spec_agent  : load_sut_files → V4-Pro 3 步 CoT → spec.json
+[2/3] case_generator : SpecJSON → N 个 seed CaseConfig → seeds.json
+[3/3] fuzz_loop   : N 个 seeds × max_iters 轮 → fuzz_report.{json,md}
+```
+
+`SUT_REGISTRY` 注册 SUT 1 / SUT 3 的 root + desc + spec + entry_factory；
+SUT 2 跳过（hardcoded assistant_id + 私有 Airtable URL 自身是 H 级 bug，
+已在 bugs_suspected.md 列为 R-07 / R-09）。
+
+**改 smoke_finance.py**：sut3_spec / SUT3_DESC 从 `__main__` 块提到 module
+level，让 smoke_flare 能 import。
+
+**SUT 1 端到端实测** (5 seeds × 5 iters, oracle_c off)：
+
+- SpecJSON 5 字段 ✓（同 step 2a 实测）
+- 5 个 seed case: 1 happy + 4 fault（含 `fault_planner_function_call_missing_required_param` 等新 fault，跟手写 4 case 不完全重合）
+- 18 violations，2/5 accept；temp_scaling op_weight → 2.0，joint → 0.5
+
+**SUT 3 端到端实测** (5 seeds × 5 iters, oracle_c off)：
+
+- SpecJSON 准确识别 selector_mode=single_chain，human_input_mode=NEVER
+- 5 个 seed case：
+  - `fault_skip_risk_analyst` / `fault_reverse_order` → 违反 "必须按顺序调用 4 个 analyst" ← 对应 bugs_suspected F-08/F-09
+  - `fault_missing_context_propagation` → 违反 "前 agent 输出作 next agent 输入" ← 对应 F-05/F-06
+  - `fault_llm_returns_function_call` → 违反 "data_analyst 应输出纯文本" ← 对应 F-06
+- 6 violations，2/5 accept；同 SUT 1 一样收敛到 temp_scaling op_weight=2.0
+
+**跨 SUT 对比**（FLARE 完整 pipeline 同参数跑两个 SUT）：
+
+| 指标 | SUT 1 (IterativeCoding) | SUT 3 (simple_autogen) |
+|---|---|---|
+| spec_agent 输出字段数 | 5 (framework/agent_relationships/termination/agent_tasks/tool_calls) | 同 |
+| spec 识别到的 framework | single_chain, human_input_mode=ALWAYS | single_chain, NEVER |
+| 自动产 seed case 数 | 5（1 happy + 4 fault） | 5（1 happy + 4 fault） |
+| fault case 对应 bugs_suspected | 跟手写 4 case 重叠 + 新增 framework 类 | F-05/F-06/F-08/F-09 系列直接命中 |
+| fuzz iter accept rate | 2/5 | 2/5 |
+| 总 violations | 18 | 6 |
+| op_weight convergence | temp_scaling=2.0, joint=0.5 | 同 |
+
+**SUT 1 vs SUT 3 violation 数差异**：SUT 1 老 pyautogen 0.2.x 风格 shim
+触发多（+11 shim_trigger），SUT 3 较新 ag2 风格几乎不触发 shim（→ violations
+主要靠 output_schema 抓）。这正是 v0.2b · part 3 已发现的"shim 即 oracle"
+思路边界：对工程整洁但有静默故障的 SUT，shim 抓不到，要靠 output_schema +
+oracle_c。**FLARE pipeline 在两种风格 SUT 上都跑通** = 泛化达标。
+
+**v0.4 step 2f 完成度自评**:
+
+| 命题 / FLARE 要素 | 状态 |
+|---|---|
+| "自动解析代码和文档" | ✅ spec_agent 读 SUT 源码 + README，0 人工 |
+| "生成一系列测试用例" | ✅ case_generator 产 N seed + fuzz_loop 产 N×iter 变体 |
+| "覆盖系统不同状态与行为" | ✅ 7 维 coverage feedback 驱动 |
+| "端到端无人工干预" | ✅ smoke_flare.py 一条命令 |
+| 评测 3 SUT | ⚠️ 2/3（SUT 2 broken 是命题预埋故障，已记录）|
+| 报告含真实故障与误报 | ✅ 5 类标签 + confidence ≥ 0.0 |
+
+**v0.5 接力**:
+1. ✅ 评测脚本：对 fuzz_report 的 violation 自动对比 bugs_suspected.md，算
+   precision / recall / F1（命题"故障报告含真实故障与误报"要求的量化指标）
+2. ⚠️ generator prompt few-shot 强化：v0.4 step 2b backlog（mock_replies 序列
+   质量参差）
+3. ⚠️ 真 LLM 模式（V4-Flash for SUT）：完整复现 FLARE Configuration Mutation
+   原版（temperature/model 扰动）；当前 mock 模式是 FLARE 论文 §5 Implementation
+   Note 提到的"close-to-LLM-mock"路线
+4. mutmut / cosmic-ray mutation testing → 验证测试方案有效性的硬指标
+5. 项目正式报告（命题输出要求的最终文档）
+
+---
+
 ## v0.4 step 2c + 2d + 2e — FLARE Mutation + Fuzz Loop（in progress）
 
 **目标**：复现 FLARE §3.3 中部 + 末尾，把 mutation 跟 coverage feedback 串起来。

@@ -107,27 +107,35 @@ cases = [
 ]
 
 
+# 提到 module level：smoke_flare.py 端到端入口需要 import 这两个变量
+# bugs_suspected 里 SUT 3 的关键候选 bug 对应的 schema 规则：
+# - F-04: financials/balance_sheet KeyError 被 except 吞 → metrics 全 0
+# - F-13: LLM 返 "服务繁忙" 等被注入下游 string
+# - F-06: last_message().content 为 None → 字面 "None" 字符串污染
+# - 数值字段：ROE/ROA 等理论上 [-200, 200]
+sut3_spec = TargetSpec(output_schema=[
+    OutputSchemaRule.required("symbol"),
+    OutputSchemaRule.required("financial_metrics"),
+    OutputSchemaRule.not_all_zero("financial_metrics"),     # F-04
+    OutputSchemaRule.non_empty("data_analysis"),            # F-13
+    OutputSchemaRule.non_empty("investment_advice"),        # F-13
+    OutputSchemaRule.in_range("financial_metrics.roe", -200, 200),
+    OutputSchemaRule.in_range("financial_metrics.roa", -200, 200),
+    OutputSchemaRule.forbidden_substr("investment_advice",
+        ["服务繁忙", "稍后再试", "服务异常", "None"]),
+    OutputSchemaRule.forbidden_substr("data_analysis", ["服务繁忙", "None"]),
+])
+
+SUT3_DESC = (
+    "SUT 3: autogen-financial-analysis simple_autogen —— 金融分析简化版多智能体。"
+    "SimpleAutoGenSystem.analyze_stock(symbol) 入口，依次 initiate_chat 四个 "
+    "AssistantAgent（data_analyst / financial_analyst / risk_analyst / "
+    "investment_advisor），user_proxy 是 NEVER 模式。yfinance 网络层被 mock。"
+)
+
+
 if __name__ == "__main__":
     print(">>> v0.3 smoke: SUT 3 + output_schema oracle 接入")
-
-    # bugs_suspected 里 SUT 3 的关键候选 bug 对应的 schema 规则：
-    # - F-04: financials/balance_sheet KeyError 被 except 吞 → metrics 全 0
-    # - F-13: LLM 返 "服务繁忙" 等被注入下游 string
-    # - F-06: last_message().content 为 None → 字面 "None" 字符串污染
-    # - 数值字段：ROE/ROA 等理论上 [-200, 200]
-    sut3_spec = TargetSpec(output_schema=[
-        OutputSchemaRule.required("symbol"),
-        OutputSchemaRule.required("financial_metrics"),
-        OutputSchemaRule.not_all_zero("financial_metrics"),     # F-04
-        OutputSchemaRule.non_empty("data_analysis"),            # F-13
-        OutputSchemaRule.non_empty("investment_advice"),        # F-13
-        OutputSchemaRule.in_range("financial_metrics.roe", -200, 200),
-        OutputSchemaRule.in_range("financial_metrics.roa", -200, 200),
-        OutputSchemaRule.forbidden_substr("investment_advice",
-            ["服务繁忙", "稍后再试", "服务异常", "None"]),
-        OutputSchemaRule.forbidden_substr("data_analysis", ["服务繁忙", "None"]),
-    ])
-
     report = run_pipeline(cases, spec=sut3_spec, out_dir="runs/v03_finance")
     print()
     print("=" * 60)
