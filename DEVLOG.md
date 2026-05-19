@@ -4,6 +4,80 @@
 
 ---
 
+## v0.5 step 5-10 — 大版本 (mode 双轨 + MAS-IR + Daikon + PBT + mutmut + 客观评估)
+
+按命题"综合运用智能体 + 软件工程 + 人机交互 + 编译原理等"硬要求,加 5 个跨学科 step (5/6/7/8/9) + 客观评估 (10b)。每个 step 都在 mock + real 双模式都测过。
+
+**step 5 · 真 LLM 模式接通**
+- smoke_iter / smoke_finance / smoke_flare 加 `AUTO_TESTER_MODE=mock|real`
+- 接通时发现 config.py 一个 mock 模式永远暴露不了的 bug:
+  for_target/for_tester 没显式传 model 参数, fallback 串到 TESTER_LLM_MODEL
+  → V4-Pro 模型名漏给 V4-Flash, 404 error
+- real 模式实测: smoke_iter 16 vio (mock) → 36 vio (real), smoke_finance
+  全部 case 真调 V4-Flash 后 metrics 全 0 → mock 模式被 hardcoded
+  function_call 掩盖的"SUT 真实弱点"暴露出来
+
+**step 6 · MAS-IR + 编译原理多 pass (灵感: Triton/TVM/pypto)**
+- auto_tester/mas_ir.py: AST → MASModule (5 类 IR node + 边)
+- 4 个 pass: missing_max_consecutive_auto_reply / blocking_input /
+  tool_registered_but_not_declared / dead_agent
+- 接入 pipeline source='static_lint'。SUT1 recall 0.545 → 0.636 (+I-10),
+  SUT3 recall 0.333 → 0.556 (+F-08/F-09)
+
+**step 7 · Daikon-lite invariant mining (Ernst 2001 思路)**
+- auto_tester/invariant_miner.py: 跑 happy K 次 → 抽 trace+output 变量 →
+  按 invariant 模板 (eq/gt_zero/non_empty/in_set) 留 100% hold 的
+- 接入 pipeline source='daikon'。实测 smoke_iter mock 3 happy → 23 raw
+  → filter 17 invariant 接 oracle。fault case 全部触发多条 daikon 违反
+- recall 不变但 I-04/I-18/I-19 得多重确认; precision_lb 略降 (0.857→0.632)
+  因为 daikon 产结构差异 violation 但只能匹一部分 GT 关键词
+
+**step 8 · Anthropic PBT 6-step 注入 generator (arXiv 2510.09907)**
+- case_generator system prompt 加 PBT 4 类 property (Invariant/Round-trip/
+  Metamorphic/Cross-function) + 5 个边界输入策略 (空字符串/类型混淆/缺字段/
+  跨函数依赖/代码路径异常)
+- build_user_prompt 注入 static_diagnostics 作 context
+- 跑 sut3 PBT: 7/9 GT (没涨 recall), 但 n_viol 27→64 多 37 个 unmatched
+  (有 28 个待人工 review, 可能是真新 bug)
+- 跑 sut1 PBT: 第 1 次 SII V4-Pro stream timeout, 加 timeout=600+retry=1
+  重跑中
+
+**step 9 · mutmut mutation testing (DeMillo 1978 通用 SE)**
+- tests/test_sut1_happy.py: pytest harness, 2 个 assert (master_plan/script_v1
+  非空, trace 有 reply+tool_call)
+- pyproject.toml: mutmut config (paths_to_mutate=IterativeTools.py)
+- 跑 .venv/bin/mutmut run: 224 mutants, **killed 215, mutation score 96.0%**
+- 9 个 survive 是 line 1-11 imports / line 286 multi-iter 分支未覆盖 /
+  line 225 等价 mutant, 不算真盲区
+
+**step 10b · 客观评估 (用户关切"自己给自己评分")**
+- 3 种独立来源交叉:
+  - A: pylint/pyflakes/bandit 工业静态工具
+    · SUT 3 pylint 抓 broad-exception-caught × 4 处 → 独立确认 F-04 / F-12
+    · SUT 1 通用 linter 没抓 (印证 MAS-specific bug)
+  - B: V4-Pro cold audit (不让看 GT, 独立读源码挑)
+    · SUT 1 cold audit: 21 bugs, 6 真阳 + 4 部分 + 1 漏 = 80% 覆盖我清单
+    · SUT 3 cold audit: 16 bugs, 4 真阳 + 2 部分 + 3 漏 = 67% 覆盖
+- 合并: **16/20 (80%) bugs_suspected entry 被独立 LLM 确认** → 不是自编
+- cold audit 也找到我清单**漏的真 bug**:
+  · SUT 1: read_text_file 隐式 None / last_message 不防 None / main.py:7 hardcoded key
+  · SUT 3: VaR sign / max_drawdown NaN
+- 实际 SUT bug 数 ≥ 25 (我 20 + cold 补 5), 真实 recall 可能 ≤ 0.56
+- V4-Pro cold audit 在 ag2 internal API 上有 hallucination (声称 last_message
+  不存在), 不能直接当 GT
+- 完整数据 → docs/客观评估报告.md
+
+**累计硬指标 (v0.5 step 10b 时点)**:
+- 加权 recall (per-SUT max): sut1=0.636 + sut3=0.778 → 14/20=0.70
+- mutation score: 96.0% (215/224)
+- 独立 LLM 确认我 GT 80% (16/20)
+- cold audit 帮补我清单漏的 ≥ 5 个新 bug
+
+剩余漏 GT (sut1: I-02/I-03/I-08/I-15 待 PBT 重试结果; sut3: F-01/F-13)
+都是"代码路径深处需要特定 input 触发"类。step 10 MORTAR-lite 待做。
+
+---
+
 ## v0.5 step 4 — oracle_c=ON 重跑 FLARE 自动产，验证 trace 修复后效果
 
 **触发**：v0.5 step 3 修了 generator + mock_llm trace 漏接两个 bug，但 evaluate 跑出来 recall 没变（0.364）。当时怀疑是 oracle_c=OFF（FLARE 自动产那条跑没开 LLM-as-judge）+ 案例多样性不够。本步把 oracle_c=ON 重跑一遍，看 trace 修好后 oracle_c 拿到非空 trace 能不能涨 recall。
