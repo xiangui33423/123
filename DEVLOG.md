@@ -4,6 +4,77 @@
 
 ---
 
+## v0.4 step 2a + 2b — FLARE Spec Agent + Case Generator（in progress）
+
+**目标**：复现 FLARE (arXiv:2604.05289, ISSTA'26 投稿) §3.2 + §3.3 上半，
+让命题"自动解析代码和文档生成测试用例"这一硬要求从 hardcoded 变成 V4-Pro 自动产。
+作者 Chengcheng Wan 来自上海创智学院（命题方机构），方法论很可能就是评测对齐目标。
+
+**Step 2a · Spec Agent（FLARE §3.2 Software Analysis）**
+
+- 新 `auto_tester/spec_agent.py`：单次 V4-Pro 调用走完三步 CoT（Framework-level
+  abstraction / SUT-specific extraction / Cross-domain synthesis），产 SpecJSON
+  5 字段（framework / agent_relationships / termination_patterns / agent_tasks /
+  tool_calls）。response_format=json_object + 兜底 `{...}` 提取。
+- `load_sut_files()` 扫 SUT 目录读 .py/.md/.txt，按 max_total_chars=200K 截断
+  （V4-Pro 1m context 实际任何 SUT 都装得下，截断保护用不上）
+- 新 `poc_spec_agent.py`（.gitignore 排除）：SUT 1 上跑 PoC
+
+**SUT 1 实测**：34K chars / 7 文件输入 → 1.5K SpecJSON 输出，~30s。LLM 在 spec
+阶段就识别出多个 bugs_suspected 候选：
+- `framework.notes` 指出 `AndyTools.py 中的自定义类未被引用` ← I-09 死代码
+- `agent_tasks.planner.invariants` 写出 "planner 必须调用 write_settled_plan，
+  否则 MasterPlan.txt 不存在" ← I-04 根因，直接给下游 generator 当故障注入点
+- `tool_calls.write_latest_iteration.declared_by` 标 "未在 llm_config 中声明"
+  ← I-05 framework 问题
+
+**Step 2b · Case Generator + Seed Init（FLARE §3.3 上半）**
+
+- 新 `auto_tester/case_generator.py`：吃 SpecJSON 产 N 个 CaseConfig（1 happy
+  + N-1 fault）。每个 CaseConfig 含 user_input / mock_llm_replies (per-agent
+  reply 序列) / human_input / target_invariant / expected_violation_category /
+  mutation_type="seed"。
+- `case_config_to_test_case(cfg, entry_factory)` 转 TestCase；entry_factory 是
+  SUT-specific 适配器（参考 smoke_iter.py 的 `_make_entry`）——这是无法消除的
+  入口层，FLARE 实验同样需要
+- 新 `poc_case_generator.py`（.gitignore 排除）：跑 SUT 1 generator → pipeline 端到端
+
+**SUT 1 实测 (n_cases=5)**：
+
+| Case (V4-Pro 自动产) | category | Oracle-C 命中 |
+|---|---|---|
+| `happy_path_normal_iteration` | unknown | 6 violation (含 1 个误报 H/app) |
+| `fault_planner_calls_write_settled_plan_without_approval` | app | **H/app** `planner_write_settled_plan_without_approval` (conf=0.95) |
+| `fault_programmer_calls_undeclared_tool_write_latest_iteration` | framework | **H/framework** `undeclared_tool_call_not_blocked` (conf=0.95) |
+| `fault_reviewer_outputs_code_instead_of_comments` | app | LLM 自标 conf=0.0（trace 不足证据，**诚实低自信**） |
+| `fault_planner_returns_plain_text_without_function_call` | app | **H/app** `planner_missing_write_settled_plan_call` ← 复现手写 I-04 |
+
+合计 53 violation: output_schema=12, shim_trigger=12, **oracle_c=29**。0 进程崩。
+
+**关键链路样本**：`fault_programmer_calls_undeclared_tool` 端到端 0 人工干预：
+spec_agent 识别 I-05 framework 问题 → generator 拿来当故障注入点 →
+runner 跑通 → oracle_c 命中 H/framework。
+
+**已知问题 / step 2b 优化 backlog**：
+
+1. **mock_replies 序列质量参差**：很多自动产的 case 跑出 `n_replies=0` /
+   `n_tool_calls=0` —— V4-Pro 没完全掌握 ag2 0.12 的 reply chain 优先级和
+   `human_input==""` 让 function_call 执行的 trick。需要在 system prompt 加
+   smoke_iter.py 里手写 case 的 few-shot 示例
+2. **大量 echo violation**：output_schema 规则对所有未跑出 master_plan 的 case
+   都触发同一组 violation；说明 case 质量上去后会大幅去重
+3. **confidence=121.0 越界**：w4a8 量化模型偶发输出超 [0,1] 范围。已修
+   (`oracle_c._to_violation` clamp)
+
+**v0.4 step 2c–2f 接力**:
+- 2c · Configuration Mutation: SUT 侧双模式（mock = reply 变体生成 / 真 LLM =
+  temperature/model 扰动），用户 C 方案确认
+- 2d · Sequence Mutation: 扰 agent initiate_chat 启动顺序
+- 2e · Coverage-guided Fuzz Loop: 7 维 coverage 涨 → seed/策略 weight +1
+- 2f · 整合 + 3 SUT 跑通 + 报告对比"FLARE 自动产 vs 手写"
+
+---
+
 ## v0.4 step 1 — Oracle-C (V4-Pro LLM-as-judge) 接 pipeline（in progress）
 
 **目标**：把"测试方案侧接真 LLM"这条任务的最小闭环跑通，命题要求的"自动化故障诊断"从规则版升级到 LLM 版并存。

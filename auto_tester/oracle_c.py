@@ -70,6 +70,11 @@ def _build_user_prompt(case_summary: dict, trace_summary: dict,
 
 
 def _to_violation(d: dict) -> Violation:
+    # confidence clamp 到 [0, 1]：w4a8 量化模型偶发输出 121.0 这种越界值
+    try:
+        conf = float(d.get("confidence", 0.5))
+    except (TypeError, ValueError):
+        conf = 0.5
     return Violation(
         rule=f"oracle_c:{d.get('rule', 'unnamed')}",
         severity=str(d.get("severity", "M"))[:1].upper() or "M",
@@ -78,7 +83,7 @@ def _to_violation(d: dict) -> Violation:
             "evidence": d.get("evidence", ""),
             "rationale": d.get("rationale", ""),
         },
-        confidence=float(d.get("confidence", 0.5)),
+        confidence=max(0.0, min(1.0, conf)),
     )
 
 
