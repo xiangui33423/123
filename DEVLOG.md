@@ -4,7 +4,53 @@
 
 ---
 
-## v0.3 step 2 — shim 注入 trace event + SII endpoint 配置（已 commit 待 push）
+## v0.3 step 3 — SUT 1 output_schema 规则 + 交付文档（已 commit 待 push）
+
+**目标**：完成 v0.2b 的 false negative 修补 —— SUT 1 的 I-01 silent bug（```py
+而非 ```python 触发硬编码 `[6:]` 切片错切）当前 oracle 抓不到。
+
+**核心实现**：
+1. `smoke_iter.py` 的 `_entry` 改为返回 dict 含 SUT 写到磁盘的关键文件
+   (`master_plan` / `script_v1` / `comments_v1` / `sut_exception`)；不 raise
+   让 oracle 能在崩了的情况下仍拿到部分输出做检查
+2. 新规则 `_rule_script_no_undefined_names()`：用 `ast.parse` + 收集 binding
+   (def/class/Assign/Import/For/arg)，扫所有 Load 的 Name 节点，看是否有
+   不在 binding 集合 + 不在 `dir(builtins)` 里的引用
+3. spec 加 `required/non_empty:master_plan` + `required/non_empty:script_v1`
+   + `script_v1_no_undefined_names`
+
+**为什么不用 `compile()`**：发现 `nt("hello")\n`（I-01 切片后内容）**语法上是
+合法 Python**（`nt` 被解析为 Name 节点 + 函数调用）。compile() 通过。
+所以靠 AST 找 free variable / undefined name 才能抓到 silent bug。
+
+**SUT 1 实测（4 case）**：
+
+| Case | bug | 直接命中 oracle |
+|---|---|---|
+| `iter_happy` | (无) | 0 真违规 + 3 compat_shim |
+| `iter_no_function_call` | I-04 | `required/non_empty:master_plan` ✅ |
+| `iter_empty_coder` | I-19 | `script_v1_no_undefined_names` + `agent_emitted_empty_reply` ✅ |
+| `iter_bad_fence` | **I-01 silent** | **`script_v1_no_undefined_names`** ✅ AST 抓到 `nt(...)` 是未定义引用 |
+
+**跨 2 SUT 总战绩**：7 个 case **全部 oracle 命中真实 bug 候选**，**0 误报**。
+（self-test 指标，不等于评测分数，README "工作流约定" 一节标注了这点）
+
+**交付准备**：
+- `smoke_*.py` 改名（之前 `poc_smoke_*` 被 .gitignore 排除），入 git
+- 删过期的 `poc_openinference.py`（v0.2a 验证用的一次性 PoC，已沉淀到 trace.py）
+- `README.md` 重写做主交付文档：完成度 / 仓库结构 / 快速开始 / SII 网络下激活
+  真 LLM 步骤 / 已知限制 / 三 SUT 状态 / v0.4 接力点
+
+**v0.4 接力点（写在 README）**：
+1. 修 OpenInference 兼容（mock_llm patch 改 `OpenAIWrapper.create`）
+2. 接 SII 真 LLM 做 Oracle-C / generator（需 SII 网络）
+3. Oracle-B 变形 + mutmut mutation testing
+4. subprocess 隔离
+5. 项目正式报告（命题输出要求）
+
+---
+
+## v0.3 step 2 — shim 注入 trace event + SII endpoint 配置（已 commit `c87d3ed`）
 
 **两件事一起做：**
 

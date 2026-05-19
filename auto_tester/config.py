@@ -16,11 +16,12 @@ _PRESETS = {
     "openai":     {"base_url": None,                                                       "model": "gpt-4o-mini"},
     "deepseek":   {"base_url": "https://api.deepseek.com/v1",                              "model": "deepseek-chat"},
     "ollama":     {"base_url": "http://localhost:11434/v1",                                "model": "qwen2.5-coder:7b"},
-    # 题目指定：SII 学院 OpenAPI 部署（vllm + OpenAI 兼容协议）
+    # 题目指定：SII 学院 OpenAPI 部署（vllm + OpenAI 兼容协议 + Bearer auth）
+    # 可选额外参数 chat_template_kwargs={"thinking": true/false} 控制 thinking effort
     "sii_pro":    {"base_url": "https://o8kjqm58o8ogcm5ek8aggddkb5ggk8dp.openapi-sj.sii.edu.cn/v1",
-                   "model": "DeepSeek-V4-Pro"},        # 测试方案侧
+                   "model": "ds-v4-pro"},              # 测试方案侧（Oracle-C / generator）
     "sii_flash":  {"base_url": "https://ds-v4-flash-w8a8-vllm-ascend.openapi-sj.sii.edu.cn/v1",
-                   "model": "Deepseek-V4-Flash"},      # 被测系统侧
+                   "model": "ds-v4-flash"},            # 被测系统侧（SUT 内 LLM）
 }
 
 
