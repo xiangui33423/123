@@ -22,6 +22,9 @@ _PRESETS = {
                    "model": "ds-v4-pro"},              # 测试方案侧（Oracle-C / generator）
     "sii_flash":  {"base_url": "https://ds-v4-flash-w8a8-vllm-ascend.openapi-sj.sii.edu.cn/v1",
                    "model": "ds-v4-flash"},            # 被测系统侧（SUT 内 LLM）
+    # 商业 API 中转 (boyuerichdata one-api 网关); model/key/base_url 均由 env 覆盖
+    "commercial": {"base_url": "https://apicz.boyuerichdata.com/v1",
+                   "model": "deepseek-v4-pro"},
 }
 
 

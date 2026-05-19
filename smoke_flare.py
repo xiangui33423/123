@@ -38,6 +38,7 @@ from auto_tester.invariant_miner import (
     mine_invariants, filter_useful, invariants_to_dict,
 )
 from auto_tester.runner import run_case
+from auto_tester.coverage import enrich_target_spec
 
 # 复用 smoke_iter / smoke_finance / smoke_research 里的 SUT 适配器
 from smoke_iter import _make_entry as _make_entry_sut1, SUT1_DESC, sut1_spec
@@ -127,6 +128,14 @@ def run_flare(sut_key: str = "sut1",
         json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"      → SpecJSON 5 字段: {list(spec.keys())}")
     print(f"      → 写到 {out_root}/spec.json")
+
+    # 用 SpecJSON 填 TargetSpec 的 agents/tools/expected_transitions 目标集
+    # ——否则 coverage ratio 分母为 0 fallback 成 1.0 (假数)
+    sut_spec = enrich_target_spec(reg["spec"], spec)
+    print(f"      → enriched TargetSpec: agents={len(sut_spec.agents)} "
+          f"tools={len(sut_spec.tools)} "
+          f"transitions={len(sut_spec.expected_transitions)} "
+          f"output_schema={len(sut_spec.output_schema)}")
     print()
 
     # Step 1.5 · Daikon-lite happy-mined invariant
@@ -173,7 +182,7 @@ def run_flare(sut_key: str = "sut1",
           f"+ MORTAR-lite metamorphic check on top seeds ...")
     report = fuzz_loop(
         seeds=seeds,
-        sut_spec=reg["spec"],
+        sut_spec=sut_spec,
         entry_factory=reg["entry_factory"],
         sut_desc=reg["desc"],
         max_iters=max_iters,

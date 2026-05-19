@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from auto_tester.eval import GROUND_TRUTH, match_violation
+from auto_tester.eval import GROUND_TRUTH, evaluate, match_violation
 
 
 SUTS = {
@@ -83,19 +83,18 @@ def _last_iter_coverage(flare_dir: str) -> dict | None:
 
 
 def _classify_violations(violations: list[dict], sut_key: str) -> dict:
-    """每条 violation 标 真实故障(匹 GT) / 误报候选(未匹 GT)。
-    一个 GT 被多条 violation 命中只算一次 (GT hit), 但每条 violation
-    都单独标 TP/FP-candidate。"""
+    """每条 violation 标 真实故障(匹任一 GT) / 误报候选(未匹 GT)。
+
+    复用 auto_tester.eval.evaluate() 的 hit/miss 计算 (按 GT 独立扫描所有 violation,
+    一个 violation 可贡献给多个 GT)——这样跟 smoke_eval.py 永远一致, 不会出现
+    `final_report 6/12 vs smoke_eval 8/12` 这种 GT 关键词重叠时的差异。
+    """
     gts = [g for g in GROUND_TRUTH.get(sut_key, []) if g["severity"] != "L"]
+    er = evaluate(violations, sut_key, include_low_severity=False)
+
     tp, fp_cand = [], []
-    hit_gt: dict[str, list[str]] = {}
     for v in violations:
-        matched_gt = None
-        for gt in gts:
-            if match_violation(v, gt):
-                matched_gt = gt["id"]
-                hit_gt.setdefault(gt["id"], []).append(v.get("rule", "?"))
-                break
+        matched = [gt["id"] for gt in gts if match_violation(v, gt)]
         rec = {
             "rule": v.get("rule"),
             "source": v.get("source", "?"),
@@ -103,20 +102,22 @@ def _classify_violations(violations: list[dict], sut_key: str) -> dict:
             "category": v.get("category"),
             "confidence": v.get("confidence"),
             "case": v.get("case") or v.get("fuzz_case"),
-            "matched_gt": matched_gt,
+            "matched_gt": matched[0] if matched else None,
+            "matched_gt_all": matched,
             "evidence_excerpt": json.dumps(v.get("evidence", {}),
                                            ensure_ascii=False)[:200],
         }
-        (tp if matched_gt else fp_cand).append(rec)
+        (tp if matched else fp_cand).append(rec)
+
     return {
-        "n_gt": len(gts),
-        "n_gt_hit": len(hit_gt),
-        "hit_gt_ids": sorted(hit_gt.keys()),
-        "missed_gt_ids": sorted(g["id"] for g in gts if g["id"] not in hit_gt),
+        "n_gt": er["n_ground_truth"],
+        "n_gt_hit": len(er["hit_ground_truth_ids"]),
+        "hit_gt_ids": er["hit_ground_truth_ids"],
+        "missed_gt_ids": er["missed_ground_truth_ids"],
         "真实故障": tp,
         "误报候选": fp_cand,
-        "recall": round(len(hit_gt) / len(gts), 3) if gts else 0.0,
-        "precision_lb": round(len(tp) / len(violations), 3) if violations else 0.0,
+        "recall": er["recall"],
+        "precision_lb": er["precision_lower_bound"],
     }
 
 
@@ -179,17 +180,25 @@ def _render_sut_md(sut_key: str, data: dict) -> str:
         "",
         "### 2.1 检测到的真实故障 (匹配 ground truth)",
         "",
-        "| 规则 | 来源方法 | 严重度 | 类别 | 置信度 | 命中 GT | 证据摘录 |",
+        "| 命中 GT | 规则 | 来源方法 | 严重度 | 类别 | 置信度 | 证据摘录 |",
         "|---|---|---|---|---|---|---|",
     ]
-    seen_gt = set()
+    # GT-oriented dedup: 每个命中的 GT 显示一条代表 violation。
+    # 注意一个 violation 可能匹多个 GT (关键词重叠), 这里按 GT 找代表。
+    by_gt: dict[str, list[dict]] = {gid: [] for gid in cls["hit_gt_ids"]}
     for r in cls["真实故障"]:
-        if r["matched_gt"] in seen_gt:
-            continue   # 同 GT 多条只列首条, 避免报告冗长
-        seen_gt.add(r["matched_gt"])
-        md.append(f"| `{r['rule']}` | {_SRC_LABEL.get(r['source'], r['source'])} "
+        for gid in r.get("matched_gt_all", []):
+            if gid in by_gt:
+                by_gt[gid].append(r)
+    for gid in cls["hit_gt_ids"]:
+        rs = by_gt.get(gid, [])
+        if not rs:
+            continue
+        r = rs[0]
+        md.append(f"| **{gid}** | `{r['rule']}` "
+                  f"| {_SRC_LABEL.get(r['source'], r['source'])} "
                   f"| {r['severity']} | {r['category']} | {r['confidence']} "
-                  f"| **{r['matched_gt']}** | {r['evidence_excerpt'][:80]} |")
+                  f"| {r['evidence_excerpt'][:80]} |")
     md += [
         "",
         f"### 2.2 误报候选 ({len(cls['误报候选'])} 条, 需人工 review)",

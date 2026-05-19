@@ -152,6 +152,50 @@ class TargetSpec:
         return cls(agents=agents, tools=tools)
 
 
+def enrich_target_spec(base: "TargetSpec", specjson: dict) -> "TargetSpec":
+    """用 spec_agent 产的 SpecJSON 填 base 的 agents/tools/expected_transitions。
+
+    实现"自动从代码 + 文档解析目标集"——不靠人工硬编码。output_schema 保留 base 的
+    (那是人工设计的语义规则, LLM 抽不出)。
+
+    SpecJSON 来源:
+      - agents: agent_tasks[*].agent ∪ agent_relationships[*].{from,to}
+      - tools:  tool_calls[*].name (非空)
+      - expected_transitions: agent_relationships[*] 的 (from,to) 对
+
+    返回新 TargetSpec, 不改 base。
+    """
+    agents = set(base.agents)
+    tools = set(base.tools)
+    transitions = set(base.expected_transitions)
+
+    for a in specjson.get("agent_tasks", []) or []:
+        n = (a or {}).get("agent")
+        if n and isinstance(n, str) and n not in {"?", "unknown", "None"}:
+            agents.add(n)
+
+    for r in specjson.get("agent_relationships", []) or []:
+        fr, to = (r or {}).get("from"), (r or {}).get("to")
+        if fr and isinstance(fr, str):
+            agents.add(fr)
+        if to and isinstance(to, str):
+            agents.add(to)
+        if fr and to and isinstance(fr, str) and isinstance(to, str):
+            transitions.add((fr, to))
+
+    for t in specjson.get("tool_calls", []) or []:
+        n = (t or {}).get("name")
+        if n and isinstance(n, str):
+            tools.add(n)
+
+    return TargetSpec(
+        agents=agents,
+        tools=tools,
+        expected_transitions=transitions,
+        output_schema=list(base.output_schema),
+    )
+
+
 @dataclass
 class CoverageAccumulator:
     """跨多次 run 聚合 trace。所有 add_* 都是幂等的并集操作。"""
