@@ -4,6 +4,61 @@
 
 ---
 
+## v0.5 step 1 — 评测脚本 (precision/recall/F1 vs ground truth)（in progress）
+
+**目标**：把命题"故障报告含真实故障与误报"量化。对 fuzz_report.violations
+跟 bugs_suspected.md 的 ground truth 做关键词匹配，算 precision / recall / F1。
+
+**新文件**：
+- `auto_tester/eval.py`：GROUND_TRUTH dict（bugs_suspected.md 机器可读版，
+  H/M 严重度 + L 严重度可选；每条带 keywords 列表）+ `match_violation()` +
+  `evaluate()` + `render_markdown()`
+- `smoke_eval.py`：跑 evaluate_from_file，对 runs/ 下现有 report 做评测；
+  输出 runs/eval/eval_summary.{md,json} + per-SUT × per-source eval_*.md
+
+**评测策略**：
+- 关键词匹配（lower-bound 严苛标准）：violation 的 rule + evidence 文本含
+  GT 任一关键词 → matched
+- recall = hit_GT / total_GT
+- precision_lb = matched_violations / total_violations（假设所有未匹配是误报；
+  实际未匹配可能是新发现的真 bug，需 review）
+- 排除 L 严重度 GT（cosmetic / 死代码 / 静态扫，测试方案抓不到不能扣分）
+
+**首轮实测**（unfair 对比：手写基线 oracle_c=ON, FLARE 自动产 oracle_c=OFF）：
+
+| SUT | Source | recall | prec_lb | F1_lb | GT hit | n_violations |
+|---|---|---|---|---|---|---|
+| sut1 | 手写基线 (smoke_iter v0.4 step 1, oracle_c=ON) | **0.545** | 1.000 | **0.706** | 6/11 | 34 |
+| sut1 | FLARE 自动产 (v0.4 step 2f, oracle_c=OFF) | 0.364 | 1.000 | 0.533 | 4/11 | 18 |
+| sut3 | 手写基线 (smoke_finance v0.3, oracle_c=OFF) | 0.333 | 1.000 | 0.500 | 3/9 | 5 |
+| sut3 | FLARE 自动产 (v0.4 step 2f, oracle_c=OFF) | 0.111 | 1.000 | 0.200 | 1/9 | 6 |
+
+**几个关键观察**：
+
+1. **precision_lb = 1.0 across all** —— 每一条 violation 都跟某个 GT keyword
+   关联，说明 oracle 几乎无误报。precision 是 lower bound（最严苛假设下），
+   实际可能更高
+2. **手写 > FLARE 自动产 (recall)** —— 手写 case 精准故障注入，每个 case 都
+   针对 1 个 bug；FLARE 自动产多样性大但 per-case 精准度低
+3. **FLARE oracle_c=OFF 是 unfair 起点** —— 公平对比需要 FLARE 也开 oracle_c
+   重跑（成本 ~12 min/SUT × 2 = 25 min LLM 调用）
+4. **SUT 3 普遍偏低** —— F-01/F-03/F-05/F-08/F-09/F-12 需要专门 mock 数据或
+   trace 死循环检测，目前 oracle 维度还覆盖不全，是 v0.5 oracle 维度扩展的方向
+5. **Missed GT 揭示测试方案盲区**：
+   - SUT 1 共同 missed: I-02 (max() empty), I-03 (input[0]), I-08/I-15 (docker
+     env), I-10 (input() blocking) —— 需要专门 case 设计才能触发
+   - SUT 3 missed F-01/F-03 需要 mock 财务数据；F-05/F-06 需要跨 chat 上下文对比
+
+**v0.5 step 1 接力点**：
+
+1. FLARE oracle_c=ON 重跑 → 公平对比
+2. 把 missed GT 设计成新的 mock case（专门触发 I-02/I-03/I-08）—— 反向用
+   GT 驱动 case 设计，体现 "GT-guided fuzz" 思路
+3. 关键词覆盖率提升：当前 GROUND_TRUTH 是手抄，可能漏关键词导致 false negative
+   match；后续用 LLM-as-judge 自动判定 violation ↔ GT 对应关系（避免关键词漂移）
+
+---
+
 ## v0.4 step 2f — FLARE 端到端入口 smoke_flare.py + 跨 SUT 验证（in progress）
 
 **目标**：把 step 2a-2e 串成"0 人工干预"端到端入口，2 个 SUT 跑通泛化验证。
