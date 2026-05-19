@@ -143,6 +143,17 @@ def run_case(case: TestCase) -> RunResult:
     exc: str | None = None
     output: Any = None
 
+    # SIGALRM 兜底防 SUT entry 死锁拖死整个 pipeline (in-process 跑无法 subprocess 隔离时的最低成本守护).
+    # 默认 180s/case; AUTO_TESTER_CASE_TIMEOUT 可调; <=0 关。Windows 不支持 SIGALRM, 自动 noop。
+    import os as _os, signal as _signal
+    timeout_sec = int(_os.environ.get("AUTO_TESTER_CASE_TIMEOUT", "180"))
+    use_alarm = timeout_sec > 0 and hasattr(_signal, "SIGALRM")
+    if use_alarm:
+        def _on_alarm(_sig, _frm):
+            raise TimeoutError(f"run_case exceeded {timeout_sec}s")
+        _prev_handler = _signal.signal(_signal.SIGALRM, _on_alarm)
+        _signal.alarm(timeout_sec)
+
     with TraceCollector() as tc:
         try:
             with contextlib.redirect_stdout(buf_out), contextlib.redirect_stderr(buf_err):
@@ -152,6 +163,10 @@ def run_case(case: TestCase) -> RunResult:
             pass
         except Exception as e:
             exc = f"{type(e).__name__}: {e}"
+        finally:
+            if use_alarm:
+                _signal.alarm(0)
+                _signal.signal(_signal.SIGALRM, _prev_handler)
 
     return RunResult(
         case=case.name,

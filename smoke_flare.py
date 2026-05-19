@@ -159,22 +159,27 @@ def run_flare(sut_key: str = "sut1",
     print()
 
     # Step 2.5 · 用第一个 happy 类型 seed (按 name 前缀) 跑 3 次 → mine invariant
-    happy_seed = next((s for s in seeds if s["name"].startswith("happy_")), None) or seeds[0]
-    happy_tc = case_config_to_test_case(happy_seed, reg["entry_factory"])
-    print(f"      → daikon happy seed: {happy_seed['name']}")
-    happy_runs = []
-    for i in range(3):
-        try:
-            happy_runs.append(run_case(happy_tc))
-        except Exception as e:
-            print(f"        [daikon mining iter {i} failed: {type(e).__name__}: {e}]")
-    if happy_runs:
-        raw_invs = mine_invariants(happy_runs)
-        mined_invariants = filter_useful(raw_invs)
-        (out_root / "daikon_invariants.json").write_text(
-            json.dumps(invariants_to_dict(mined_invariants), ensure_ascii=False, indent=2),
-            encoding="utf-8")
-        print(f"      → mined {len(mined_invariants)} invariants from {len(happy_runs)} happy runs")
+    # AUTO_TESTER_SKIP_DAIKON=1 跳过 (SUT 在某些组合下 happy_run 卡死时用这条逃生路径;
+    # daikon mining 是补充信号, 不是核心通路, 跳过不影响主诊断)
+    if os.environ.get("AUTO_TESTER_SKIP_DAIKON", "0") == "1":
+        print("      → daikon mining SKIPPED (AUTO_TESTER_SKIP_DAIKON=1)")
+    else:
+        happy_seed = next((s for s in seeds if s["name"].startswith("happy_")), None) or seeds[0]
+        happy_tc = case_config_to_test_case(happy_seed, reg["entry_factory"])
+        print(f"      → daikon happy seed: {happy_seed['name']}")
+        happy_runs = []
+        for i in range(3):
+            try:
+                happy_runs.append(run_case(happy_tc))
+            except Exception as e:
+                print(f"        [daikon mining iter {i} failed: {type(e).__name__}: {e}]")
+        if happy_runs:
+            raw_invs = mine_invariants(happy_runs)
+            mined_invariants = filter_useful(raw_invs)
+            (out_root / "daikon_invariants.json").write_text(
+                json.dumps(invariants_to_dict(mined_invariants), ensure_ascii=False, indent=2),
+                encoding="utf-8")
+            print(f"      → mined {len(mined_invariants)} invariants from {len(happy_runs)} happy runs")
     print()
 
     # Step 3 · fuzz_loop

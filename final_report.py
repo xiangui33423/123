@@ -289,9 +289,9 @@ def main() -> None:
     sm = [
         "# 最终汇总 — 自动化测试方案在 3 个多智能体系统上的结果",
         "",
-        "> 测试方案: FLARE 通用 pipeline (spec_agent → case_generator[PBT] →",
-        "> coverage-guided fuzz → 6-source oracle → MORTAR 蜕变 → LLM 反思迭代),",
-        "> 对任意 AutoGen MAS 走同一全自动流程, 无人工干预。",
+        "> 测试方案: **规约引导的配置变异测试管线** (spec_agent → case_generator[属性测试] →",
+        "> 覆盖率引导 fuzz → 7 源诊断 (流程不变量/蜕变/LLM-as-Judge/动态不变量/静态/output_schema/**MAS 协作故障 C-***) →",
+        "> LLM 反思迭代闭环), 对任意 AutoGen MAS 走同一全自动流程, 无人工干预。",
         "> **手工基线不计入** (内部沙箱用, 见 DEVLOG)。",
         "",
         "| SUT | 系统 | GT 命中 | recall | precision_lb | violation 数 |",
