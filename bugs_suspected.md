@@ -53,6 +53,7 @@
 | I-10 | `AndyTools.py` 74 | `select_speaker` 用 `input("Who speaks next:")` 阻塞。当前不触发；若启用 → 自动测试死锁 | `framework` | M（潜在） | `flow_terminate`；mock input 必须覆盖此处 |
 | I-11 | `AndyTools.py` 73-78 | `final = True` 硬编码 + `if not final` 永远 False → 注释掉的 LLM 推理分支彻底失效。语义已被改死 | `framework` | L（死代码） | trace 无信号；静态扫描 |
 | I-12 | `main.py` 9 | api_key=`'YOUR API KEY HERE'`——预期需手改，不算 bug 但影响自动跑 | - | L | env 检查 |
+| **I-13** | `IterativeTools.py` 296 / 302 | `self.coder.last_message()['content']` / `self.reviewer.last_message()` 取 `['content']` 不防 None：ag2 last_message 在 agent 未被调用或返 function_call 时 content 可能 None → TypeError | `app-llm-fallback` | M | **来源 V4-Pro cold audit (v0.5 step 10b)**；触发条件: mock 让某轮 LLM 返 function_call 后下一轮 last_message['content'] 是 None |
 
 ---
 
@@ -74,6 +75,8 @@
 | F-12 | `main.py` 96 | `logger.error(f"执行分析时出错: {str(e)}")` 但**没 raise**——错误吞了，调用方返回正常退出码 | `app` | M | exit code = 0 但 stderr 有 ERROR；需 `output_schema` |
 | F-13 | `simple_autogen_system.py` 320-325 | 返回的 `data_analysis` / `financial_analysis` 等字段直接是 LLM 自然语言段落，**无结构化校验**。若 LLM 返回 "服务繁忙" → 字段值 = "服务繁忙"，下游报告生成不会觉察 | `pure-llm` + `app-llm-fallback` | M | LLM 输出值过短 / 包含特定词；`output_schema` |
 | F-14 | `main.py` 28-33 | `args.api_key` fallback 到 `OPENAI_API_KEY` 环境变量。但传 fake key 不报错，最终 LLM 调用才挂 | `app` | L | env 检查 |
+| **F-15** | `simple_autogen_system.py` 143 | `var_95 = np.percentile(returns, 5)` —— VaR (Value at Risk) 业务上应为负值或绝对值表示损失，这里直接存 5% 分位数（returns 的负数百分位），但变量名 var_95 表示 95% 置信度 VaR；语义跟下游消费者预期可能不一致 | `app` | M | **来源 V4-Pro cold audit (v0.5 step 10b)**；mock returns 数据,验证 var_95 符号/数值范围 |
+| **F-16** | `simple_autogen_system.py` 147 | `max_drawdown` 计算用 `cumprod` —— 若 returns 中包含 NaN, cumprod 全为 NaN, 最终 max_drawdown 为 NaN, 下游 metrics 数值崩 | `app` | M | **来源 V4-Pro cold audit (v0.5 step 10b)**；mock returns 含 NaN, output_schema 看 metrics.max_drawdown 是否 NaN |
 
 ---
 

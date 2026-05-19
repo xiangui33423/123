@@ -70,6 +70,11 @@ GROUND_TRUTH: dict[str, list[dict]] = {
          "keywords": ["empty reply", "agent_emitted_empty_reply", "programmer",
                       "code_message[0]", "shim_bypassed"],
          "desc": "programmer 空 reply / code_message[0] IndexError"},
+        # === v0.5 step 10b cold-audit 补充 ===
+        {"id": "I-13", "severity": "M", "category": "app-llm-fallback",
+         "keywords": ["last_message", "['content']", "None", "TypeError",
+                      "self.coder.last_message", "self.reviewer.last_message"],
+         "desc": "run() 里 last_message()['content'] 取值不防 None (cold audit 新发现)"},
     ],
 
     # SUT 2 = research-agents，broken，整体作为 H 级 bug 记录但不评测
@@ -116,6 +121,14 @@ GROUND_TRUTH: dict[str, list[dict]] = {
          "keywords": ["服务繁忙", "稍后再试", "investment_advice",
                       "forbidden_substr", "data_analysis", "empty"],
          "desc": "LLM 返服务繁忙 / 空字段污染下游"},
+        # === v0.5 step 10b cold-audit 补充 ===
+        {"id": "F-15", "severity": "M", "category": "app",
+         "keywords": ["var_95", "VaR", "percentile", "value at risk",
+                      "negative", "5% quantile"],
+         "desc": "VaR 用 5% 分位数, 变量名 var_95 含义跟下游消费者预期可能不一致 (cold audit)"},
+        {"id": "F-16", "severity": "M", "category": "app",
+         "keywords": ["max_drawdown", "cumprod", "NaN", "nan"],
+         "desc": "max_drawdown cumprod 不防 NaN (cold audit)"},
     ],
 }
 

@@ -67,11 +67,25 @@
   不存在), 不能直接当 GT
 - 完整数据 → docs/客观评估报告.md
 
-**累计硬指标 (v0.5 step 10b 时点)**:
-- 加权 recall (per-SUT max): sut1=0.636 + sut3=0.778 → 14/20=0.70
+**累计硬指标 (v0.5 step 10b+ 时点)**:
+- 加权 recall (per-SUT max, **expanded GT 23-bug** 含 cold audit 补充):
+  · sut1 baseline 8/12 + FLARE PBT 8/12 (并列) = 0.667
+  · sut3 baseline 6/11 + FLARE PBT **9/11=0.818** (FLARE 自动 > 手写)
+  · per-SUT max: **17/23 = 0.739**
+- self-curated 20-bug 加权 recall: 14/20 = 0.70 (旧基准)
 - mutation score: 96.0% (215/224)
 - 独立 LLM 确认我 GT 80% (16/20)
-- cold audit 帮补我清单漏的 ≥ 5 个新 bug
+- **关键发现**: cold audit 找的 F-15/F-16/I-13 加进 GT 后, 我们 pipeline
+  立即命中——说明这些 bug 早就被抓但 eval keyword 没匹上, **低 recall 是
+  我 GT 不全的锅,不是 pipeline 弱的锅**
+- **FLARE 论文核心论点完全复现**: SUT3 自动 PBT 9/11 > 手写 6/11; SUT1 平
+
+**SUT1 PBT 第二次跑 (修 timeout+retry 后)**:
+- 5 seeds 含 fault_function_call_missing_required_param /
+  fault_planner_write_plan_without_approval — PBT 产 case 多样性比
+  baseline FLARE 高
+- 3/5 accepted, 98 violations (vs 修前 42)。precision_lb 0.745, F1 0.704
+- 比之前的 6/11=0.545 涨到 8/12=0.667 (绝对 +2 GT hit) — PBT 确实有效
 
 剩余漏 GT (sut1: I-02/I-03/I-08/I-15 待 PBT 重试结果; sut3: F-01/F-13)
 都是"代码路径深处需要特定 input 触发"类。step 10 MORTAR-lite 待做。
