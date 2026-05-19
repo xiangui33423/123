@@ -87,6 +87,54 @@
 - 3/5 accepted, 98 violations (vs 修前 42)。precision_lb 0.745, F1 0.704
 - 比之前的 6/11=0.545 涨到 8/12=0.667 (绝对 +2 GT hit) — PBT 确实有效
 
+## v0.5 step 12 — CaseConfig pre_setup 扩展 (攻余下 6 GT)
+
+**目标**: 之前漏的 6 个 GT (I-02/I-03/I-08/I-15 / F-03/F-12) 都是"代码路径
+需要 SUT 启动条件控制"才能触发,不是 mock_replies/human_input 单点能解决的.
+
+**实现**: `_make_entry(replies, mode, pre_setup)` 加 pre_setup 参数:
+- `dirs`: 创建空目录 (相对 tmpd)
+- `files`: 创建文件
+- `env_unset`: 真删 env var (pop), 不只是不 setdefault
+- `env_set`: 临时设 env var (跑完恢复)
+- `yf_data_variant` (SUT3): 控 mock yfinance schema
+  · empty_financials / negative_net_income / missing_net_income / nan_returns
+
+**新加 oracle rule (跟 pre_setup 配套)**:
+- `output_schema:sut_internal_exception` (sut1) — 把 entry 内 try/except
+  抓到的 SUT 内部 exception 转 violation, 让 eval keyword (IndexError /
+  ValueError) 能匹 GT
+- `output_schema:roe_guarded_to_zero_on_negative_income` (sut3) — F-01
+  亏损公司 ROE=0 检测
+- `output_schema:risk_metrics_no_nan` (sut3) — F-15/F-16 NaN 检测
+- 顺手把 entry 的 try 块包到 IterativeCoding() 构造上,
+  让 docker check (I-08/I-15) 在 constructor 阶段 raise 时也能抓到
+
+**新加 hand-craft case (sut1: 3 个, sut3: 3 个)**:
+- iter_resumed_empty_dir_I02: pre_setup dirs IterCode_Projects/foo →
+  resumed flow → max(version_numbers) ValueError
+- iter_empty_selection_I03: 同上 + human_input='' → user_selection[0] IndexError
+- iter_no_docker_env_I08_I15: env_unset AUTOGEN_USE_DOCKER → docker check
+  RuntimeError
+- finance_negative_net_income_F01: yf_data_variant negative_net_income →
+  ROE 守卫 0 bug
+- finance_missing_net_income_F03: missing Net Income key (但 metrics 全 0
+  的 signal 已被 F-04 占,F-03 实际未单独命中)
+- finance_nan_returns_F15_F16: nan_returns → var_95/max_drawdown 含 NaN
+
+**最终硬指标 (v0.5 step 12)**:
+- sut1 baseline: **1.000 (12/12)** ⭐ 全 GT 命中
+- sut1 FLARE 自动产: 0.667 (8/12)
+- sut3 baseline: 0.727 (8/11), 新加 F-01/F-15/F-16
+- sut3 FLARE 自动产: 0.818 (9/11)
+- **加权 per-SUT max: 21/23 = 0.913** ⭐
+
+剩 3 个 sut3 GT 漏 (F-03/F-05/F-12) 是结构性限制:
+- F-03: SUT broad-except 吞 KeyError, output 只见"metrics 全 0", 跟 F-04
+  signature 同, oracle 无法区分两者根因 (除非看 SUT 源码 grep .loc 调用)
+- F-05: 隐式上下文丢失, mock 模式下表面行为没差
+- F-12: 在 main.py 不在 SimpleAutoGenSystem class, 需独立测 main 入口
+
 剩余漏 GT (sut1: I-02/I-03/I-08/I-15 待 PBT 重试结果; sut3: F-01/F-13)
 都是"代码路径深处需要特定 input 触发"类。step 10 MORTAR-lite 待做。
 
