@@ -158,11 +158,11 @@ def run_flare(sut_key: str = "sut1",
     print(f"      → 写到 {out_root}/seeds.json")
     print()
 
-    # Step 2.5 · 用第一个 happy 类型 seed (按 name 前缀) 跑 3 次 → mine invariant
-    # AUTO_TESTER_SKIP_DAIKON=1 跳过 (SUT 在某些组合下 happy_run 卡死时用这条逃生路径;
-    # daikon mining 是补充信号, 不是核心通路, 跳过不影响主诊断)
-    if os.environ.get("AUTO_TESTER_SKIP_DAIKON", "0") == "1":
-        print("      → daikon mining SKIPPED (AUTO_TESTER_SKIP_DAIKON=1)")
+    # Step 2.5 · 用第一个 happy 类型 seed 跑 3 次 → mine invariant
+    # 默认 SKIP——之前 SUT1+codex 组合在 happy_run 卡死 3.5h, 根因没查清。
+    # 想重新启用: 设环境变量 AUTO_TESTER_SKIP_DAIKON=0 (注意可能死锁)
+    if os.environ.get("AUTO_TESTER_SKIP_DAIKON", "1") == "1":
+        print("      → daikon mining SKIPPED (default; set AUTO_TESTER_SKIP_DAIKON=0 to enable)")
     else:
         happy_seed = next((s for s in seeds if s["name"].startswith("happy_")), None) or seeds[0]
         happy_tc = case_config_to_test_case(happy_seed, reg["entry_factory"])
