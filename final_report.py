@@ -3,19 +3,19 @@
 题目 page4 输出要求: "自动化测试方案分别在三个多智能体系统上的测试覆盖率、
 生成的故障报告 (包含检测到的真实故障与误报)"。
 
-本脚本**聚合**已有的 FLARE 自动线产出 (runs/v04_flare_sut{1,2,3}/), 整理成
+本脚本**聚合**已有的 自动产线产出 (runs/v04_flare_sut{1,2,3}/), 整理成
 题目要求格式, 不重跑 LLM:
   - 每个 SUT 一份故障报告: 每条 violation 标 来源方法 / 类别 / 严重度 /
     置信度 / 真实故障(匹 GT) or 误报候选(未匹 GT)
   - 每个 SUT 的 7 维测试覆盖率 (从最后 iter sub-report 取 + 跨 iter 并集规模)
-  - **只用自动化方案** (FLARE 自动产 + MAS-IR + Daikon + PBT + MORTAR + 反思),
+  - **只用自动化方案** (自动产线 + MAS-IR + Daikon + PBT + MORTAR + 反思),
     手工基线 (smoke_iter/finance hand-craft) 不进交付——那是内部沙箱
 
-用法 (先跑完 3 SUT 的 smoke_flare, 再聚合):
+用法 (先跑完 3 SUT 的 run_e2e, 再聚合):
     source scripts/activate_sii.sh
-    AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut1 5 5
-    AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut2 5 5
-    AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut3 5 5
+    AUTO_TESTER_ORACLE_C=1 .venv/bin/python run_e2e.py sut1 5 5
+    AUTO_TESTER_ORACLE_C=1 .venv/bin/python run_e2e.py sut2 5 5
+    AUTO_TESTER_ORACLE_C=1 .venv/bin/python run_e2e.py sut3 5 5
     .venv/bin/python final_report.py
     # → runs/final/故障报告_sut{1,2,3}.md + 最终汇总.md
 """
@@ -29,12 +29,12 @@ from auto_tester.eval import GROUND_TRUTH, evaluate, match_violation
 
 SUTS = {
     "sut1": {"name": "AutoGen_IterativeCoding (迭代式代码生成)",
-             "flare_dir": "runs/v04_flare_sut1"},
+             "run_dir": "runs/v04_flare_sut1"},
     "sut2": {"name": "research-agents-3.0 (研究类多智能体, 脚本式)",
-             "flare_dir": "runs/v04_flare_sut2",
+             "run_dir": "runs/v04_flare_sut2",
              "fallback": "runs/v05_research/report.json"},
     "sut3": {"name": "autogen-financial-analysis simple_autogen (金融分析)",
-             "flare_dir": "runs/v04_flare_sut3"},
+             "run_dir": "runs/v04_flare_sut3"},
 }
 
 _SRC_LABEL = {
@@ -50,13 +50,13 @@ _SRC_LABEL = {
 }
 
 
-def _load_flare(sut_key: str) -> dict | None:
-    """读一个 SUT 的最终 fuzz_report.json (FLARE 自动线产出)。"""
+def _load_run_data(sut_key: str) -> dict | None:
+    """读一个 SUT 的最终 fuzz_report.json (自动产线产出)。"""
     reg = SUTS[sut_key]
-    fr = Path(reg["flare_dir"]) / "fuzz" / "fuzz_report.json"
+    fr = Path(reg["run_dir"]) / "fuzz" / "fuzz_report.json"
     if fr.exists():
-        return {"kind": "flare", "report": json.loads(fr.read_text(encoding="utf-8")),
-                "dir": reg["flare_dir"]}
+        return {"kind": "run", "report": json.loads(fr.read_text(encoding="utf-8")),
+                "dir": reg["run_dir"]}
     fb = reg.get("fallback")
     if fb and Path(fb).exists():
         return {"kind": "pipeline", "report": json.loads(Path(fb).read_text(encoding="utf-8")),
@@ -64,9 +64,9 @@ def _load_flare(sut_key: str) -> dict | None:
     return None
 
 
-def _last_iter_coverage(flare_dir: str) -> dict | None:
+def _last_iter_coverage(run_dir: str) -> dict | None:
     """取该 SUT fuzz 目录里最后一个 iter sub-report 的 coverage + aggregate。"""
-    fuzz = Path(flare_dir) / "fuzz"
+    fuzz = Path(run_dir) / "fuzz"
     if not fuzz.exists():
         return None
     iters = sorted([d for d in fuzz.iterdir()
@@ -127,7 +127,7 @@ def _render_sut_md(sut_key: str, data: dict) -> str:
     rep = data["report"]
     violations = rep.get("violations", [])
     cls = _classify_violations(violations, sut_key)
-    cov = _last_iter_coverage(data["dir"]) if data["kind"] == "flare" else None
+    cov = _last_iter_coverage(data["dir"]) if data["kind"] == "run" else None
     if cov is None and "coverage" in rep:
         cov = {"coverage": rep["coverage"],
                "aggregate_score": rep.get("aggregate_score"), "from": "pipeline"}
@@ -135,7 +135,7 @@ def _render_sut_md(sut_key: str, data: dict) -> str:
     md = [
         f"# 故障报告 — {sut_key.upper()}: {reg['name']}",
         "",
-        f"> 来源: {'FLARE 自动产线 (通用 pipeline)' if data['kind']=='flare' else 'SUT2 适配 pipeline'}",
+        f"> 来源: {'自动产线 (通用 pipeline)' if data['kind']=='flare' else 'SUT2 适配 pipeline'}",
         f"> 测试方案完全自动化, 从生成用例到本报告无人工干预",
         "",
         "## 1. 测试覆盖率 (7 维自定义指标)",
@@ -267,9 +267,9 @@ def main() -> None:
     summary_rows = []
     fault_class_summary: dict[str, dict[str, int]] = {}   # sut → {C-*: count}
     for sut_key in ("sut1", "sut2", "sut3"):
-        data = _load_flare(sut_key)
+        data = _load_run_data(sut_key)
         if data is None:
-            print(f"[{sut_key}] 无 FLARE 产出 (先跑 smoke_flare.py {sut_key}) — 跳过")
+            print(f"[{sut_key}] 无 本管线 产出 (先跑 run_e2e.py {sut_key}) — 跳过")
             summary_rows.append((sut_key, "未运行", "-", "-", "-", "-", "-", "-"))
             continue
         violations_all = data["report"].get("violations", [])
@@ -360,7 +360,7 @@ def main() -> None:
     ]
     # 直接读各 SUT 的 真实故障 列, 内嵌到汇总里给老师一眼看全
     for sut_key in ("sut1", "sut2", "sut3"):
-        data = _load_flare(sut_key)
+        data = _load_run_data(sut_key)
         if data is None:
             continue
         cls = _classify_violations(data["report"].get("violations", []), sut_key)

@@ -46,6 +46,6 @@ def test_seq_reorder_keeps_pre_setup() -> None:
 
 
 def test_mutation_op_enum_complete() -> None:
-    """4 个 op 全在 enum 里 (FLARE 论文规定)."""
+    """4 个 op 全在 enum 里 (上述论文规定)."""
     names = {op.value for op in MutationOp}
     assert {"identity", "temp_scaling", "model_switch", "seq_reorder"} <= names

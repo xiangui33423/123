@@ -1,4 +1,4 @@
-"""FLARE 端到端入口（v0.4 step 2f）。
+"""本管线 端到端入口（v0.4 step 2f）。
 
 命题硬要求"自动解析代码和文档生成测试用例"在这里走通：
     SUT 源码  →  spec_agent (V4-Pro 3 步 CoT)  →  SpecJSON
@@ -83,7 +83,7 @@ SUT_REGISTRY = {
 }
 
 
-def run_flare(sut_key: str = "sut1",
+def run_e2e_pipeline(sut_key: str = "sut1",
               n_seeds: int = 5,
               max_iters: int = 5,
               *,
@@ -97,7 +97,7 @@ def run_flare(sut_key: str = "sut1",
     out_root = Path(out_subdir)
     out_root.mkdir(parents=True, exist_ok=True)
 
-    print(f"=== FLARE end-to-end on {sut_key} ===")
+    print(f"=== end-to-end on {sut_key} ===")
     print(f"  mode:    {mode}")
     print(f"  root:    {reg['root']}")
     print(f"  n_seeds: {n_seeds}    max_iters: {max_iters}    oracle_c: {enable_oracle_c}")
@@ -139,7 +139,7 @@ def run_flare(sut_key: str = "sut1",
     print()
 
     # Step 1.5 · Daikon-lite happy-mined invariant
-    # 注：mining 在 case_generator 之前——FLARE 自动产 seed 可能没区分 happy/fault,
+    # 注：mining 在 case_generator 之前——自动产线 seed 可能没区分 happy/fault,
     # 这里用一个简单 heuristic: 把第一个 seed 当作 happy 跑 3 次 mine。如果
     # 全是 fault seed,mined invariant 质量会差,但下游 oracle 检查时 confidence
     # 已经被压到 0.9,不会盲信。
@@ -231,5 +231,5 @@ if __name__ == "__main__":
         print("ERROR: AUTO_TESTER_MODE=real 需要 TARGET_LLM_API_KEY。先 `source scripts/activate_sii.sh`")
         sys.exit(1)
 
-    run_flare(sut, n_seeds=n_seeds, max_iters=max_iters,
+    run_e2e_pipeline(sut, n_seeds=n_seeds, max_iters=max_iters,
               enable_oracle_c=enable_c)

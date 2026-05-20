@@ -174,7 +174,7 @@ def _wrap_entry_with_requests_mock(entry):
 
 
 def make_entry(replies: dict, mode: str | None = None, pre_setup: dict | None = None):
-    """对外: 带 requests mock 的 entry (smoke_flare entry_factory 用这个)。"""
+    """对外: 带 requests mock 的 entry (run_e2e entry_factory 用这个)。"""
     return _wrap_entry_with_requests_mock(_make_entry(replies, mode, pre_setup))
 
 

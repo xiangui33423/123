@@ -1,10 +1,10 @@
-"""FLARE Specification Agent —— 复现 FLARE (arXiv:2604.05289) §3.2 Software Analysis。
+"""spec agent —— 复现 arXiv:2604.05289 §3.2 Software Analysis。
 
 输入：SUT 源码 + 简短描述
 输出：SpecJSON，含 4 部分（agent_relationships / termination_patterns /
       agent_tasks / tool_calls）+ 一个 framework 元信息子段
 
-LLM 走 FLARE 论文规定的三步 Chain-of-Thought：
+LLM 走 上述论文规定的三步 Chain-of-Thought：
   1. Framework-level abstraction  ← "这是 AutoGen, free-form selector 模式..."
   2. SUT-specific extraction      ← 抽 agent prompts / tool schemas / 通信模式
   3. Cross-domain synthesis       ← 综合输出 SpecJSON
@@ -12,7 +12,7 @@ LLM 走 FLARE 论文规定的三步 Chain-of-Thought：
 下游 case_generator (v0.4 step 2b) 吃 SpecJSON 产 TestCase。
 
 实现细节：
-- 单次 API call 走完三步（CoT 写在 system prompt 里），简化交互；FLARE 原版
+- 单次 API call 走完三步（CoT 写在 system prompt 里），简化交互；本管线 原版
   也允许单次 call。如果后续发现 spec 质量不够再拆三次 call
 - 走 V4-Pro (config.for_tester())；V4-Pro 1m context 单 SUT < 30KB 完全装得下
 - JSON 解析容错：response_format=json_object 兜不住时再 fallback 找最外层 {...}
@@ -28,7 +28,7 @@ from .config import for_tester
 
 SYSTEM_PROMPT = """你是软件测试规范分析专家，正在审视一个基于 AutoGen 框架的多智能体系统（MAS）源码，准备产出**测试规范**用于后续自动化测试用例生成。
 
-请按 FLARE 论文 §3.2 的**三步 Chain-of-Thought** 完成分析：
+请按 论文 (arXiv 2604.05289) §上述论文 §3.2 的**三步 Chain-of-Thought** 完成分析：
 
 ## Step 1 · Framework-level abstraction
 识别这个 MAS 用了哪些 AutoGen 模式与机制：

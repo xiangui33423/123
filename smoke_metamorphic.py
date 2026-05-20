@@ -1,4 +1,4 @@
-"""快速验证 step 10 MORTAR-lite 端到端 (无需重跑全套 FLARE)。
+"""快速验证 step 10 MORTAR-lite 端到端 (无需重跑全套 本管线)。
 
 读取 runs/v04_flare_sut1/seeds.json 已生成的 seed CaseConfig,
 直接跑 metamorphic_check, 输出 MR violations。
@@ -13,14 +13,14 @@ import sys
 from pathlib import Path
 
 from auto_tester.metamorphic import metamorphic_check
-from smoke_flare import SUT_REGISTRY
+from run_e2e import SUT_REGISTRY
 
 
 def main(sut_key: str = "sut1") -> None:
     reg = SUT_REGISTRY[sut_key]
     seeds_path = Path(f"runs/v04_flare_{sut_key}/seeds.json")
     if not seeds_path.exists():
-        print(f"ERROR: {seeds_path} 不存在; 先跑 smoke_flare.py {sut_key}")
+        print(f"ERROR: {seeds_path} 不存在; 先跑 run_e2e.py {sut_key}")
         sys.exit(1)
     seeds = json.loads(seeds_path.read_text(encoding="utf-8"))
     print(f"=== metamorphic check on {sut_key} ({len(seeds)} seeds) ===\n")

@@ -37,3 +37,7 @@ trace_*.json
 /docs/papers/
 .mutmut-cache
 mutants/
+
+# nano backup files (may contain leaked keys)
+*.save
+*.save.*

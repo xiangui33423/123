@@ -6,7 +6,7 @@
 
 跟 system_flare.py 区别:
 - 这里是 pytest 断言式, 跑完报 pass/fail
-- smoke_flare.py 是 demo 入口, 出 markdown 报告给老师看
+- run_e2e.py 是 demo 入口, 出 markdown 报告给老师看
 """
 import os
 

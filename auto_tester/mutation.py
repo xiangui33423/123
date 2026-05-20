@@ -1,6 +1,6 @@
-"""FLARE Configuration Mutation + Sequence Mutation —— 复现 FLARE §3.3 中部。
+"""本管线 Configuration Mutation + Sequence Mutation —— 复现 §3.3 中部。
 
-FLARE 原版（真 LLM 模式）4 个 Configuration Mutation 算子：
+本管线 原版（真 LLM 模式）4 个 Configuration Mutation 算子：
   - Identity:         不变（对照）
   - Temperature Scaling: 调 LLM temperature
   - Model Family Switching: 换 LLM model family
@@ -56,7 +56,7 @@ _OP_INSTRUCTIONS = {
 }
 
 
-SYSTEM_PROMPT = """你是软件测试变异专家，正在为 FLARE 风格的 fuzzing 产生测试用例变体（mock 模式）。
+SYSTEM_PROMPT = """你是软件测试变异专家，正在为 本管线 风格的 fuzzing 产生测试用例变体（mock 模式）。
 
 ## 变异硬约束（绝不可违反）
 

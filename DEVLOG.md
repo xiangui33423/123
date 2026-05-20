@@ -29,7 +29,7 @@
   漏补 pre_setup)。step12 hand-craft case 标"内部沙箱不进交付"。
 - **13c** LLM 反思迭代闭环 (Anthropic PBT Step5→Step4): 主 fuzz 跑完聚合
   覆盖缺口 → generate_reflective_cases 喂回 V4-Pro 产针对性补充 case 再跑。
-  全自动闭环。fuzz_loop 加 raw_spec/reflect_rounds, smoke_flare 默认开。
+  全自动闭环。fuzz_loop 加 raw_spec/reflect_rounds, run_e2e 默认开。
 - **13d** final_report.py 聚合器: 读 3 SUT FLARE 自动线产出 → 题目格式
   (7 维覆盖率 + 故障报告: 真实故障/误报候选/漏报, 每条标来源方法/严重度/
   类别/置信度)。**手工基线不进交付**。产 runs/final/故障报告_sut{1,2,3}.md
@@ -40,7 +40,7 @@
 - sut2: 1/2 recall=0.5 (smoke_research 单次, GT 只 R-07/R-09)
 - sut3: 8/11 recall=0.727
 
-**关键认知**: 交付的"测试方案" = smoke_flare 通用 pipeline (对任意 AutoGen
+**关键认知**: 交付的"测试方案" = run_e2e 通用 pipeline (对任意 AutoGen
 MAS 同流程, 唯一 SUT-specific 是 entry_factory 启动适配, FLARE 论文 §5 同样
 承认)。手工基线 + step12 hand-craft 是内部沙箱验证 pipeline 上限用, 不交付。
 
@@ -56,7 +56,7 @@ MAS 同流程, 唯一 SUT-specific 是 entry_factory 启动适配, FLARE 论文 
 按命题"综合运用智能体 + 软件工程 + 人机交互 + 编译原理等"硬要求,加 5 个跨学科 step (5/6/7/8/9) + 客观评估 (10b)。每个 step 都在 mock + real 双模式都测过。
 
 **step 5 · 真 LLM 模式接通**
-- smoke_iter / smoke_finance / smoke_flare 加 `AUTO_TESTER_MODE=mock|real`
+- smoke_iter / smoke_finance / run_e2e 加 `AUTO_TESTER_MODE=mock|real`
 - 接通时发现 config.py 一个 mock 模式永远暴露不了的 bug:
   for_target/for_tester 没显式传 model 参数, fallback 串到 TESTER_LLM_MODEL
   → V4-Pro 模型名漏给 V4-Flash, 404 error
@@ -195,8 +195,8 @@ MAS 同流程, 唯一 SUT-specific 是 entry_factory 启动适配, FLARE 论文 
 
 ```bash
 source scripts/activate_sii.sh
-AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut1 5 5
-AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut3 5 5
+AUTO_TESTER_ORACLE_C=1 .venv/bin/python run_e2e.py sut1 5 5
+AUTO_TESTER_ORACLE_C=1 .venv/bin/python run_e2e.py sut3 5 5
 .venv/bin/python smoke_eval.py
 ```
 
@@ -378,7 +378,7 @@ AUTO_TESTER_ORACLE_C=1 .venv/bin/python smoke_flare.py sut3 5 5
 | 命题硬要求 | 现状 |
 |---|---|
 | 3 SUT 全跑 | ❌ 2/3，SUT 2 broken（这倒是命题预埋故障） |
-| 端到端无人工 | ⚠️ smoke_flare.py 一条命令 ✓，但每个 SUT 仍要手写 `_make_entry` 入口适配器 |
+| 端到端无人工 | ⚠️ run_e2e.py 一条命令 ✓，但每个 SUT 仍要手写 `_make_entry` 入口适配器 |
 | 真 LLM 跑通 | ❌ 全程 mock，未在真 V4-Flash 上验证 |
 | subprocess 隔离 | ❌ in-process，SUT 崩可能挂主进程 |
 | OpenInference 完整 trace | ❌ mock_llm 拦截 hook 链，reply span 收不到，coverage 的 transition/agent 维度数据残缺 |
@@ -536,16 +536,16 @@ generator case 多样性两个独立瓶颈，留给后续 step。
 
 ---
 
-## v0.4 step 2f — FLARE 端到端入口 smoke_flare.py + 跨 SUT 验证（in progress）
+## v0.4 step 2f — FLARE 端到端入口 run_e2e.py + 跨 SUT 验证（in progress）
 
 **目标**：把 step 2a-2e 串成"0 人工干预"端到端入口，2 个 SUT 跑通泛化验证。
 
-**新文件 `smoke_flare.py`**：
+**新文件 `run_e2e.py`**：
 
 命题硬要求"自动解析代码和文档生成测试用例"的入口。流程：
 
 ```
-.venv/bin/python smoke_flare.py sut1 [n_seeds=5] [max_iters=5]
+.venv/bin/python run_e2e.py sut1 [n_seeds=5] [max_iters=5]
    ↓
 [1/3] spec_agent  : load_sut_files → V4-Pro 3 步 CoT → spec.json
 [2/3] case_generator : SpecJSON → N 个 seed CaseConfig → seeds.json
@@ -557,7 +557,7 @@ SUT 2 跳过（hardcoded assistant_id + 私有 Airtable URL 自身是 H 级 bug�
 已在 bugs_suspected.md 列为 R-07 / R-09）。
 
 **改 smoke_finance.py**：sut3_spec / SUT3_DESC 从 `__main__` 块提到 module
-level，让 smoke_flare 能 import。
+level，让 run_e2e 能 import。
 
 **SUT 1 端到端实测** (5 seeds × 5 iters, oracle_c off)：
 
@@ -599,7 +599,7 @@ oracle_c。**FLARE pipeline 在两种风格 SUT 上都跑通** = 泛化达标。
 | "自动解析代码和文档" | ✅ spec_agent 读 SUT 源码 + README，0 人工 |
 | "生成一系列测试用例" | ✅ case_generator 产 N seed + fuzz_loop 产 N×iter 变体 |
 | "覆盖系统不同状态与行为" | ✅ 7 维 coverage feedback 驱动 |
-| "端到端无人工干预" | ✅ smoke_flare.py 一条命令 |
+| "端到端无人工干预" | ✅ run_e2e.py 一条命令 |
 | 评测 3 SUT | ⚠️ 2/3（SUT 2 broken 是命题预埋故障，已记录）|
 | 报告含真实故障与误报 | ✅ 5 类标签 + confidence ≥ 0.0 |
 
@@ -694,7 +694,7 @@ tool_param_buckets / exception_kinds / output_schema_violated。
 | §3.3 Coverage-guided Fuzz Loop | ✅ step 2e |
 | Failure Agent + Judge Agent | ✅ (v0.4 step 1 Oracle-A + C) |
 
-**step 2f 接力**：smoke_flare.py 端到端入口；SUT 3 适配（写 entry_factory，
+**step 2f 接力**：run_e2e.py 端到端入口；SUT 3 适配（写 entry_factory，
 SUT 2 跳过——已知 H 级 bug 跑不起来）；报告对比"FLARE 自动产 vs 手写"
 检出率/覆盖率/误报率。
 

@@ -1,4 +1,4 @@
-"""评测脚本入口：对 FLARE 自动产 + 手写 case 两组 violation 算 precision/recall/F1。
+"""评测脚本入口：对 自动产线 + 手写 case 两组 violation 算 precision/recall/F1。
 
 用法：
     .venv/bin/python smoke_eval.py
@@ -7,7 +7,7 @@
 
 评测对象（per SUT）：
   - 手写基线: runs/v03_iter_full/report.json (SUT 1) / runs/v03_finance/report.json (SUT 3)
-  - FLARE 自动产: runs/v04_flare_sut1/fuzz/fuzz_report.json / 同 sut3
+  - 自动产线: runs/v04_flare_sut1/fuzz/fuzz_report.json / 同 sut3
 
 注意 ground truth 是 v0 静态分析（auto_tester/eval.py GROUND_TRUTH），
 评审用他们自己的预埋清单算分；这里指标用于自测调参 + 报告里展示方法学。
@@ -23,11 +23,11 @@ from auto_tester.eval import evaluate_from_file, render_markdown
 REPORTS = {
     "sut1": {
         "手写基线 (smoke_iter v0.4 step 1)": "runs/v03_iter_full/report.json",
-        "FLARE 自动产 (v0.4 step 2f)":        "runs/v04_flare_sut1/fuzz/fuzz_report.json",
+        "自动产线 (v0.4 step 2f)":        "runs/v04_flare_sut1/fuzz/fuzz_report.json",
     },
     "sut3": {
         "手写基线 (smoke_finance v0.3)":       "runs/v03_finance/report.json",
-        "FLARE 自动产 (v0.4 step 2f)":        "runs/v04_flare_sut3/fuzz/fuzz_report.json",
+        "自动产线 (v0.4 step 2f)":        "runs/v04_flare_sut3/fuzz/fuzz_report.json",
     },
 }
 

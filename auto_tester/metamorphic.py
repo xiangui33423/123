@@ -20,7 +20,7 @@ LLM Dialogue System"——原版从对话抽 KG, 扰动对话, 看新对话能�
 
 每个 MR 单独算 violation, 跟原案累加进 oracle 的 'metamorphic' source。
 
-为啥 useful: FLARE 主 fuzz 是 *covering inputs you've never thought to write*;
+为啥 useful: 本管线 主 fuzz 是 *covering inputs you've never thought to write*;
 MORTAR-lite 是 *covering inputs you've already written but in slightly varied
 form* —— catches SUT 对特定输入 shape 的过度依赖 (如硬编码字符串解析)。
 """

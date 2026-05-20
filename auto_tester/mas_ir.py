@@ -4,7 +4,7 @@
 我们对 AutoGen SUT 做同样的事——AST 抽出 agent / llm_config / tool / chat
 五类 declaration node + 边，然后多 pass 产 StaticDiagnostic。
 
-为啥不是 LLM 抽 spec：spec_agent (FLARE §3.2) 把整份 SUT 塞 V4-Pro 让 LLM
+为啥不是 LLM 抽 spec：spec_agent (本管线 §3.2) 把整份 SUT 塞 V4-Pro 让 LLM
 猜，结果有 hallucination 风险且贵；MAS-IR 走 ast.parse 全程 deterministic，
 和 LLM-side 互补（spec_agent 提取行为 spec，MAS-IR 提取结构 spec）。
 

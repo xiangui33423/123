@@ -216,7 +216,7 @@ cases = [
 ]
 
 
-# 提到 module level：smoke_flare.py 端到端入口需要 import 这两个变量
+# 提到 module level：run_e2e.py 端到端入口需要 import 这两个变量
 # bugs_suspected 里 SUT 3 的关键候选 bug 对应的 schema 规则：
 # - F-04: financials/balance_sheet KeyError 被 except 吞 → metrics 全 0
 # - F-13: LLM 返 "服务繁忙" 等被注入下游 string

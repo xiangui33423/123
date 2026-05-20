@@ -1,4 +1,4 @@
-"""FLARE Coverage-guided Fuzz Loop —— 复现 FLARE §3.3 末尾的 feedback 循环。
+"""本管线 Coverage-guided Fuzz Loop —— 复现 §3.3 末尾的 feedback 循环。
 
 每轮：
   1. 按 seed_weights / op_weights 随机选种子 + 算子
@@ -105,7 +105,7 @@ def fuzz_loop(seeds: list[dict],
               weight_up: float = 1.0,
               weight_down: float = 0.5,
               weight_floor: float = 0.1) -> dict:
-    """跑 FLARE 风格的 coverage-guided fuzz loop。
+    """跑 本管线 风格的 coverage-guided fuzz loop。
 
     seeds: case_generator 产的 CaseConfig list
     entry_factory: SUT 适配器（同 case_generator.case_config_to_test_case）
