@@ -3,11 +3,15 @@
 入口: `run_all(ctx) -> list[Violation]`。在 `pipeline.run_pipeline` 里每个 case
 末尾调一次, 把 violation 汇入主链。
 
-当前只有 `coordination/` 子包 (9 个协作故障检测器, MAS 差异化主线)。后续 Stage3
-把 mas_ir 5 pass / oracle 4 rule 渐进迁来 (static/ + invariant/ 子包)。
+子包:
+- `coordination/`  9 个 MAS 协作故障检测器 (C-DUP/CONF/ORD/HS/DL/LL/RD/CTX/TERM)
+- `static/`        5 个 MAS-IR 静态分析检测器 re-export
+- `invariant/`     4 个流程不变量规则 re-export
 """
 from .base import DetectorCtx, Detector
 from .coordination import COORDINATION_DETECTORS, RULE_PREFIXES
+from . import static as static_detectors    # noqa: F401  (子包暴露)
+from . import invariant as invariant_detectors    # noqa: F401
 
 
 # 全局检测器注册表 —— 加新故障类只要在对应子包加文件并 append 这里
