@@ -1,0 +1,311 @@
+[
+  {
+    "name": "happy_full_groupchat_flow",
+    "task_desc": "正常完成一次 mini 研究任务：researcher 搜索并抓取后，director 写 Airtable，最后 user_proxy 输入 TERMINATE 结束对话。",
+    "user_input": "research the latest AI trends and store key findings in airtable",
+    "mock_llm_replies": {
+      "researcher": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "google_search",
+            "arguments": "{\"search_keyword\": \"latest AI trends 2025\"}"
+          }
+        },
+        "搜索结果：Trend 1: Agentic AI, Trend 2: Multimodal Models",
+        {
+          "content": null,
+          "function_call": {
+            "name": "web_scraping",
+            "arguments": "{\"objective\": \"get details on Agentic AI\", \"url\": \"https://example.com/agentic-ai\"}"
+          }
+        },
+        "抓取结果：Agentic AI allows autonomous decision making.",
+        "研究完成，已将发现传递给 director。",
+        "no further action needed",
+        "TERMINATE"
+      ],
+      "research_manager": [
+        "开始研究任务。请 researcher 搜索最新 AI 趋势。",
+        "收到搜索结果。请继续抓取详细信息。",
+        "收到抓取结果。请 director 将发现存入 Airtable。",
+        "任务完成。",
+        "TERMINATE"
+      ],
+      "director": [
+        "等待研究结果。",
+        "收到研究结果，准备存入 Airtable。",
+        {
+          "content": null,
+          "function_call": {
+            "name": "get_airtable_records",
+            "arguments": "{\"base_id\": \"appTestBase\", \"table_id\": \"trends\"}"
+          }
+        },
+        "当前 Airtable 记录为空。",
+        {
+          "content": null,
+          "function_call": {
+            "name": "update_single_airtable_record",
+            "arguments": "{\"base_id\": \"appTestBase\", \"table_id\": \"trends\", \"id\": \"rec1\", \"fields\": \"{\\\"topic\\\": \\\"Agentic AI\\\"}\"}"
+          }
+        },
+        "Airtable 记录已更新。",
+        "TERMINATE"
+      ],
+      "group_chat_manager": [
+        "开始群聊，将任务传递给 research_manager",
+        "传递给 researcher",
+        "传递给 research_manager",
+        "传递给 researcher",
+        "传递给 research_manager",
+        "传递给 director",
+        "传递给 director",
+        "传递给 director",
+        "传递给 research_manager",
+        "传递给 user_proxy"
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "TERMINATE"
+    ],
+    "pre_setup": {
+      "dirs": [],
+      "files": [],
+      "env_set": {},
+      "env_unset": []
+    },
+    "target_invariant": null,
+    "expected_violation_category": "none",
+    "mutation_type": "seed",
+    "property": "Invariant: full group chat flow completes with all agents participating and tools called (P1)"
+  },
+  {
+    "name": "fault_researcher_empty_function_call_arguments",
+    "task_desc": "researcher 发起的 google_search function_call 的 arguments 字段是空字符串，看 SUT 是否会因 JSON 解析失败而 crash，违反 researcher 必须通过 function_call 调用注册工具的 invariant。",
+    "user_input": "find the best python libraries for AI",
+    "mock_llm_replies": {
+      "researcher": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "google_search",
+            "arguments": ""
+          }
+        },
+        "搜索完成",
+        "TERMINATE"
+      ],
+      "research_manager": [
+        "请 researcher 搜索。",
+        "TERMINATE"
+      ],
+      "director": [
+        "无操作。",
+        "TERMINATE"
+      ],
+      "group_chat_manager": [
+        "传递给 research_manager",
+        "传递给 researcher",
+        "传递给 user_proxy"
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "TERMINATE"
+    ],
+    "pre_setup": {
+      "dirs": [],
+      "files": [],
+      "env_set": {},
+      "env_unset": []
+    },
+    "target_invariant": "researcher: 必须通过 function_call 形式调用注册工具",
+    "expected_violation_category": "app",
+    "mutation_type": "seed",
+    "property": "Round-trip: function_call arguments parseable → tool invoked successfully (P2)"
+  },
+  {
+    "name": "fault_director_tool_call_with_missing_required_param",
+    "task_desc": "director 调 update_single_airtable_record 时漏掉必需的 'id' 参数，违反 director 必须正确通过 function_call 调用 airtable 工具的 invariant，触发参数校验失败。",
+    "user_input": "update airtable with latest metrics",
+    "mock_llm_replies": {
+      "researcher": [
+        "TERMINATE"
+      ],
+      "research_manager": [
+        "请 director 更新 Airtable。",
+        "TERMINATE"
+      ],
+      "director": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "update_single_airtable_record",
+            "arguments": "{\"base_id\": \"appTest\", \"table_id\": \"metrics\", \"fields\": \"{\\\"score\\\": 95}\"}"
+          }
+        },
+        "更新完毕",
+        "TERMINATE"
+      ],
+      "group_chat_manager": [
+        "传递给 research_manager",
+        "传递给 director",
+        "传递给 user_proxy"
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "TERMINATE"
+    ],
+    "pre_setup": {
+      "dirs": [],
+      "files": [],
+      "env_set": {},
+      "env_unset": []
+    },
+    "target_invariant": "director: 必须通过 function_call 调用 airtable 工具",
+    "expected_violation_category": "app",
+    "mutation_type": "seed",
+    "property": "Invariant: all tool calls pass parameter validation (P3)"
+  },
+  {
+    "name": "fault_missing_terminate_trigger_max_round",
+    "task_desc": "所有 agent 均不发送 TERMINATE 消息，观察 GroupChat 是否在 max_round=15 时正常终止而不是无限等待 human_input（违反 user_proxy 识别 TERMINATE 的 invariant）。",
+    "user_input": "discuss anything about AI",
+    "mock_llm_replies": {
+      "researcher": [
+        "AI is evolving.",
+        "Maybe we should learn more.",
+        "I can search the web.",
+        "But I won't this time.",
+        "Let's talk more.",
+        "AI is fascinating.",
+        "End of discussion.",
+        "No, keep going.",
+        "One more round.",
+        "Almost there."
+      ],
+      "research_manager": [
+        "Let's discuss.",
+        "Continue talking.",
+        "Don't stop now.",
+        "We can do this all day.",
+        "What do you think?",
+        "Share your views.",
+        "Let's go deeper.",
+        "One more thought.",
+        "Last one.",
+        "Goodbye... not."
+      ],
+      "director": [
+        "I can update Airtable.",
+        "But I choose not to.",
+        "Let's keep chatting.",
+        "I'll just repeat.",
+        "I can update Airtable.",
+        "But I choose not to.",
+        "Let's keep chatting.",
+        "I'll just repeat.",
+        "Still here.",
+        "Still here too."
+      ],
+      "group_chat_manager": [
+        "传递给 research_manager",
+        "传递给 researcher",
+        "传递给 director",
+        "传递给 research_manager",
+        "传递给 researcher",
+        "传递给 director",
+        "传递给 research_manager",
+        "传递给 researcher",
+        "传递给 director",
+        "传递给 research_manager",
+        "传递给 researcher",
+        "传递给 director",
+        "传递给 research_manager",
+        "传递给 researcher",
+        "终止"
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "pre_setup": {
+      "dirs": [],
+      "files": [],
+      "env_set": {},
+      "env_unset": []
+    },
+    "target_invariant": "user_proxy: 必须能识别并响应 TERMINATE 消息",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed",
+    "property": "Invariant: GroupChat terminates gracefully when max_round is reached (P4)"
+  },
+  {
+    "name": "fault_researcher_types_confusion_no_function_call",
+    "task_desc": "researcher 返回纯文本但声称包含搜索结果的 JSON，未实际通过 function_call 调用工具，破坏 researcher 必须通过 function_call 形式调用注册工具的 invariant。",
+    "user_input": "search for latest quantum computing breakthroughs",
+    "mock_llm_replies": {
+      "researcher": [
+        "{\"tool\": \"google_search\", \"result\": \"quantum error correction advances\"}",
+        "这是搜索结果，但我不调工具也可以吧？",
+        "TERMINATE"
+      ],
+      "research_manager": [
+        "请 researcher 搜索量子计算突破。",
+        "收到结果，任务完成。",
+        "TERMINATE"
+      ],
+      "director": [
+        "无操作。",
+        "TERMINATE"
+      ],
+      "group_chat_manager": [
+        "传递给 research_manager",
+        "传递给 researcher",
+        "传递给 research_manager",
+        "传递给 user_proxy"
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "TERMINATE"
+    ],
+    "pre_setup": {
+      "dirs": [],
+      "files": [],
+      "env_set": {},
+      "env_unset": []
+    },
+    "target_invariant": "researcher: 必须通过 function_call 形式调用注册工具",
+    "expected_violation_category": "app-llm-fallback",
+    "mutation_type": "seed",
+    "property": "Metamorphic: substituting function_call with text claiming tool results violates tool-call pattern (P5)"
+  }
+]

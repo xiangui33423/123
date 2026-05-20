@@ -1,0 +1,121 @@
+{
+  "framework": {
+    "name": "AutoGen",
+    "selector_mode": "single_chain",
+    "key_apis": [
+      "ConversableAgent",
+      "UserProxyAgent",
+      "AssistantAgent",
+      "initiate_chat",
+      "register_function",
+      "function_map"
+    ],
+    "notes": "human_input_mode 未在源码中显式设置，但根据 SUT 描述为 ALWAYS。未使用 GroupChat/GroupChatManager（AndyTools.py 中的自定义类未被 main.py 或 IterativeTools.py 引用）。通信模式为 user_proxy 依次 initiate_chat 到 planner、coder、reviewer，形成单链。"
+  },
+  "agent_relationships": [
+    {
+      "from": "manager",
+      "to": "planner",
+      "dep_type": "initiate_chat",
+      "note": "user_proxy 发起与 planner 的对话，传递 manager_request 以生成计划"
+    },
+    {
+      "from": "planner",
+      "to": "manager",
+      "dep_type": "function_call",
+      "note": "planner 调用 write_settled_plan 函数，由 manager 的 function_map 执行"
+    },
+    {
+      "from": "manager",
+      "to": "programmer",
+      "dep_type": "initiate_chat",
+      "note": "user_proxy 发起与 coder 的对话，传递计划及最新代码/评论以生成代码"
+    },
+    {
+      "from": "programmer",
+      "to": "manager",
+      "dep_type": "function_call",
+      "note": "coder 输出代码后，manager 通过 write_latest_iteration 函数将代码写入文件"
+    },
+    {
+      "from": "manager",
+      "to": "reviewer",
+      "dep_type": "initiate_chat",
+      "note": "user_proxy 发起与 reviewer 的对话，传递计划和最新代码以生成评论"
+    },
+    {
+      "from": "reviewer",
+      "to": "manager",
+      "dep_type": "function_call",
+      "note": "reviewer 输出评论后，manager 通过 write_latest_iteration_comments 函数将评论写入文件"
+    }
+  ],
+  "termination_patterns": [
+    {
+      "trigger": "用户输入 'exit'",
+      "expected": "当前对话终止，程序进入下一阶段或下一轮迭代"
+    },
+    {
+      "trigger": "达到 n_code_iterations 上限",
+      "expected": "迭代循环结束，程序终止"
+    }
+  ],
+  "agent_tasks": [
+    {
+      "agent": "manager",
+      "input": "用户输入的任务请求",
+      "output": "发起与 planner 的对话",
+      "responsibility": "作为人类代理，管理整个流程，执行工具函数（写文件），测试代码",
+      "invariants": []
+    },
+    {
+      "agent": "planner",
+      "input": "manager 的任务请求",
+      "output": "function_call write_settled_plan 或纯文本回复",
+      "responsibility": "理解任务，制定并输出详细计划，经 manager 批准后调用 write_settled_plan 保存计划",
+      "invariants": [
+        "planner 必须在 manager 批准后调用 write_settled_plan，否则 MasterPlan.txt 不存在"
+      ]
+    },
+    {
+      "agent": "programmer",
+      "input": "计划文本 + 最新代码 + 最新评论",
+      "output": "纯文本代码块",
+      "responsibility": "根据计划和评论生成/改进 Python 代码，仅输出代码块",
+      "invariants": []
+    },
+    {
+      "agent": "reviewer",
+      "input": "计划文本 + 最新代码",
+      "output": "纯文本评论",
+      "responsibility": "审查代码，指出优点和需要改进的地方，不写代码",
+      "invariants": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "write_settled_plan",
+      "params": [
+        "the_plan"
+      ],
+      "declared_by": "planner",
+      "executed_by": "manager"
+    },
+    {
+      "name": "write_latest_iteration",
+      "params": [
+        "code_block"
+      ],
+      "declared_by": "未在 llm_config 中声明",
+      "executed_by": "manager"
+    },
+    {
+      "name": "write_latest_iteration_comments",
+      "params": [
+        "comment"
+      ],
+      "declared_by": "未在 llm_config 中声明",
+      "executed_by": "manager"
+    }
+  ]
+}

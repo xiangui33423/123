@@ -1,0 +1,66 @@
+=== START sut1 22:20:26 ===
+=== FLARE end-to-end on sut1 ===
+  mode:    mock
+  root:    AutoGen_IterativeCoding-main
+  n_seeds: 5    max_iters: 5    oracle_c: True
+
+[0/4] mas_ir: AST → MAS-IR → 多 pass 静态分析 ...
+      → 4 agents, 20 tool fns, 5 static diagnostics
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:18 [→F-08]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:26 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:89 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:103 [→F-09]
+        · H blocking_input_in_speaker_selector         @ AndyTools.py:74 [→I-10]
+
+[1/4] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...
+      → SpecJSON 5 字段: ['framework', 'agent_relationships', 'termination_patterns', 'agent_tasks', 'tool_calls', 'initialization_inputs']
+      → 写到 runs/v04_flare_sut1/spec.json
+      → enriched TargetSpec: agents=5 tools=2 transitions=4 output_schema=6
+
+[1.5/4] daikon: 选第一个 seed 跑 3 次 → mine invariant (留作 oracle 新规则) ...
+[2/4] case_generator: SpecJSON + static_diags → 5 个 seed CaseConfig (PBT 模式) ...
+      → 5 个 case:
+           · [pure-llm] happy_basic_clock_app
+           · [app     ] fault_planner_empty_reply
+           · [app     ] fault_reviewer_outputs_code
+           · [app     ] fault_programmer_missing_code_block
+           · [app     ] fault_existing_project_resume
+      → 写到 runs/v04_flare_sut1/seeds.json
+
+      → daikon happy seed: happy_basic_clock_app
+[autogen.oai.client: 05-19 22:29:14] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:14] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:15] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:15] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:15] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:15] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:15] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:15] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:29:15] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+      → mined 23 invariants from 3 happy runs
+
+[3/4] fuzz_loop: 5 轮 coverage-guided fuzz + MORTAR-lite metamorphic check on top seeds ...
+[autogen.oai.client: 05-19 22:30:07] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:30:07] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:30:07] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 00] seed=fault_programmer_missing_code_ op=temp_scaling  delta=+  8  ok' n_viol= 13  ✅ accept
+[autogen.oai.client: 05-19 22:37:17] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:37:17] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:37:17] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 01] seed=fault_planner_empty_reply      op=temp_scaling  delta=+  3  ok' n_viol= 25  ✅ accept
+[autogen.oai.client: 05-19 22:44:22] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:44:22] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:44:22] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 02] seed=fault_programmer_missing_code_ op=joint         delta=+  0  ok' n_viol=  9  ⬇ down-weight
+[autogen.oai.client: 05-19 22:52:12] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:52:12] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:52:12] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 03] seed=fault_existing_project_resume  op=temp_scaling  delta=+  0  ok' n_viol= 10  ⬇ down-weight
+[autogen.oai.client: 05-19 22:55:50] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:55:50] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 22:55:50] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 04] seed=fault_planner_empty_reply      op=temp_scaling  delta=+  0  ok' n_viol= 25  ⬇ down-weight
+[reflect 0] 缺口 5 项 → 调 V4-Pro 产针对性补充 case ...
+[autogen.oai.client: 05-19 23:05:16] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 23:05:16] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 23:05:16] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.

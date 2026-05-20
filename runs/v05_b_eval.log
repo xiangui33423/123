@@ -1,0 +1,9 @@
+
+SUT    Source                                     recall  prec_lb    F1_lb   GT hit   n_viol
+----------------------------------------------------------------------------------------------------
+sut1   手写基线 (smoke_iter v0.4 step 1)               0.545    1.000    0.706   6/11         16
+sut1   FLARE 自动产 (v0.4 step 2f)                    0.545    0.956    0.694   6/11         45
+sut3   手写基线 (smoke_finance v0.3)                   0.333    1.000    0.500   3/9           5
+sut3   FLARE 自动产 (v0.4 step 2f)                    0.667    0.958    0.786   6/9          24
+
+reports → runs/eval/

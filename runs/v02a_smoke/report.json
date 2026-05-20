@@ -1,0 +1,155 @@
+{
+  "n_cases": 3,
+  "n_violations": 3,
+  "violations": [
+    {
+      "case": "tool_error",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "buggy_tool",
+        "err": "Error: x=-1 not allowed"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "bad_args",
+      "rule": "tool_args_parseable",
+      "severity": "M",
+      "category": "app-llm-fallback",
+      "evidence": {
+        "func": "safe_tool",
+        "raw_args": "{'_raw_unparseable': '\"{\\\\\"x\\\\\": 5\"'}"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "bad_args",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "safe_tool",
+        "err": "Error: Expecting ',' delimiter: line 1 column 8 (char 7)\n The argument must be in JSON format."
+      },
+      "confidence": 1.0
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "happy_path",
+      "ok": true,
+      "duration_sec": 0.056,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 3,
+        "n_replies": 3,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "alice",
+            "to": "bob",
+            "count": 1
+          },
+          {
+            "from": "bob",
+            "to": "alice",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "alice": 2,
+          "bob": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "tool_error",
+      "ok": true,
+      "duration_sec": 0.003,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 2,
+        "n_replies": 0,
+        "n_tool_calls": 1,
+        "n_tool_errors": 1,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {
+          "buggy_tool": 1
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "case": "bad_args",
+      "ok": true,
+      "duration_sec": 0.002,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 2,
+        "n_replies": 0,
+        "n_tool_calls": 1,
+        "n_tool_errors": 1,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {
+          "safe_tool": 1
+        },
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [
+        [
+          "alice",
+          "bob"
+        ],
+        [
+          "bob",
+          "alice"
+        ]
+      ],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool_param_buckets": {
+      "buggy_tool": 1,
+      "safe_tool": 1
+    },
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 0,
+      "rules_checked": 0,
+      "violated_rules": [],
+      "n_violations": 0,
+      "violation_kinds_ratio": 0.0,
+      "violations": {}
+    }
+  },
+  "aggregate_score": 0.5
+}

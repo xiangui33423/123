@@ -1,0 +1,158 @@
+{
+  "framework": {
+    "name": "AutoGen",
+    "selector_mode": "free-form",
+    "key_apis": [
+      "ConversableAgent",
+      "GroupChat",
+      "GroupChatManager",
+      "UserProxyAgent",
+      "GPTAssistantAgent",
+      "register_function"
+    ],
+    "notes": "human_input_mode 设为 'ALWAYS'，意味着 user_proxy 每轮都等待人工输入；GroupChat max_round 为 15，达到上限自动终止；GPTAssistantAgent 需要 assistant_id，测试需 mock 处理。"
+  },
+  "agent_relationships": [
+    {
+      "from": "user_proxy",
+      "to": "group_chat_manager",
+      "dep_type": "initiate_chat",
+      "note": "user_proxy 通过 initiate_chat 启动整个群聊流程，将任务发送给 group_chat_manager。"
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "researcher",
+      "dep_type": "function_call",
+      "note": "group_chat_manager 根据对话逻辑调用 researcher，researcher 可调用注册的 google_search 和 web_scraping 工具。"
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "research_manager",
+      "dep_type": "function_call",
+      "note": "group_chat_manager 调用 research_manager 参与群聊，管理研究任务。"
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "director",
+      "dep_type": "function_call",
+      "note": "group_chat_manager 调用 director，director 可调用注册的 airtable 工具。"
+    },
+    {
+      "from": "researcher",
+      "to": "researcher",
+      "dep_type": "function_call",
+      "note": "researcher 调用自身注册的 web_scraping 和 google_search 工具，由 Researcher 的 LLM 决策触发。"
+    },
+    {
+      "from": "director",
+      "to": "director",
+      "dep_type": "function_call",
+      "note": "director 调用自身注册的 get_airtable_records 和 update_single_airtable_record 工具。"
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "user_proxy",
+      "dep_type": "reply",
+      "note": "群聊消息最终会传递给 user_proxy，由其显示并等待人工输入（因 human_input_mode=ALWAYS）。"
+    }
+  ],
+  "termination_patterns": [
+    {
+      "trigger": "user_proxy 收到内容包含 'TERMINATE' 的消息",
+      "expected": "user_proxy 触发终止条件，整个对话结束。"
+    },
+    {
+      "trigger": "GroupChat 轮次达到 max_round=15",
+      "expected": "对话自动终止。"
+    },
+    {
+      "trigger": "human_input_mode='ALWAYS' 下人类输入 'exit' 或等效终止指令",
+      "expected": "user_proxy 终止交互，对话终止。"
+    }
+  ],
+  "agent_tasks": [
+    {
+      "agent": "user_proxy",
+      "input": "人工输入（human_input_mode='ALWAYS'）及初始任务文本",
+      "output": "对聊天消息的文本回复",
+      "responsibility": "代表用户发起任务，在每轮交互中提供人工反馈，并负责终止判断。",
+      "invariants": [
+        "用户输入不应为空",
+        "必须能识别并响应 TERMINATE 消息"
+      ]
+    },
+    {
+      "agent": "researcher",
+      "input": "来自 group_chat_manager 或群聊上下文的任务指令",
+      "output": "function_call 调用 google_search 或 web_scraping，或返回纯文本回复",
+      "responsibility": "执行网页搜索和抓取操作，为研究任务提供在线信息。",
+      "invariants": [
+        "必须通过 function_call 形式调用注册工具"
+      ]
+    },
+    {
+      "agent": "research_manager",
+      "input": "群聊上下文中的研究要求",
+      "output": "纯文本回复，指导研究流程或整合信息",
+      "responsibility": "管理和协调研究过程，可能汇总研究者发现的信息。"
+    },
+    {
+      "agent": "director",
+      "input": "群聊上下文中涉及 Airtable 的数据操作需求",
+      "output": "function_call 调用 get_airtable_records 或 update_single_airtable_record，或纯文本回复",
+      "responsibility": "管理与 Airtable 相关的数据查询和更新操作。",
+      "invariants": [
+        "必须通过 function_call 调用 airtable 工具"
+      ]
+    },
+    {
+      "agent": "group_chat_manager",
+      "input": "所有 agent 发出的消息",
+      "output": "转发消息给下一个选定的 speaker",
+      "responsibility": "协调群聊，决定发言顺序，传递消息，管理 termination 条件。",
+      "invariants": [
+        "消息队列不能丢失消息"
+      ]
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "google_search",
+      "params": [
+        "search_keyword"
+      ],
+      "declared_by": "researcher",
+      "executed_by": "researcher"
+    },
+    {
+      "name": "web_scraping",
+      "params": [
+        "objective",
+        "url"
+      ],
+      "declared_by": "researcher",
+      "executed_by": "researcher"
+    },
+    {
+      "name": "get_airtable_records",
+      "params": [
+        "base_id",
+        "table_id"
+      ],
+      "declared_by": "director",
+      "executed_by": "director"
+    },
+    {
+      "name": "update_single_airtable_record",
+      "params": [
+        "base_id",
+        "table_id",
+        "id",
+        "fields"
+      ],
+      "declared_by": "director",
+      "executed_by": "director"
+    }
+  ],
+  "initialization_inputs": []
+}

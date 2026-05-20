@@ -1,0 +1,30 @@
+=== FLARE end-to-end on sut3 ===
+  mode:    mock
+  root:    autogen-financial-analysis-main/simple_autogen
+  n_seeds: 5    max_iters: 5    oracle_c: True
+
+[0/4] mas_ir: AST → MAS-IR → 多 pass 静态分析 ...
+      → 5 agents, 22 tool fns, 5 static diagnostics
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:189 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:205 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:221 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:237 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:253 [→F-08]
+
+[1/4] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...
+Traceback (most recent call last):
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/smoke_flare.py", line 220, in <module>
+    run_flare(sut, n_seeds=n_seeds, max_iters=max_iters,
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/smoke_flare.py", line 125, in run_flare
+    spec = analyze_spec(reg["desc"], files)
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/auto_tester/spec_agent.py", line 176, in analyze_spec
+    resp = client.chat.completions.create(
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/_utils/_utils.py", line 287, in wrapper
+    return func(*args, **kwargs)
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/resources/chat/completions/completions.py", line 1211, in create
+    return self._post(
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/_base_client.py", line 1314, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/_base_client.py", line 1087, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: Error code: 503 - {'error': {'message': 'No available channel for model deepseek-v4-pro under group ***.Bailian (distributor) (request id: 202605191246127793318288268d9d6bMP4xEZX)', 'type': 'new_api_error', 'param': '', 'code': 'model_not_found'}}

@@ -1,0 +1,113 @@
+[
+  {
+    "name": "happy_path_clock_app",
+    "task_desc": "完整跑通一个时钟应用的规划、编码、评审迭代流程，所有 function_call 正确调用，所有 invariant 满足。",
+    "user_input": "Make me a python app that displays the current time on an analog clock face",
+    "mock_llm_replies": {
+      "planner": [
+        "Here is a plan for the analog clock app:\n1. Create a main window with tkinter\n2. Draw a circle for the clock face\n3. Add hour, minute, second hands\n4. Update hands every second using after()\n5. Add number markers around the face",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. Create a main window with tkinter\\n2. Draw a circle for the clock face\\n3. Add hour, minute, second hands\\n4. Update hands every second using after()\\n5. Add number markers around the face\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "```python\nimport tkinter as tk\nimport math\nimport time\n\nclass AnalogClock:\n    def __init__(self):\n        self.root = tk.Tk()\n        self.root.title('Analog Clock')\n        self.canvas = tk.Canvas(self.root, width=400, height=400)\n        self.canvas.pack()\n        self.draw_clock()\n        self.update_clock()\n        self.root.mainloop()\n\n    def draw_clock(self):\n        self.canvas.create_oval(50, 50, 350, 350, width=2)\n        for i in range(12):\n            angle = math.radians(i * 30 - 90)\n            x = 200 + 130 * math.cos(angle)\n            y = 200 + 130 * math.sin(angle)\n            self.canvas.create_text(x, y, text=str(i if i > 0 else 12))\n\n    def update_clock(self):\n        self.canvas.delete('hands')\n        t = time.localtime()\n        h = t.tm_hour % 12\n        m = t.tm_min\n        s = t.tm_sec\n        self.draw_hand(h * 30 + m * 0.5, 80, 'black', 一枝)\n        self.draw_hand(m * 6, 110, 'blue', 2)\n        self.draw_hand(s * 6, 120, 'red', 1)\n        self.root.after(1000, self.update_clock)\n\n    def draw_hand(self, angle, length, color, width):\n        angle = math.radians(angle - 90)\n        x = 200 + length * math.cos(angle)\n        y = 200 + length * math.sin(angle)\n        self.canvas.create_line(200, 200, x, y, fill=color, width=width, tags='hands')\n\nif __name__ == '__main__':\n    AnalogClock()\n```",
+        "```python\nimport tkinter as tk\nimport math\nimport time\n\nclass AnalogClock:\n    def __init__(self):\n        self.root = tk.Tk()\n        self.root.title('Analog Clock')\n        self.canvas = tk.Canvas(self.root, width=400, height=400, bg='white')\n        self.canvas.pack()\n        self.draw_face()\n        self.update_clock()\n        self.root.mainloop()\n\n    def draw_face(self):\n        self.canvas.create_oval(50, 50, 350, 350, width=iat, outline='black')\n        for i in range(12):\n            angle = math.radians(i * 30 - 90)\n            x = 200 + 130 * math.cos(angle)\n            y = 200 + 130 * math.sin(angle)\n            self.canvas.create_text(x, y, text=str(i if i > 0 else 12), font=('Arial', 14))\n\n    def update_clock(self):\n        self.canvas.delete('hands')\n        t = time.localtime()\n        h = t.tm_hour % 12\n        m = t.tm_min\n        s = t.tm_sec\n        self.draw_hand(h * 30 + m * 0.5, 80, 'black', 4)\n        self.draw_hand(m * 6, 110, 'blue', iat)\n        self.draw_hand(s * 6, 120, 'red', 1)\n        self.root.after(1000, self.update_clock)\n\n    def draw_hand(self, angle, length, color, width):\n        angle = math.radians(angle - 90)\n        x = 200 + length * math.cos(angle)\n        y = 200 + length * math.sin(angle)\n        self.canvas.create_line(200, 200, x, y, fill=color, width=width, tags='hands')\n\nif __name__ == '__main__':\n    AnalogClock()\n```"
+      ],
+      "reviewer": [
+        "Review comments:\n1. The code has a typo: 'iat' should be '2' in draw_face and draw_hand calls.\n2. The variable '一枝' in the first version is Chinese characters, should be integer 4.\n3. The second version fixes most issues but still has 'iat' typo.\n4. Overall the logic is correct and the clock should work once typos are fixed.",
+        "Review comments:\n1. The code now looks correct.\n2. All hands are drawn with proper colors and widths.\n3. The clock face has number markers.\n4. No further issues found."
+      ]
+    },
+    "human_input": [
+      "Make me a python app that displays the current time on an analog clock face",
+      "AnalogClock",
+      "",
+      "sounds good",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": null,
+    "expected_violation_category": "unknown",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_planner_no_function_call",
+    "task_desc": "planner 在 manager 说 'sounds good' 后不调用 write_settled_plan，直接返回文本回复，违反 invariant 'planner must call write_settled_plan only after manager says sounds good'，导致 MasterPlan.txt 未创建，后续迭代阶段失败。",
+    "user_input": "Make me a python app that displays the current time on an analog clock face",
+    "mock_llm_replies": {
+      "planner": [
+        "Here is a plan for the analog clock app:\n1. Create a main window with tkinter\n2. Draw a circle for the clock face\n3. Add hour, minute, second hands\n4. Update hands every second using after()\n5. Add number markers around the face",
+        "Great, the plan is settled. I will now proceed without saving it."
+      ],
+      "programmer": [
+        "```python\nprint('hello world')\n```"
+      ],
+      "reviewer": [
+        "No issues found."
+      ]
+    },
+    "human_input": [
+      "Make me a python app that displays the current time on an analog clock face",
+      "AnalogClock",
+      "",
+      "sounds good",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "planner must call write_settled_plan only after manager says 'sounds good'",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_programmer_no_code_block",
+    "task_desc": "programmer 返回纯文本而非代码块，违反 invariant 'programmer output must be a code block (wrapped in ```)'，导致 manager 无法提取代码，write_latest_iteration 收到空或无效内容。",
+    "user_input": "Make me a python app that displays the current time on an analog clock face",
+    "mock_llm_replies": {
+      "planner": [
+        "Here is a plan for the analog clock app:\n1. Create a main window with tkinter\n2. Draw a circle for the clock face\n3. Add hour, minute, second hands\n4. Update hands every second using after()\n5. Add number markers around the face",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. Create a main window with tkinter\\n2. Draw a circle for the clock face\\n3. Add hour, minute, second hands\\n4. Update hands every second using after()\\n5. Add number markers around the face\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "I think the code should look like this: import tkinter; print('clock')",
+        "Here is the code without formatting: import tkinter; print('clock')"
+      ],
+      "reviewer": [
+        "No code to review."
+      ]
+    },
+    "human_input": [
+      "Make me a python app that displays the current time on an analog clock face",
+      "AnalogClock",
+      "",
+      "sounds good",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "programmer output must be a code block (wrapped in ```)",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  }
+]

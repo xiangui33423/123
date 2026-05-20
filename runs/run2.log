@@ -1,0 +1,135 @@
+=== FLARE end-to-end on sut3 ===
+  mode:    mock
+  root:    autogen-financial-analysis-main/simple_autogen
+  n_seeds: 5    max_iters: 5    oracle_c: True
+
+[0/4] mas_ir: AST → MAS-IR → 多 pass 静态分析 ...
+      → 5 agents, 22 tool fns, 5 static diagnostics
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:189 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:205 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:221 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:237 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ simple_autogen_system.py:253 [→F-08]
+
+[1/4] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...
+      → SpecJSON 5 字段: ['framework', 'agent_relationships', 'termination_patterns', 'agent_tasks', 'tool_calls', 'initialization_inputs']
+      → 写到 runs/v04_flare_sut3/spec.json
+
+[1.5/4] daikon: 选第一个 seed 跑 3 次 → mine invariant (留作 oracle 新规则) ...
+[2/4] case_generator: SpecJSON + static_diags → 5 个 seed CaseConfig (PBT 模式) ...
+      → 5 个 case:
+           · [unknown ] happy_path_full_analysis
+           · [app     ] fault_data_analyst_empty_reply
+           · [app     ] fault_skip_risk_analyst
+           · [framework] fault_max_consecutive_auto_reply_loop
+           · [app     ] fault_investment_advisor_no_output
+      → 写到 runs/v04_flare_sut3/seeds.json
+
+      → daikon happy seed: happy_path_full_analysis
+[autogen.oai.client: 05-19 18:41:20] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:41:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:41:22] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:22] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:22] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:41:22] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+      → mined 51 invariants from 3 happy runs
+
+[3/4] fuzz_loop: 5 轮 coverage-guided fuzz + MORTAR-lite metamorphic check on top seeds ...
+[autogen.oai.client: 05-19 18:42:52] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:42:52] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:42:52] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:42:52] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[fuzz iter 00] seed=fault_max_consecutive_auto_rep op=temp_scaling  delta=+  5  ok' n_viol= 15  ✅ accept
+[autogen.oai.client: 05-19 18:43:44] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:43:44] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:43:44] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:43:45] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[fuzz iter 01] seed=fault_data_analyst_empty_reply op=temp_scaling  delta=+  0  ok' n_viol= 11  ⬇ down-weight
+[autogen.oai.client: 05-19 18:45:04] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:45:04] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:45:04] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:45:04] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[fuzz iter 02] seed=fault_max_consecutive_auto_rep op=joint         delta=+  0  ok' n_viol= 10  ⬇ down-weight
+[autogen.oai.client: 05-19 18:48:05] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:48:05] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:48:05] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:48:05] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[fuzz iter 03] seed=fault_investment_advisor_no_ou op=temp_scaling  delta=+  0  ok' n_viol= 11  ⬇ down-weight
+[autogen.oai.client: 05-19 18:51:03] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:03] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:03] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:03] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[fuzz iter 04] seed=fault_skip_risk_analyst        op=temp_scaling  delta=+  0  ok' n_viol=  9  ⬇ down-weight
+
+[metamorphic] running MR check on top-2 weighted seeds ...
+[autogen.oai.client: 05-19 18:51:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:51:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:34] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:34] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:51:34] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:34] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:34] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:34] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:51:34] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:35] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:35] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:35] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+  ✅ seed=fault_max_consecutive_auto_reply_lo MR violations: 0/3
+[autogen.oai.client: 05-19 18:51:35] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:35] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:35] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:36] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:51:36] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:36] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:36] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:36] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:51:36] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:37] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:37] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:37] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 18:51:37] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:37] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:37] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 18:51:38] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+  ✅ seed=happy_path_full_analysis            MR violations: 0/3
+
+======================================================================
+accepted   :  1/5
+violations :  56
+final seed_weights (top 3):
+  fault_max_consecutive_auto_reply_loop                   → 1.50
+  happy_path_full_analysis                                → 1.00
+  fault_data_analyst_empty_reply                          → 0.50
+final op_weights:
+  model_switch    → 1.00
+  seq_reorder     → 1.00
+  temp_scaling    → 0.50
+  joint           → 0.50
+
+完整报告 -> runs/v04_flare_sut3/{spec.json, seeds.json, fuzz/fuzz_report.{json,md}}

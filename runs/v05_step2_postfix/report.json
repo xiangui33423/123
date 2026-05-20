@@ -1,0 +1,324 @@
+{
+  "n_cases": 3,
+  "n_violations": 15,
+  "by_source": {
+    "output_schema": 9,
+    "shim_trigger": 6
+  },
+  "violations": [
+    {
+      "case": "happy_path_clock_app",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_clock_app",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_clock_app",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 引用未定义变量 ['iat']（疑似 fence 切片 bug）",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_clock_app",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "happy_path_clock_app",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_no_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_no_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_no_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_no_function_call",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_no_function_call",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_no_code_block",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_no_code_block",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_no_code_block",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_no_code_block",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_no_code_block",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "happy_path_clock_app",
+      "ok": true,
+      "duration_sec": 1.325,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 4,
+        "n_replies": 3,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 1,
+          "programmer": 2
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "fault_planner_no_function_call",
+      "ok": true,
+      "duration_sec": 0.197,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 4,
+        "n_replies": 3,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 1,
+          "programmer": 2
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "fault_programmer_no_code_block",
+      "ok": true,
+      "duration_sec": 0.192,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 4,
+        "n_replies": 2,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 1,
+          "programmer": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [
+        [
+          "planner",
+          "programmer"
+        ]
+      ],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool_param_buckets": {},
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 5,
+      "rules_checked": 5,
+      "violated_rules": [
+        "non_empty:master_plan",
+        "required:master_plan",
+        "script_v1_no_undefined_names"
+      ],
+      "n_violations": 9,
+      "violation_kinds_ratio": 0.6,
+      "violations": {
+        "required:master_plan": [
+          "missing master_plan"
+        ],
+        "non_empty:master_plan": [
+          "master_plan is empty/null"
+        ],
+        "script_v1_no_undefined_names": [
+          "script_v1 SyntaxError: invalid syntax @ line 1",
+          "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+          "script_v1 引用未定义变量 ['iat']（疑似 fence 切片 bug）"
+        ]
+      }
+    }
+  },
+  "aggregate_score": 0.57
+}

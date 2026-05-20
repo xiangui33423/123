@@ -1,0 +1,22 @@
+[sut1] vios=10/137 × gt=12 = 120 LLM 调用 (grader=llm)
+  跑 keyword grader ...
+  跑 llm grader ... (慢)
+[sut2] vios=10/370 × gt=7 = 70 LLM 调用 (grader=llm)
+  跑 keyword grader ...
+  跑 llm grader ... (慢)
+[sut3] vios=10/97 × gt=11 = 110 LLM 调用 (grader=llm)
+  跑 keyword grader ...
+  跑 llm grader ... (慢)
+
+→ runs/final/grader_ablation.md
+
+| SUT | 评判方法 | recall | precision_lb | F1_lb | GT 命中 | vio 用样本数 |
+|---|---|---|---|---|---|---|
+| sut1 | keyword | 0.5 | 0.7 | 0.583 | 6/12 | 10 |
+| sut1 | llm | 0.25 | 0.4 | 0.308 | 3/12 | 10 |
+| sut2 | keyword | 0.143 | 0.1 | 0.118 | 1/7 | 10 |
+| sut2 | llm | 0.0 | 0.0 | 0.0 | 0/7 | 10 |
+| sut3 | keyword | 0.818 | 1.0 | 0.9 | 9/11 | 10 |
+| sut3 | llm | 0.364 | 0.6 | 0.453 | 4/11 | 10 |
+
+## 分析

@@ -1,0 +1,26 @@
+************* Module simple_autogen_system
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:87:15: W0718: Catching too general exception Exception (broad-exception-caught)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:64:12: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:77:12: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:88:12: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:141:15: W0718: Catching too general exception Exception (broad-exception-caught)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:142:12: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:175:15: W0718: Catching too general exception Exception (broad-exception-caught)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:176:12: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:363:8: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:405:8: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:10:0: W0611: Unused List imported from typing (unused-import)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:10:0: W0611: Unused Optional imported from typing (unused-import)
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:10:0: W0611: Unused Any imported from typing (unused-import)
+************* Module main
+autogen-financial-analysis-main/simple_autogen/main.py:95:11: W0718: Catching too general exception Exception (broad-exception-caught)
+autogen-financial-analysis-main/simple_autogen/main.py:44:12: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/main.py:60:18: W1309: Using an f-string that does not have any interpolated variables (f-string-without-interpolation)
+autogen-financial-analysis-main/simple_autogen/main.py:93:16: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/main.py:96:8: W1203: Use lazy % formatting in logging functions (logging-fstring-interpolation)
+autogen-financial-analysis-main/simple_autogen/main.py:10:0: W0611: Unused Dict imported from typing (unused-import)
+autogen-financial-analysis-main/simple_autogen/main.py:10:0: W0611: Unused Any imported from typing (unused-import)
+
+------------------------------------------------------------------
+Your code has been rated at 9.11/10 (previous run: 9.18/10, -0.07)
+

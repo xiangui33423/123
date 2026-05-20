@@ -1,0 +1,53 @@
+=== FLARE end-to-end on sut1 ===
+  root:    AutoGen_IterativeCoding-main
+  n_seeds: 5    max_iters: 5    oracle_c: True
+
+[1/3] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...
+      → SpecJSON 5 字段: ['framework', 'agent_relationships', 'termination_patterns', 'agent_tasks', 'tool_calls', 'initialization_inputs']
+      → 写到 runs/v04_flare_sut1/spec.json
+
+[2/3] case_generator: SpecJSON → 5 个 seed CaseConfig ...
+      → 5 个 case:
+           · [unknown ] happy_path_normal_iteration
+           · [app     ] fault_planner_calls_write_settled_plan_without_approval
+           · [app     ] fault_programmer_outputs_conversational_text
+           · [app     ] fault_reviewer_writes_code_instead_of_comments
+           · [framework] fault_manager_fails_to_execute_write_settled_plan
+      → 写到 runs/v04_flare_sut1/seeds.json
+
+[3/3] fuzz_loop: 5 轮 coverage-guided fuzz ...
+[autogen.oai.client: 05-19 14:30:46] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:30:46] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:30:46] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 00] seed=fault_reviewer_writes_code_ins op=temp_scaling  delta=+  4  ok' n_viol=  9  ✅ accept
+[autogen.oai.client: 05-19 14:32:47] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:32:47] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:32:47] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 01] seed=fault_planner_calls_write_sett op=temp_scaling  delta=+  2  ok' n_viol= 11  ✅ accept
+[autogen.oai.client: 05-19 14:37:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:37:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:37:33] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 02] seed=fault_reviewer_writes_code_ins op=joint         delta=+  0  ok' n_viol=  9  ⬇ down-weight
+[autogen.oai.client: 05-19 14:41:05] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:41:05] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:41:05] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 03] seed=fault_manager_fails_to_execute op=temp_scaling  delta=+  0  ok' n_viol= 10  ⬇ down-weight
+[autogen.oai.client: 05-19 14:43:25] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:43:25] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 14:43:25] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 04] seed=fault_planner_calls_write_sett op=temp_scaling  delta=+  0  ok' n_viol=  6  ⬇ down-weight
+
+======================================================================
+accepted   :  2/5
+violations :  45
+final seed_weights (top 3):
+  fault_planner_calls_write_settled_plan_without_approval → 1.50
+  fault_reviewer_writes_code_instead_of_comments          → 1.50
+  happy_path_normal_iteration                             → 1.00
+final op_weights:
+  temp_scaling    → 2.00
+  model_switch    → 1.00
+  seq_reorder     → 1.00
+  joint           → 0.50
+
+完整报告 -> runs/v04_flare_sut1/{spec.json, seeds.json, fuzz/fuzz_report.{json,md}}

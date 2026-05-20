@@ -1,0 +1,1239 @@
+{
+  "n_iters": 5,
+  "n_seeds": 5,
+  "ops": [
+    "temp_scaling",
+    "model_switch",
+    "joint",
+    "seq_reorder"
+  ],
+  "final_seed_weights": {
+    "happy_end_to_end_analysis_flow": 1.0,
+    "fault_data_analyst_empty_content_breaks_dependency": 0.5,
+    "fault_financial_analyst_none_content_breaks_advisor_input": 2.0,
+    "fault_investment_advisor_nontext_function_call_reply": 1.5,
+    "fault_data_collection_empty_short_circuit_no_agent_chats": 0.5
+  },
+  "final_op_weights": {
+    "temp_scaling": 2.0,
+    "model_switch": 1.0,
+    "joint": 0.5,
+    "seq_reorder": 1.0
+  },
+  "cumulative_covered": {
+    "agent": [
+      "data_analyst",
+      "financial_analyst",
+      "investment_advisor",
+      "risk_analyst"
+    ],
+    "transition": [
+      [
+        "data_analyst",
+        "financial_analyst"
+      ],
+      [
+        "financial_analyst",
+        "risk_analyst"
+      ],
+      [
+        "risk_analyst",
+        "investment_advisor"
+      ]
+    ],
+    "tool": [],
+    "tool_param_buckets": [
+      "finalize_investment_advice"
+    ],
+    "exception_kinds": [],
+    "output_schema_violated": [
+      "forbidden:investment_advice",
+      "not_all_zero:financial_metrics",
+      "roe_guarded_to_zero_on_negative_income"
+    ]
+  },
+  "n_violations": 70,
+  "violations": [
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "oracle_a",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "finalize_investment_advice",
+        "err": "Error: Function finalize_investment_advice not found."
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "oracle_a",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "finalize_investment_advice",
+        "err": "Error: Function finalize_investment_advice not found."
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "investment_advisor",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 3
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "data_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "financial_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "risk_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "investment_advisor",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "data_analyst",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 189,
+        "msg": "AssistantAgent 'data_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "financial_analyst",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 205,
+        "msg": "AssistantAgent 'financial_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "risk_analyst",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 221,
+        "msg": "AssistantAgent 'risk_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "investment_advisor",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 237,
+        "msg": "AssistantAgent 'investment_advisor' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "user_proxy",
+        "kind": "UserProxyAgent",
+        "file": "simple_autogen_system.py",
+        "line": 253,
+        "msg": "UserProxyAgent 'user_proxy' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-08"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_temp"
+    },
+    {
+      "case": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": 1,
+      "fuzz_case": "fault_data_analyst_empty_content_breaks_dependency_temp"
+    },
+    {
+      "case": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": 1,
+      "fuzz_case": "fault_data_analyst_empty_content_breaks_dependency_temp"
+    },
+    {
+      "case": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "data_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_data_analyst_empty_content_breaks_dependency_temp"
+    },
+    {
+      "case": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "data_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_data_analyst_empty_content_breaks_dependency_temp"
+    },
+    {
+      "case": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "financial_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_data_analyst_empty_content_breaks_dependency_temp"
+    },
+    {
+      "case": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "risk_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_data_analyst_empty_content_breaks_dependency_temp"
+    },
+    {
+      "case": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "investment_advisor",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_data_analyst_empty_content_breaks_dependency_temp"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "oracle_a",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "finalize_investment_advice",
+        "err": "Error: Function finalize_investment_advice not found."
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "oracle_a",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "finalize_investment_advice",
+        "err": "Error: Function finalize_investment_advice not found."
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "investment_advisor",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 3
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "data_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "financial_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "risk_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "investment_advisor",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 2,
+      "fuzz_case": "fault_investment_advisor_nontext_function_call_reply_joint"
+    },
+    {
+      "case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": 3,
+      "fuzz_case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp"
+    },
+    {
+      "case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": 3,
+      "fuzz_case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp"
+    },
+    {
+      "case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "data_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp"
+    },
+    {
+      "case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "financial_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp"
+    },
+    {
+      "case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "risk_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp"
+    },
+    {
+      "case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "investment_advisor",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_data_collection_empty_short_circuit_no_agent_chats_temp"
+    },
+    {
+      "case": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": 4,
+      "fuzz_case": "fault_financial_analyst_none_content_breaks_advisor_input_temp"
+    },
+    {
+      "case": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "source": "output_schema",
+      "rule": "output_schema:forbidden:investment_advice",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "investment_advice contains forbidden 'None'",
+        "desc": "investment_advice 不应含 ['服务繁忙', '稍后再试', '服务异常', 'None']"
+      },
+      "confidence": 0.9,
+      "iter": 4,
+      "fuzz_case": "fault_financial_analyst_none_content_breaks_advisor_input_temp"
+    },
+    {
+      "case": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": 4,
+      "fuzz_case": "fault_financial_analyst_none_content_breaks_advisor_input_temp"
+    },
+    {
+      "case": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "data_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_financial_analyst_none_content_breaks_advisor_input_temp"
+    },
+    {
+      "case": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "financial_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_financial_analyst_none_content_breaks_advisor_input_temp"
+    },
+    {
+      "case": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "risk_analyst",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_financial_analyst_none_content_breaks_advisor_input_temp"
+    },
+    {
+      "case": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "user_proxy",
+        "to": "investment_advisor",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_financial_analyst_none_content_breaks_advisor_input_temp"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "data_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "financial_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "risk_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "investment_advisor",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "data_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "financial_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "risk_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "investment_advisor",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "data_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "financial_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "risk_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "investment_advisor",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "user_proxy",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 3,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "data_analyst",
+        "to": "risk_analyst",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "financial_analyst",
+        "to": "investment_advisor",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "user_proxy",
+        "to": "data_analyst",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "user_proxy",
+        "to": "financial_analyst",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "user_proxy",
+        "to": "investment_advisor",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "user_proxy",
+        "to": "risk_analyst",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    }
+  ],
+  "history": [
+    {
+      "iter": 0,
+      "seed": "fault_investment_advisor_nontext_function_call_reply",
+      "op": "temp_scaling",
+      "new_case_name": "fault_investment_advisor_nontext_function_call_reply_temp",
+      "delta": 10,
+      "accepted": true,
+      "n_violations": 15,
+      "by_source": {
+        "output_schema": 2,
+        "oracle_a": 2,
+        "coordination": 6,
+        "static_lint": 5
+      }
+    },
+    {
+      "iter": 1,
+      "seed": "fault_data_analyst_empty_content_breaks_dependency",
+      "op": "temp_scaling",
+      "new_case_name": "fault_data_analyst_empty_content_breaks_dependency_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 7,
+      "by_source": {
+        "output_schema": 2,
+        "oracle_a": 1,
+        "coordination": 4
+      }
+    },
+    {
+      "iter": 2,
+      "seed": "fault_investment_advisor_nontext_function_call_reply",
+      "op": "joint",
+      "new_case_name": "fault_investment_advisor_nontext_function_call_reply_joint",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 10,
+      "by_source": {
+        "output_schema": 2,
+        "oracle_a": 2,
+        "coordination": 6
+      }
+    },
+    {
+      "iter": 3,
+      "seed": "fault_data_collection_empty_short_circuit_no_agent_chats",
+      "op": "temp_scaling",
+      "new_case_name": "fault_data_collection_empty_short_circuit_no_agent_chats_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 6,
+      "by_source": {
+        "output_schema": 2,
+        "coordination": 4
+      }
+    },
+    {
+      "iter": 4,
+      "seed": "fault_financial_analyst_none_content_breaks_advisor_input",
+      "op": "temp_scaling",
+      "new_case_name": "fault_financial_analyst_none_content_breaks_advisor_input_temp",
+      "delta": 1,
+      "accepted": true,
+      "n_violations": 7,
+      "by_source": {
+        "output_schema": 3,
+        "coordination": 4
+      }
+    }
+  ],
+  "metamorphic": [
+    {
+      "seed_name": "fault_financial_analyst_none_content_breaks_advisor_input",
+      "n_perturbations": 3,
+      "n_violations": 0,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    },
+    {
+      "seed_name": "fault_investment_advisor_nontext_function_call_reply",
+      "n_perturbations": 3,
+      "n_violations": 0,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    }
+  ],
+  "reflect_history": [
+    {
+      "round": 0,
+      "case": "reflect_r0_c0",
+      "task_desc": "覆盖缺口攻击点：[user_proxy] human_input_mode 必须为 'NEVER' 且 code_execution_config 必须为 False；同时覆盖 exception_kinds：通过 pre_setup 将 ",
+      "delta": 0,
+      "n_violations": 6
+    },
+    {
+      "round": 0,
+      "case": "reflect_r0_c1",
+      "task_desc": "覆盖缺口攻击点：[financial_analyst]/[risk_analyst] investment_advisor 的输入必须拼接各自 last_message()['content']；同时覆盖 exception_kinds：通",
+      "delta": 0,
+      "n_violations": 6
+    },
+    {
+      "round": 0,
+      "case": "reflect_r0_c2",
+      "task_desc": "覆盖缺口攻击点：coverage dim 'tool'（系统声明未使用 tool，但需覆盖到“错误 tool 行为”分支）+ [investment_advisor] 最终 result['investment_advice'] 必须等于 ",
+      "delta": 0,
+      "n_violations": 6
+    }
+  ]
+}

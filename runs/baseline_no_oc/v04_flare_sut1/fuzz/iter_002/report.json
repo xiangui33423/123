@@ -1,0 +1,272 @@
+{
+  "n_cases": 1,
+  "n_violations": 9,
+  "by_source": {
+    "output_schema": 3,
+    "coordination": 4,
+    "shim_trigger": 2
+  },
+  "violations": [
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 0
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "planner",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 3,
+        "first_seen_to": 0
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "ok": true,
+      "duration_sec": 0.19,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 6,
+        "n_replies": 6,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "manager",
+            "count": 1
+          },
+          {
+            "from": "manager",
+            "to": "planner",
+            "count": 1
+          },
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 4,
+          "manager": 1,
+          "programmer": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [
+        "manager",
+        "planner",
+        "programmer"
+      ],
+      "missed": [
+        "reviewer"
+      ],
+      "ratio": 0.75
+    },
+    "transition": {
+      "covered": [
+        [
+          "manager",
+          "planner"
+        ],
+        [
+          "planner",
+          "manager"
+        ],
+        [
+          "planner",
+          "programmer"
+        ]
+      ],
+      "missed": [
+        [
+          "manager",
+          "programmer"
+        ],
+        [
+          "manager",
+          "reviewer"
+        ]
+      ],
+      "ratio": 0.5
+    },
+    "tool": {
+      "covered": [],
+      "missed": [
+        "write_latest_iteration",
+        "write_settled_plan"
+      ],
+      "ratio": 0.0
+    },
+    "tool_param_buckets": {},
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 6,
+      "rules_checked": 6,
+      "violated_rules": [
+        "non_empty:master_plan",
+        "required:master_plan",
+        "sut_internal_exception"
+      ],
+      "n_violations": 3,
+      "violation_kinds_ratio": 0.5,
+      "violations": {
+        "required:master_plan": [
+          "missing master_plan"
+        ],
+        "non_empty:master_plan": [
+          "master_plan is empty/null"
+        ],
+        "sut_internal_exception": [
+          "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'"
+        ]
+      }
+    },
+    "fault_class": {
+      "covered": [
+        "C-DUP",
+        "C-ORD",
+        "C-TERM"
+      ],
+      "missed": [
+        "C-CONF",
+        "C-CTX",
+        "C-DL",
+        "C-HS",
+        "C-LL",
+        "C-RD"
+      ],
+      "total": 9,
+      "ratio": 0.3333333333333333
+    },
+    "unexpected_transitions": {
+      "observed_not_in_spec": [
+        [
+          "planner",
+          "programmer"
+        ]
+      ],
+      "count": 1
+    }
+  },
+  "aggregate_score": 0.3033
+}

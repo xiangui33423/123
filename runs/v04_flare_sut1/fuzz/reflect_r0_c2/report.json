@@ -1,0 +1,147 @@
+{
+  "n_cases": 1,
+  "n_violations": 2,
+  "by_source": {
+    "coordination": 1,
+    "exception": 1
+  },
+  "violations": [
+    {
+      "case": "reflect_case_2_unnamed",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "reflect_case_2_unnamed",
+      "source": "exception",
+      "rule": "case_uncaught_exception",
+      "severity": "H",
+      "category": "unknown",
+      "evidence": {
+        "type": "AttributeError: 'list' object has no attribute 'get'"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "reflect_case_2_unnamed",
+      "ok": false,
+      "duration_sec": 0.001,
+      "exception": "AttributeError: 'list' object has no attribute 'get'",
+      "trace_summary": {
+        "n_events": 0,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [
+        "manager",
+        "planner",
+        "programmer",
+        "reviewer"
+      ],
+      "ratio": 0.0
+    },
+    "transition": {
+      "covered": [],
+      "missed": [
+        [
+          "manager",
+          "planner"
+        ],
+        [
+          "manager",
+          "programmer"
+        ],
+        [
+          "manager",
+          "reviewer"
+        ],
+        [
+          "planner",
+          "manager"
+        ],
+        [
+          "programmer",
+          "manager"
+        ],
+        [
+          "reviewer",
+          "manager"
+        ]
+      ],
+      "ratio": 0.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [
+        "write_latest_iteration",
+        "write_settled_plan"
+      ],
+      "ratio": 0.0
+    },
+    "tool_param_buckets": {},
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 6,
+      "rules_checked": 0,
+      "violated_rules": [],
+      "n_violations": 0,
+      "violation_kinds_ratio": 0.0,
+      "violations": {}
+    },
+    "fault_class": {
+      "covered": [
+        "C-TERM"
+      ],
+      "missed": [
+        "C-CONC",
+        "C-CONF",
+        "C-CTX",
+        "C-DL",
+        "C-DUP",
+        "C-HS",
+        "C-INV",
+        "C-LL",
+        "C-ORD",
+        "C-RD",
+        "C-RES",
+        "C-TMU"
+      ],
+      "total": 13,
+      "ratio": 0.07692307692307693
+    },
+    "unexpected_transitions": {
+      "observed_not_in_spec": [],
+      "count": 0
+    }
+  },
+  "aggregate_score": 0.0169
+}

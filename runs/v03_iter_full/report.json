@@ -1,0 +1,1819 @@
+{
+  "n_cases": 7,
+  "n_violations": 121,
+  "by_source": {
+    "shim_trigger": 15,
+    "output_schema": 20,
+    "daikon": 80,
+    "oracle_a": 1,
+    "static_lint": 5
+  },
+  "violations": [
+    {
+      "case": "iter_happy",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_happy",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_happy",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.len",
+        "expected": "eq(output.comments_v1.len, 4)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.non_empty",
+        "expected": "eq(output.comments_v1.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.len",
+        "expected": "eq(output.master_plan.len, 22)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.non_empty",
+        "expected": "eq(output.master_plan.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(output.sut_exception.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.sut_exception.is_none",
+        "expected": "eq=True",
+        "actual": false
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.programmer__reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.programmer__reviewer",
+        "expected": "eq(trace.has_transition.programmer__reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_replies)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_replies",
+        "expected": "eq=4",
+        "actual": 2
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_tool_calls)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_tool_calls",
+        "expected": "eq=2",
+        "actual": 0
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.replies_per_agent.planner)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.planner",
+        "expected": "eq=2",
+        "actual": 1
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.reviewer",
+        "expected": "eq(trace.replies_per_agent.reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.tool_funcs.write_settled_plan)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.tool_funcs.write_settled_plan",
+        "expected": "eq(trace.tool_funcs.write_settled_plan, 2)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_no_function_call",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_empty_coder",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_coder",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "programmer",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "iter_empty_coder",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.len",
+        "expected": "eq=16",
+        "actual": 22
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_coder",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_empty_coder",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_empty_coder",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_bad_fence",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 引用未定义变量 ['nt']（疑似 fence 切片 bug）",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_bad_fence",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.len",
+        "expected": "eq=16",
+        "actual": 12
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_bad_fence",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_bad_fence",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_bad_fence",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "output_schema",
+      "rule": "output_schema:required:script_v1",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing script_v1",
+        "desc": "output 必须包含字段 script_v1"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:script_v1",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 is empty/null",
+        "desc": "script_v1 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: IndexError: list index out of range",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.len",
+        "expected": "eq(output.comments_v1.len, 4)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.non_empty",
+        "expected": "eq(output.comments_v1.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.len",
+        "expected": "eq(output.master_plan.len, 22)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.non_empty",
+        "expected": "eq(output.master_plan.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.script_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.len",
+        "expected": "eq(output.script_v1.len, 16)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.script_v1.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.non_empty",
+        "expected": "eq(output.script_v1.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(output.sut_exception.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.sut_exception.is_none",
+        "expected": "eq=True",
+        "actual": false
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.planner__programmer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.planner__programmer",
+        "expected": "eq(trace.has_transition.planner__programmer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.programmer__reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.programmer__reviewer",
+        "expected": "eq(trace.has_transition.programmer__reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_replies)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_replies",
+        "expected": "eq=4",
+        "actual": 0
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_tool_calls)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_tool_calls",
+        "expected": "eq=2",
+        "actual": 0
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.planner)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.planner",
+        "expected": "eq(trace.replies_per_agent.planner, 2)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.programmer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.programmer",
+        "expected": "eq(trace.replies_per_agent.programmer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.reviewer",
+        "expected": "eq(trace.replies_per_agent.reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.tool_funcs.write_settled_plan)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.tool_funcs.write_settled_plan",
+        "expected": "eq(trace.tool_funcs.write_settled_plan, 2)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "output_schema",
+      "rule": "output_schema:required:script_v1",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing script_v1",
+        "desc": "output 必须包含字段 script_v1"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:script_v1",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 is empty/null",
+        "desc": "script_v1 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: IndexError: string index out of range",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.len",
+        "expected": "eq(output.comments_v1.len, 4)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.non_empty",
+        "expected": "eq(output.comments_v1.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.len",
+        "expected": "eq(output.master_plan.len, 22)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.non_empty",
+        "expected": "eq(output.master_plan.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.script_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.len",
+        "expected": "eq(output.script_v1.len, 16)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.script_v1.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.non_empty",
+        "expected": "eq(output.script_v1.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.sut_exception.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.sut_exception.is_none",
+        "expected": "eq=True",
+        "actual": false
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.planner__programmer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.planner__programmer",
+        "expected": "eq(trace.has_transition.planner__programmer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.programmer__reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.programmer__reviewer",
+        "expected": "eq(trace.has_transition.programmer__reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_replies)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_replies",
+        "expected": "eq=4",
+        "actual": 0
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_tool_calls)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_tool_calls",
+        "expected": "eq=2",
+        "actual": 0
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.planner)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.planner",
+        "expected": "eq(trace.replies_per_agent.planner, 2)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.programmer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.programmer",
+        "expected": "eq(trace.replies_per_agent.programmer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.reviewer",
+        "expected": "eq(trace.replies_per_agent.reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.tool_funcs.write_settled_plan)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.tool_funcs.write_settled_plan",
+        "expected": "eq(trace.tool_funcs.write_settled_plan, 2)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "output_schema",
+      "rule": "output_schema:required:script_v1",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing script_v1",
+        "desc": "output 必须包含字段 script_v1"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:script_v1",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 is empty/null",
+        "desc": "script_v1 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: RuntimeError: Code execution is set to be run in docker (default behaviour) but docker is not running.\nThe options available are:\n- Make sure docker is running (advised approach for code execution)\n- Set \"use_docker\": False in code_execution_config\n- Set AUTOGEN_USE_DOCKER to \"0/False/no\" in your environment variables",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.len",
+        "expected": "eq(output.comments_v1.len, 4)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.comments_v1.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.non_empty",
+        "expected": "eq(output.comments_v1.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(output.comments_v1.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.comments_v1.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.len",
+        "expected": "eq(output.master_plan.len, 22)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.master_plan.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.non_empty",
+        "expected": "eq(output.master_plan.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(output.master_plan.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.master_plan.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.is_none",
+        "expected": "eq=False",
+        "actual": true
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.script_v1.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.len",
+        "expected": "eq(output.script_v1.len, 16)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(output.script_v1.non_empty)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.non_empty",
+        "expected": "eq(output.script_v1.non_empty, True)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(output.script_v1.type)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.script_v1.type",
+        "expected": "eq='str'",
+        "actual": "NoneType"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(output.sut_exception.is_none)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.sut_exception.is_none",
+        "expected": "eq=True",
+        "actual": false
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.planner__programmer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.planner__programmer",
+        "expected": "eq(trace.has_transition.planner__programmer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.programmer__reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.programmer__reviewer",
+        "expected": "eq(trace.has_transition.programmer__reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_replies)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_replies",
+        "expected": "eq=4",
+        "actual": 0
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_tool_calls)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_tool_calls",
+        "expected": "eq=2",
+        "actual": 0
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.planner)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.planner",
+        "expected": "eq(trace.replies_per_agent.planner, 2)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.programmer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.programmer",
+        "expected": "eq(trace.replies_per_agent.programmer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.reviewer)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.reviewer",
+        "expected": "eq(trace.replies_per_agent.reviewer, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.tool_funcs.write_settled_plan)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.tool_funcs.write_settled_plan",
+        "expected": "eq(trace.tool_funcs.write_settled_plan, 2)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "manager",
+        "kind": "UserProxyAgent",
+        "file": "IterativeTools.py",
+        "line": 18,
+        "msg": "UserProxyAgent 'manager' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-08"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "planner",
+        "kind": "AssistantAgent",
+        "file": "IterativeTools.py",
+        "line": 26,
+        "msg": "AssistantAgent 'planner' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "programmer",
+        "kind": "AssistantAgent",
+        "file": "IterativeTools.py",
+        "line": 89,
+        "msg": "AssistantAgent 'programmer' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "reviewer",
+        "kind": "AssistantAgent",
+        "file": "IterativeTools.py",
+        "line": 103,
+        "msg": "AssistantAgent 'reviewer' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:blocking_input_in_speaker_selector",
+      "severity": "H",
+      "category": "app",
+      "evidence": {
+        "func": "select_speaker",
+        "file": "AndyTools.py",
+        "line": 74,
+        "msg": "函数 'select_speaker' 调 input() —— 在 speaker selection / register_reply hook 里阻塞会让 mock 模式失效、real 模式死锁。I-10 类。",
+        "bug_id_hint": "I-10"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "iter_happy",
+      "ok": true,
+      "duration_sec": 0.181,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 2,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          },
+          {
+            "from": "programmer",
+            "to": "reviewer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 2,
+          "programmer": 1,
+          "reviewer": 1
+        },
+        "tool_funcs": {
+          "write_settled_plan": 2
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "case": "iter_no_function_call",
+      "ok": true,
+      "duration_sec": 0.156,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 2,
+        "n_replies": 2,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 1,
+          "programmer": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "iter_empty_coder",
+      "ok": true,
+      "duration_sec": 0.176,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 9,
+        "n_replies": 4,
+        "n_tool_calls": 2,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          },
+          {
+            "from": "programmer",
+            "to": "reviewer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 2,
+          "programmer": 1,
+          "reviewer": 1
+        },
+        "tool_funcs": {
+          "write_settled_plan": 2
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "case": "iter_bad_fence",
+      "ok": true,
+      "duration_sec": 0.268,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 2,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          },
+          {
+            "from": "programmer",
+            "to": "reviewer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 2,
+          "programmer": 1,
+          "reviewer": 1
+        },
+        "tool_funcs": {
+          "write_settled_plan": 2
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "case": "iter_resumed_empty_dir_I02",
+      "ok": true,
+      "duration_sec": 0.146,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 0,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "iter_empty_selection_I03",
+      "ok": true,
+      "duration_sec": 0.147,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 0,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "iter_no_docker_env_I08_I15",
+      "ok": true,
+      "duration_sec": 0.003,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 0,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [
+        [
+          "planner",
+          "programmer"
+        ],
+        [
+          "programmer",
+          "reviewer"
+        ]
+      ],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool_param_buckets": {
+      "write_settled_plan": 1
+    },
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 6,
+      "rules_checked": 6,
+      "violated_rules": [
+        "non_empty:master_plan",
+        "non_empty:script_v1",
+        "required:master_plan",
+        "required:script_v1",
+        "script_v1_no_undefined_names",
+        "sut_internal_exception"
+      ],
+      "n_violations": 20,
+      "violation_kinds_ratio": 1.0,
+      "violations": {
+        "required:master_plan": [
+          "missing master_plan"
+        ],
+        "non_empty:master_plan": [
+          "master_plan is empty/null"
+        ],
+        "sut_internal_exception": [
+          "SUT internal exception caught: IndexError: list index out of range",
+          "SUT internal exception caught: IndexError: string index out of range",
+          "SUT internal exception caught: RuntimeError: Code execution is set to be run in docker (default behaviour) but docker is not running.\nThe options available are:\n- Make sure docker is running (advised approach for code execution)\n- Set \"use_docker\": False in code_execution_config\n- Set AUTOGEN_USE_DOCKER to \"0/False/no\" in your environment variables",
+          "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'"
+        ],
+        "script_v1_no_undefined_names": [
+          "script_v1 SyntaxError: invalid syntax @ line 1",
+          "script_v1 引用未定义变量 ['nt']（疑似 fence 切片 bug）"
+        ],
+        "required:script_v1": [
+          "missing script_v1"
+        ],
+        "non_empty:script_v1": [
+          "script_v1 is empty/null"
+        ]
+      }
+    }
+  },
+  "aggregate_score": 0.7
+}

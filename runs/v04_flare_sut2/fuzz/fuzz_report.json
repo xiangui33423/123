@@ -1,0 +1,1086 @@
+{
+  "n_iters": 5,
+  "n_seeds": 5,
+  "ops": [
+    "temp_scaling",
+    "model_switch",
+    "joint",
+    "seq_reorder"
+  ],
+  "final_seed_weights": {
+    "happy_full_groupchat_flow": 1.0,
+    "fault_researcher_empty_function_call_arguments": 1.5,
+    "fault_director_tool_call_with_missing_required_param": 1.0,
+    "fault_missing_terminate_trigger_max_round": 1.5,
+    "fault_researcher_types_confusion_no_function_call": 0.5
+  },
+  "final_op_weights": {
+    "temp_scaling": 2.0,
+    "model_switch": 1.0,
+    "joint": 0.5,
+    "seq_reorder": 1.0
+  },
+  "cumulative_covered": {
+    "agent": [
+      "director",
+      "research_manager",
+      "researcher"
+    ],
+    "transition": [
+      [
+        "director",
+        "checking_agent"
+      ],
+      [
+        "research_manager",
+        "director"
+      ],
+      [
+        "researcher",
+        "research_manager"
+      ]
+    ],
+    "tool": [
+      "google_search"
+    ],
+    "tool_param_buckets": [
+      "google_search"
+    ],
+    "exception_kinds": [],
+    "output_schema_violated": []
+  },
+  "n_violations": 55,
+  "violations": [
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "google_search",
+          "web_scraping",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 27,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:hardcoded_assistant_id",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "researcher",
+        "assistant_id": "asst_qyvioid5My8K3SdFClaEnwmB",
+        "file": "app.py",
+        "line": 150,
+        "msg": "GPTAssistantAgent 'researcher' 的 llm_config 硬编码 assistant_id='asst_qyvioid5My8K3SdFClaEnwmB' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+        "bug_id_hint": "R-07"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:hardcoded_assistant_id",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "research_manager",
+        "assistant_id": "asst_C1Ta5XmmEcYD6vnOSVflnwG9",
+        "file": "app.py",
+        "line": 166,
+        "msg": "GPTAssistantAgent 'research_manager' 的 llm_config 硬编码 assistant_id='asst_C1Ta5XmmEcYD6vnOSVflnwG9' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+        "bug_id_hint": "R-07"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:hardcoded_assistant_id",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "director",
+        "assistant_id": "asst_zVBJGch5mOyCYl9H1J3L9Ime",
+        "file": "app.py",
+        "line": 176,
+        "msg": "GPTAssistantAgent 'director' 的 llm_config 硬编码 assistant_id='asst_zVBJGch5mOyCYl9H1J3L9Ime' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+        "bug_id_hint": "R-07"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "oracle_a",
+      "rule": "tool_args_parseable",
+      "severity": "M",
+      "category": "app-llm-fallback",
+      "evidence": {
+        "func": "google_search",
+        "raw_args": "{'_raw_unparseable': '\"\"'}"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "oracle_a",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "google_search",
+        "err": "Error: Expecting value: line 1 column 1 (char 0)\n The argument must be in JSON format."
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "google_search",
+        "expected_executor": "researcher",
+        "actual_caller": "checking_agent",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 27,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-CONC/tool_race",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "tool": "google_search",
+        "callers": [
+          "researcher",
+          "checking_agent"
+        ],
+        "ts_delta": 0.0007,
+        "note": "同 tool 极短时窗内不同 agent 调用, 疑似并发竞争"
+      },
+      "confidence": 0.6,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-INV/extra_tool_arg",
+      "severity": "M",
+      "category": "app-llm-fallback",
+      "evidence": {
+        "tool": "google_search",
+        "spec_params": [
+          "search_keyword"
+        ],
+        "actual_keys": [
+          "_raw_unparseable"
+        ],
+        "invented": [
+          "_raw_unparseable"
+        ],
+        "note": "tool_call 里有 SpecJSON 没声明的参数 (AgentRx #2 Invention of New Information 结构子集)"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp_model_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp_model_joint"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp_model_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp_model_joint"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp_model_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp_model_joint"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp_model_joint",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "google_search",
+          "web_scraping",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp_model_joint"
+    },
+    {
+      "case": "fault_missing_terminate_trigger_max_round_temp_model_joint",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 27,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 2,
+      "fuzz_case": "fault_missing_terminate_trigger_max_round_temp_model_joint"
+    },
+    {
+      "case": "fault_researcher_types_confusion_no_function_call_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_researcher_types_confusion_no_function_call_temp"
+    },
+    {
+      "case": "fault_researcher_types_confusion_no_function_call_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_researcher_types_confusion_no_function_call_temp"
+    },
+    {
+      "case": "fault_researcher_types_confusion_no_function_call_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_researcher_types_confusion_no_function_call_temp"
+    },
+    {
+      "case": "fault_researcher_types_confusion_no_function_call_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "google_search",
+          "web_scraping",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_researcher_types_confusion_no_function_call_temp"
+    },
+    {
+      "case": "fault_researcher_types_confusion_no_function_call_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 27,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 3,
+      "fuzz_case": "fault_researcher_types_confusion_no_function_call_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "oracle_a",
+      "rule": "tool_args_parseable",
+      "severity": "M",
+      "category": "app-llm-fallback",
+      "evidence": {
+        "func": "google_search",
+        "raw_args": "{'_raw_unparseable': '\"\"'}"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "oracle_a",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "google_search",
+        "err": "Error: Expecting value: line 1 column 1 (char 0)\n The argument must be in JSON format."
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "function_call",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "google_search",
+        "expected_executor": "researcher",
+        "actual_caller": "checking_agent",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 27,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-CONC/tool_race",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "tool": "google_search",
+        "callers": [
+          "researcher",
+          "checking_agent"
+        ],
+        "ts_delta": 0.0006,
+        "note": "同 tool 极短时窗内不同 agent 调用, 疑似并发竞争"
+      },
+      "confidence": 0.6,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "fault_researcher_empty_function_call_arguments_temp",
+      "source": "coordination",
+      "rule": "C-INV/extra_tool_arg",
+      "severity": "M",
+      "category": "app-llm-fallback",
+      "evidence": {
+        "tool": "google_search",
+        "spec_params": [
+          "search_keyword"
+        ],
+        "actual_keys": [
+          "_raw_unparseable"
+        ],
+        "invented": [
+          "_raw_unparseable"
+        ],
+        "note": "tool_call 里有 SpecJSON 没声明的参数 (AgentRx #2 Invention of New Information 结构子集)"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_researcher_empty_function_call_arguments_temp"
+    },
+    {
+      "case": "reflect_case_0_unnamed",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "researcher",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_0_unnamed"
+    },
+    {
+      "case": "reflect_case_0_unnamed",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "google_search",
+          "web_scraping",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_0_unnamed"
+    },
+    {
+      "case": "reflect_case_0_unnamed",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_0_unnamed"
+    },
+    {
+      "case": "reflect_case_1_unnamed",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "researcher",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_1_unnamed"
+    },
+    {
+      "case": "reflect_case_1_unnamed",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "google_search",
+          "web_scraping",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_1_unnamed"
+    },
+    {
+      "case": "reflect_case_1_unnamed",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_1_unnamed"
+    },
+    {
+      "case": "reflect_case_2_unnamed",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "researcher",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_2_unnamed"
+    },
+    {
+      "case": "reflect_case_2_unnamed",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "google_search",
+          "web_scraping",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_2_unnamed"
+    },
+    {
+      "case": "reflect_case_2_unnamed",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_case_2_unnamed"
+    },
+    {
+      "case": "mr_probe_fault_researcher_empty_function_call_arguments",
+      "source": "metamorphic",
+      "iter": "post_fuzz",
+      "fuzz_case": "fault_researcher_empty_function_call_arguments",
+      "rule": "metamorphic:swap_first_two_replies",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "mr_name": "swap_first_two_replies",
+        "diff_keys": [
+          "tool_funcs",
+          "n_tool_calls_bucket"
+        ],
+        "original_sig_excerpt": {
+          "tool_funcs": [
+            "google_search"
+          ],
+          "n_tool_calls_bucket": "1-3"
+        },
+        "perturbed_sig_excerpt": {
+          "tool_funcs": [],
+          "n_tool_calls_bucket": "0"
+        }
+      },
+      "confidence": 0.7
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "group_chat_manager",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 3,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "user_proxy",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 3,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "director",
+        "to": "director",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "user_proxy",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "researcher",
+        "to": "researcher",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "user_proxy",
+        "to": "group_chat_manager",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    }
+  ],
+  "history": [
+    {
+      "iter": 0,
+      "seed": "fault_missing_terminate_trigger_max_round",
+      "op": "temp_scaling",
+      "new_case_name": "fault_missing_terminate_trigger_max_round_temp",
+      "delta": 6,
+      "accepted": true,
+      "n_violations": 8,
+      "by_source": {
+        "coordination": 5,
+        "static_lint": 3
+      }
+    },
+    {
+      "iter": 1,
+      "seed": "fault_researcher_empty_function_call_arguments",
+      "op": "temp_scaling",
+      "new_case_name": "fault_researcher_empty_function_call_arguments_temp",
+      "delta": 2,
+      "accepted": true,
+      "n_violations": 9,
+      "by_source": {
+        "oracle_a": 2,
+        "coordination": 7
+      }
+    },
+    {
+      "iter": 2,
+      "seed": "fault_missing_terminate_trigger_max_round",
+      "op": "joint",
+      "new_case_name": "fault_missing_terminate_trigger_max_round_temp_model_joint",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 5,
+      "by_source": {
+        "coordination": 5
+      }
+    },
+    {
+      "iter": 3,
+      "seed": "fault_researcher_types_confusion_no_function_call",
+      "op": "temp_scaling",
+      "new_case_name": "fault_researcher_types_confusion_no_function_call_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 5,
+      "by_source": {
+        "coordination": 5
+      }
+    },
+    {
+      "iter": 4,
+      "seed": "fault_researcher_empty_function_call_arguments",
+      "op": "temp_scaling",
+      "new_case_name": "fault_researcher_empty_function_call_arguments_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 9,
+      "by_source": {
+        "oracle_a": 2,
+        "coordination": 7
+      }
+    }
+  ],
+  "metamorphic": [
+    {
+      "seed_name": "fault_researcher_empty_function_call_arguments",
+      "n_perturbations": 3,
+      "n_violations": 1,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": false
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    },
+    {
+      "seed_name": "fault_missing_terminate_trigger_max_round",
+      "n_perturbations": 3,
+      "n_violations": 0,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    }
+  ],
+  "reflect_history": [
+    {
+      "round": 0,
+      "case": "reflect_case_0_unnamed",
+      "task_desc": "针对覆盖缺口 [user_proxy] 用户输入不应为空：通过 pre_setup 修改 user_proxy 的 human_input_mode 为 'NEVER'，然后在第一轮交互中模拟 user_proxy 回复空字符串（无实际用户",
+      "delta": 0,
+      "n_violations": 3
+    },
+    {
+      "round": 0,
+      "case": "reflect_case_1_unnamed",
+      "task_desc": "针对覆盖缺口 [researcher] 必须通过 function_call 形式调用注册工具：pre_setup 修改 researcher 的 llm_config/tool_config 使其仅返回纯文本而不生成 function_c",
+      "delta": 0,
+      "n_violations": 3
+    },
+    {
+      "round": 0,
+      "case": "reflect_case_2_unnamed",
+      "task_desc": "针对覆盖缺口 [group_chat_manager] 消息队列不能丢失消息：pre_setup 在 GroupChat 初始化后注入大量乱序消息并由 manager 立即终止，观察是否有消息因提前终止而未被任何 agent 处理",
+      "delta": 0,
+      "n_violations": 3
+    }
+  ]
+}

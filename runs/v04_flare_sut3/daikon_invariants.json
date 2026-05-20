@@ -1,0 +1,410 @@
+[
+  {
+    "path": "output.analysis_date.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.analysis_date.len",
+    "predicate": "eq",
+    "value": 19,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.analysis_date.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.analysis_date.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.autogen_collaboration_summary.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.autogen_collaboration_summary.len",
+    "predicate": "eq",
+    "value": 56,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.autogen_collaboration_summary.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.autogen_collaboration_summary.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.company_name.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.company_name.len",
+    "predicate": "eq",
+    "value": 10,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.company_name.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.company_name.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.data_analysis.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.data_analysis.len",
+    "predicate": "eq",
+    "value": 58,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.data_analysis.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.data_analysis.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_analysis.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_analysis.len",
+    "predicate": "eq",
+    "value": 49,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_analysis.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_analysis.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_metrics.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_metrics.len",
+    "predicate": "eq",
+    "value": 6,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_metrics.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.financial_metrics.type",
+    "predicate": "eq",
+    "value": "dict",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.investment_advice.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.investment_advice.len",
+    "predicate": "eq",
+    "value": 51,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.investment_advice.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.investment_advice.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_analysis.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_analysis.len",
+    "predicate": "eq",
+    "value": 68,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_analysis.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_analysis.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_metrics.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_metrics.len",
+    "predicate": "eq",
+    "value": 3,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_metrics.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.risk_metrics.type",
+    "predicate": "eq",
+    "value": "dict",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.symbol.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.symbol.len",
+    "predicate": "eq",
+    "value": 4,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.symbol.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.symbol.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.has_transition.data_analyst__financial_analyst",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.has_transition.financial_analyst__risk_analyst",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.has_transition.risk_analyst__investment_advisor",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_exceptions",
+    "predicate": "eq",
+    "value": 0,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_replies",
+    "predicate": "eq",
+    "value": 4,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_tool_calls",
+    "predicate": "eq",
+    "value": 0,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_tool_errors",
+    "predicate": "eq",
+    "value": 0,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.data_analyst",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.financial_analyst",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.investment_advisor",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.risk_analyst",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  }
+]

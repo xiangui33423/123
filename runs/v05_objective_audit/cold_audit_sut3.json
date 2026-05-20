@@ -1,0 +1,165 @@
+{
+  "audit_summary": "整体代码结构清晰，但存在多处AutoGen框架使用错误、数据访问不安全、异常处理过于宽泛、以及逻辑缺陷等问题。最严重的是AutoGen API使用错误（如last_message调用方式、chat_messages访问方式）会导致运行时崩溃。此外，财务数据提取使用硬编码字段名且无容错，可能导致静默错误。",
+  "bugs": [
+    {
+      "id": "B-01",
+      "file": "simple_autogen_system.py",
+      "line": 286,
+      "severity": "H",
+      "category": "framework",
+      "root_cause": "AutoGen的Agent对象没有last_message()方法，正确方式是访问ConversableAgent的last_message属性或通过chat_messages获取",
+      "trigger": "执行orchestrate_analysis时调用data_analyst.last_message()",
+      "code_excerpt": "message=f\"基于数据分析师的发现，请对{symbol}进行深入的财务分析：\\n\" +\n                   f\"{data_analyst.last_message()['content']}\""
+    },
+    {
+      "id": "B-02",
+      "file": "simple_autogen_system.py",
+      "line": 290,
+      "severity": "H",
+      "category": "framework",
+      "root_cause": "user_proxy.chat_messages[data_analyst]访问方式错误，AutoGen中chat_messages是字典但key是字符串agent name而非agent对象",
+      "trigger": "执行orchestrate_analysis时保存对话历史",
+      "code_excerpt": "self.conversation_history['data_analysis'] = user_proxy.chat_messages[data_analyst]"
+    },
+    {
+      "id": "B-03",
+      "file": "simple_autogen_system.py",
+      "line": 297,
+      "severity": "H",
+      "category": "framework",
+      "root_cause": "同上，user_proxy.chat_messages[financial_analyst]使用agent对象作为key而非字符串name",
+      "trigger": "执行orchestrate_analysis时保存财务分析对话历史",
+      "code_excerpt": "self.conversation_history['financial_analysis'] = user_proxy.chat_messages[financial_analyst]"
+    },
+    {
+      "id": "B-04",
+      "file": "simple_autogen_system.py",
+      "line": 304,
+      "severity": "H",
+      "category": "framework",
+      "root_cause": "同上，user_proxy.chat_messages[risk_analyst]使用agent对象作为key",
+      "trigger": "执行orchestrate_analysis时保存风险分析对话历史",
+      "code_excerpt": "self.conversation_history['risk_analysis'] = user_proxy.chat_messages[risk_analyst]"
+    },
+    {
+      "id": "B-05",
+      "file": "simple_autogen_system.py",
+      "line": 312,
+      "severity": "H",
+      "category": "framework",
+      "root_cause": "同上，user_proxy.chat_messages[investment_advisor]使用agent对象作为key",
+      "trigger": "执行orchestrate_analysis时保存投资建议对话历史",
+      "code_excerpt": "self.conversation_history['investment_advice'] = user_proxy.chat_messages[investment_advisor]"
+    },
+    {
+      "id": "B-06",
+      "file": "simple_autogen_system.py",
+      "line": 315,
+      "severity": "H",
+      "category": "framework",
+      "root_cause": "返回值中调用data_analyst.last_message()['content']等方法，last_message()不存在",
+      "trigger": "orchestrate_analysis返回结果时",
+      "code_excerpt": "return {\n            'data_analysis': data_analyst.last_message()['content'],\n            'financial_analysis': financial_analyst.last_message()['content'],"
+    },
+    {
+      "id": "B-07",
+      "file": "simple_autogen_system.py",
+      "line": 120,
+      "severity": "M",
+      "category": "app",
+      "root_cause": "使用硬编码的财务字段名如'Net Income'、'Total Revenue'等，不同公司/不同语言的财务报表字段名可能不同，导致.loc查找失败返回0",
+      "trigger": "分析非标准字段名的股票（如中文财报或不同交易所格式）",
+      "code_excerpt": "net_income = financials.loc['Net Income'].get(latest_year, 0)"
+    },
+    {
+      "id": "B-08",
+      "file": "simple_autogen_system.py",
+      "line": 120,
+      "severity": "M",
+      "category": "app",
+      "root_cause": "financials.loc['Net Income']可能返回Series或DataFrame，直接.get(latest_year, 0)在latest_year不存在时返回0，但若存在且值为NaN则返回NaN，后续计算可能产生NaN传播",
+      "trigger": "财务数据中某字段为NaN时",
+      "code_excerpt": "net_income = financials.loc['Net Income'].get(latest_year, 0)"
+    },
+    {
+      "id": "B-09",
+      "file": "simple_autogen_system.py",
+      "line": 85,
+      "severity": "M",
+      "category": "app",
+      "root_cause": "collect_stock_data在异常时返回空字典{}，但调用方仅检查if not data，空字典的bool值为False，逻辑上正确但不够明确；且异常被吞没，丢失了错误详情",
+      "trigger": "yfinance数据收集失败时",
+      "code_excerpt": "except Exception as e:\n            self.logger.error(f\"数据收集失败 {symbol}: {str(e)}\")\n            return {}"
+    },
+    {
+      "id": "B-10",
+      "file": "simple_autogen_system.py",
+      "line": 143,
+      "severity": "M",
+      "category": "app",
+      "root_cause": "calculate_risk_metrics中var_95使用np.percentile(returns, 5)计算的是5%分位数，但VaR通常表示为负值或绝对值，这里直接存储分位数（可能为负），语义不明确且与通常的VaR表示方式不一致",
+      "trigger": "任何正常计算风险指标时",
+      "code_excerpt": "risk_metrics.var_95 = np.percentile(returns, 5)"
+    },
+    {
+      "id": "B-11",
+      "file": "simple_autogen_system.py",
+      "line": 147,
+      "severity": "M",
+      "category": "app",
+      "root_cause": "max_drawdown计算使用cumprod可能因returns中包含NaN导致cumprod全为NaN，最终max_drawdown为NaN",
+      "trigger": "价格数据中存在缺失值导致returns包含NaN",
+      "code_excerpt": "cumulative = (1 + returns).cumprod()\n                    rolling_max = cumulative.cummax()\n                    drawdown = (cumulative / rolling_max) - 1\n                    risk_metrics.max_drawdown = drawdown.min()"
+    },
+    {
+      "id": "B-12",
+      "file": "simple_autogen_system.py",
+      "line": 280,
+      "severity": "M",
+      "category": "framework",
+      "root_cause": "多次调用user_proxy.initiate_chat但未清除或重置对话状态，可能导致后续对话包含前一轮的上下文，影响分析结果",
+      "trigger": "连续多次调用initiate_chat时",
+      "code_excerpt": "user_proxy.initiate_chat(\n            data_analyst,\n            message=..."
+    },
+    {
+      "id": "B-13",
+      "file": "simple_autogen_system.py",
+      "line": 250,
+      "severity": "M",
+      "category": "framework",
+      "root_cause": "UserProxyAgent配置中code_execution_config=False且human_input_mode='NEVER'，但UserProxyAgent默认需要执行代码或获取人工输入，此配置可能导致Agent无法正常响应",
+      "trigger": "创建user_proxy agent并尝试进行对话时",
+      "code_excerpt": "return autogen.UserProxyAgent(\n            name=\"user_proxy\",\n            system_message=\"用户代理，负责协调和管理智能体团队完成投资分析任务\",\n            code_execution_config=False,\n            human_input_mode=\"NEVER\"\n        )"
+    },
+    {
+      "id": "B-14",
+      "file": "simple_autogen_system.py",
+      "line": 360,
+      "severity": "M",
+      "category": "app",
+      "root_cause": "analysis_data中sector字段使用data.get('info', {}).get('sector', '')，若info中无sector则默认为空字符串，但在orchestrate_analysis中使用了.get('sector', '未知')，两处默认值不一致",
+      "trigger": "股票info中缺少sector字段时",
+      "code_excerpt": "'sector': data.get('info', {}).get('sector', ''),"
+    },
+    {
+      "id": "B-15",
+      "file": "main.py",
+      "line": 67,
+      "severity": "M",
+      "category": "app",
+      "root_cause": "输出财务指标时对current_ratio使用:.2f格式化，但current_ratio是比率（如1.5），不是百分比，与其他指标混在一起输出可能造成误解",
+      "trigger": "打印财务指标时",
+      "code_excerpt": "if key in ['roe', 'roa', 'debt_ratio', 'gross_margin', 'net_margin']:\n                    print(f\"{key}: {value:.2f}%\")\n                else:\n                    print(f\"{key}: {value:.2f}\")"
+    },
+    {
+      "id": "B-16",
+      "file": "simple_autogen_system.py",
+      "line": 110,
+      "severity": "L",
+      "category": "app",
+      "root_cause": "financials.columns[0]假设列按时间降序排列（最新在前），但yfinance返回的列顺序可能不保证，应使用max()或排序确保获取最新年份",
+      "trigger": "yfinance返回的财务数据列顺序变化时",
+      "code_excerpt": "latest_year = financials.columns[0] if not financials.columns.empty else None"
+    }
+  ]
+}

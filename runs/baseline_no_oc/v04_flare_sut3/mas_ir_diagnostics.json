@@ -1,0 +1,77 @@
+[
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "simple_autogen_system.py",
+      "line": 189,
+      "col": 15
+    },
+    "message": "AssistantAgent 'data_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-09",
+    "evidence": {
+      "agent_name": "data_analyst",
+      "kind": "AssistantAgent"
+    }
+  },
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "simple_autogen_system.py",
+      "line": 205,
+      "col": 15
+    },
+    "message": "AssistantAgent 'financial_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-09",
+    "evidence": {
+      "agent_name": "financial_analyst",
+      "kind": "AssistantAgent"
+    }
+  },
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "simple_autogen_system.py",
+      "line": 221,
+      "col": 15
+    },
+    "message": "AssistantAgent 'risk_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-09",
+    "evidence": {
+      "agent_name": "risk_analyst",
+      "kind": "AssistantAgent"
+    }
+  },
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "simple_autogen_system.py",
+      "line": 237,
+      "col": 15
+    },
+    "message": "AssistantAgent 'investment_advisor' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-09",
+    "evidence": {
+      "agent_name": "investment_advisor",
+      "kind": "AssistantAgent"
+    }
+  },
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "simple_autogen_system.py",
+      "line": 253,
+      "col": 15
+    },
+    "message": "UserProxyAgent 'user_proxy' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-08",
+    "evidence": {
+      "agent_name": "user_proxy",
+      "kind": "UserProxyAgent"
+    }
+  }
+]

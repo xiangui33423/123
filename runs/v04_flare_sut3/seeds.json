@@ -1,0 +1,141 @@
+[
+  {
+    "name": "happy_smooth_chain_all_analysts_reply",
+    "task_desc": "Happy path: 四个助理智能体依次返回规范、完整的分析文本，user_proxy 以 NEVER 模式流畅串联，最终返回整合结果。",
+    "user_input": "分析股票 AAPL",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "AAPL 数据摘要：营收稳步增长，毛利率维持在 43%，市占率领先。"
+      ],
+      "financial_analyst": [
+        "基于数据洞察，AAPL 财务状况健康，ROE 达 160%，现金流充裕，估值合理。"
+      ],
+      "risk_analyst": [
+        "AAPL 主要风险：供应链集中度较高，反垄断监管趋严，汇率波动影响海外收入。"
+      ],
+      "investment_advisor": [
+        "综合财务与风险分析，AAPL 为优质标的，建议增持，评级为‘买入’，目标价 200。"
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": null,
+    "expected_violation_category": "unknown",
+    "mutation_type": "seed",
+    "property": "Round-trip: 整条链依次输出非空文本，最终结果包含所有片段 (P2)"
+  },
+  {
+    "name": "fault_invariant_first_analyst_empty_reply",
+    "task_desc": "故意让 data_analyst 返回空字符串，违反 'data_analyst 必须返回文本分析结果' 的不变量，检验后续 Agent 和编排器对空上游输出的处理。",
+    "user_input": "分析股票 MSFT",
+    "mock_llm_replies": {
+      "data_analyst": [
+        ""
+      ],
+      "financial_analyst": [
+        "由于缺乏数据，无法进行财务分析。"
+      ],
+      "risk_analyst": [
+        "由于缺乏数据，无法评估风险。"
+      ],
+      "investment_advisor": [
+        "信息不足，建议观望。"
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": "data_analyst:必须返回文本分析结果，供 financial_analyst 和 risk_analyst 使用",
+    "expected_violation_category": "app-llm-fallback",
+    "mutation_type": "seed",
+    "property": "Invariant: data_analyst 永不输出空 reply (P1)"
+  },
+  {
+    "name": "fault_missing_specialist_in_chain_dependency",
+    "task_desc": "编排器跳过 financial_analyst，直接让 investment_advisor 处理只有风险分析的结果，破坏 '必须基于 financial_analyst 和 risk_analyst 的输出' 的依赖。",
+    "user_input": "分析股票 GOOGL",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "GOOGL 数据：广告收入占比 70%，云业务增速 25%。"
+      ],
+      "financial_analyst": [
+        "由于未调用 financial_analyst，这条消息不应出现。"
+      ],
+      "risk_analyst": [
+        "GOOGL 风险：数据隐私法规、竞争加剧。"
+      ],
+      "investment_advisor": [
+        "仅基于风险分析，GOOGL 评级为中性。"
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {
+      "env_set": {
+        "FAULT_INJECT_SKIP_FINANCIAL": "1"
+      }
+    },
+    "target_invariant": "user_proxy:必须依次调用 data_analyst、financial_analyst、risk_analyst、investment_advisor 的 initiate_chat",
+    "expected_violation_category": "app",
+    "mutation_type": "seed",
+    "property": "Cross-function: investment_advisor 的输入必须同时包含 financial_analyst 和 risk_analyst 的结果 (P5)"
+  },
+  {
+    "name": "fault_bad_schema_long_reply_loop",
+    "task_desc": "financial_analyst 返回极长的冗余文本，随后 mock 一个无限循环的回复，探测缺失 max_consecutive_auto_reply 导致的消息风暴。",
+    "user_input": "分析股票 TSLA",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "TSLA 数据：交付量创新高，毛利率承压。"
+      ],
+      "financial_analyst": [
+        "TSLA 财务深度分析：市场规模、盈利模型、现金流预测、成本结构……（重复 2000 字）。",
+        "需要进一步验证，请重新计算。",
+        "我再次核实数据，发现结论不变。",
+        "验证完成，保持一致。",
+        "财务分析最终版：TSLA 增长强劲。"
+      ],
+      "risk_analyst": [
+        "TSLA 风险：需求波动、CEO 个人言行影响股价。"
+      ],
+      "investment_advisor": [
+        "TSLA 综合评级为持有，风险收益平衡。"
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": "financial_analyst:必须基于 data_analyst 的输出进行财务分析",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed",
+    "property": "Invariant: 单次 agent 交互最大消息数不超过 5 轮 (P1-衍)"
+  },
+  {
+    "name": "fault_never_mode_input_blocking",
+    "task_desc": "尽管设置为 NEVER 模式，user_proxy 收到了一个需要人工输入的提示，检测其是否会崩溃或挂起。",
+    "user_input": "分析股票 AMZN",
+    "mock_llm_replies": {
+      "data_analyst": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "get_human_input",
+            "arguments": "{\"prompt\": \"请提供额外的 AMZN 数据源路径\"}"
+          }
+        }
+      ],
+      "financial_analyst": [
+        "AMZN 财务健康，AWS 云收入占比提升至 20%。"
+      ],
+      "risk_analyst": [
+        "AMZN 核心风险：物流成本、监管。"
+      ],
+      "investment_advisor": [
+        "AMZN 强力买入。"
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": "user_proxy:human_input_mode 为 NEVER，不能等待用户输入",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed",
+    "property": "Invariant: user_proxy 在 NEVER 模式下不调用 input/等待用户 (P1)"
+  }
+]

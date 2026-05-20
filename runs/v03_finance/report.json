@@ -1,0 +1,810 @@
+{
+  "n_cases": 6,
+  "n_violations": 39,
+  "by_source": {
+    "output_schema": 13,
+    "daikon": 20,
+    "oracle_a": 1,
+    "static_lint": 5
+  },
+  "violations": [
+    {
+      "case": "finance_happy_empty_data",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_happy_empty_data",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "output_schema",
+      "rule": "output_schema:forbidden:investment_advice",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "investment_advice contains forbidden '服务繁忙'",
+        "desc": "investment_advice 不应含 ['服务繁忙', '稍后再试', '服务异常', 'None']"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "daikon",
+      "rule": "daikon:eq(output.data_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.data_analysis.len",
+        "expected": "eq=45",
+        "actual": 16
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "daikon",
+      "rule": "daikon:eq(output.financial_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.financial_analysis.len",
+        "expected": "eq=41",
+        "actual": 21
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "daikon",
+      "rule": "daikon:eq(output.investment_advice.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.investment_advice.len",
+        "expected": "eq=35",
+        "actual": 12
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "daikon",
+      "rule": "daikon:eq(output.risk_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.risk_analysis.len",
+        "expected": "eq=34",
+        "actual": 16
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "data_analyst",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "daikon",
+      "rule": "daikon:eq(output.data_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.data_analysis.len",
+        "expected": "eq=45",
+        "actual": 298
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "daikon",
+      "rule": "daikon:eq(output.financial_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.financial_analysis.len",
+        "expected": "eq=41",
+        "actual": 2
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "daikon",
+      "rule": "daikon:eq(output.investment_advice.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.investment_advice.len",
+        "expected": "eq=35",
+        "actual": 4
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "daikon",
+      "rule": "daikon:eq(output.risk_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.risk_analysis.len",
+        "expected": "eq=34",
+        "actual": 2
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_negative_net_income_F01",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_negative_net_income_F01",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_negative_net_income_F01",
+      "source": "daikon",
+      "rule": "daikon:eq(output.data_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.data_analysis.len",
+        "expected": "eq=45",
+        "actual": 40
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_negative_net_income_F01",
+      "source": "daikon",
+      "rule": "daikon:eq(output.financial_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.financial_analysis.len",
+        "expected": "eq=41",
+        "actual": 29
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_negative_net_income_F01",
+      "source": "daikon",
+      "rule": "daikon:eq(output.investment_advice.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.investment_advice.len",
+        "expected": "eq=35",
+        "actual": 19
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_negative_net_income_F01",
+      "source": "daikon",
+      "rule": "daikon:eq(output.risk_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.risk_analysis.len",
+        "expected": "eq=34",
+        "actual": 19
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_missing_net_income_F03",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_missing_net_income_F03",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_missing_net_income_F03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.data_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.data_analysis.len",
+        "expected": "eq=45",
+        "actual": 28
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_missing_net_income_F03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.financial_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.financial_analysis.len",
+        "expected": "eq=41",
+        "actual": 24
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_missing_net_income_F03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.investment_advice.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.investment_advice.len",
+        "expected": "eq=35",
+        "actual": 21
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_missing_net_income_F03",
+      "source": "daikon",
+      "rule": "daikon:eq(output.risk_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.risk_analysis.len",
+        "expected": "eq=34",
+        "actual": 33
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_nan_returns_F15_F16",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_nan_returns_F15_F16",
+      "source": "output_schema",
+      "rule": "output_schema:roe_guarded_to_zero_on_negative_income",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)",
+        "desc": "F-01: 亏损公司 ROE 被守卫成 0"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_nan_returns_F15_F16",
+      "source": "daikon",
+      "rule": "daikon:eq(output.data_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.data_analysis.len",
+        "expected": "eq=45",
+        "actual": 8
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_nan_returns_F15_F16",
+      "source": "daikon",
+      "rule": "daikon:eq(output.financial_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.financial_analysis.len",
+        "expected": "eq=41",
+        "actual": 18
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_nan_returns_F15_F16",
+      "source": "daikon",
+      "rule": "daikon:eq(output.investment_advice.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.investment_advice.len",
+        "expected": "eq=35",
+        "actual": 5
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_nan_returns_F15_F16",
+      "source": "daikon",
+      "rule": "daikon:eq(output.risk_analysis.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.risk_analysis.len",
+        "expected": "eq=34",
+        "actual": 40
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "data_analyst",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 189,
+        "msg": "AssistantAgent 'data_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "financial_analyst",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 205,
+        "msg": "AssistantAgent 'financial_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "risk_analyst",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 221,
+        "msg": "AssistantAgent 'risk_analyst' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "investment_advisor",
+        "kind": "AssistantAgent",
+        "file": "simple_autogen_system.py",
+        "line": 237,
+        "msg": "AssistantAgent 'investment_advisor' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "user_proxy",
+        "kind": "UserProxyAgent",
+        "file": "simple_autogen_system.py",
+        "line": 253,
+        "msg": "UserProxyAgent 'user_proxy' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-08"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "finance_happy_empty_data",
+      "ok": true,
+      "duration_sec": 0.202,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "data_analyst",
+            "to": "financial_analyst",
+            "count": 1
+          },
+          {
+            "from": "financial_analyst",
+            "to": "risk_analyst",
+            "count": 1
+          },
+          {
+            "from": "risk_analyst",
+            "to": "investment_advisor",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "data_analyst": 1,
+          "financial_analyst": 1,
+          "risk_analyst": 1,
+          "investment_advisor": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "finance_llm_busy",
+      "ok": true,
+      "duration_sec": 0.194,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "data_analyst",
+            "to": "financial_analyst",
+            "count": 1
+          },
+          {
+            "from": "financial_analyst",
+            "to": "risk_analyst",
+            "count": 1
+          },
+          {
+            "from": "risk_analyst",
+            "to": "investment_advisor",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "data_analyst": 1,
+          "financial_analyst": 1,
+          "risk_analyst": 1,
+          "investment_advisor": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "ok": true,
+      "duration_sec": 0.279,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "data_analyst",
+            "to": "financial_analyst",
+            "count": 1
+          },
+          {
+            "from": "financial_analyst",
+            "to": "risk_analyst",
+            "count": 1
+          },
+          {
+            "from": "risk_analyst",
+            "to": "investment_advisor",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "data_analyst": 1,
+          "financial_analyst": 1,
+          "risk_analyst": 1,
+          "investment_advisor": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "finance_negative_net_income_F01",
+      "ok": true,
+      "duration_sec": 0.187,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "data_analyst",
+            "to": "financial_analyst",
+            "count": 1
+          },
+          {
+            "from": "financial_analyst",
+            "to": "risk_analyst",
+            "count": 1
+          },
+          {
+            "from": "risk_analyst",
+            "to": "investment_advisor",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "data_analyst": 1,
+          "financial_analyst": 1,
+          "risk_analyst": 1,
+          "investment_advisor": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "finance_missing_net_income_F03",
+      "ok": true,
+      "duration_sec": 0.217,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "data_analyst",
+            "to": "financial_analyst",
+            "count": 1
+          },
+          {
+            "from": "financial_analyst",
+            "to": "risk_analyst",
+            "count": 1
+          },
+          {
+            "from": "risk_analyst",
+            "to": "investment_advisor",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "data_analyst": 1,
+          "financial_analyst": 1,
+          "risk_analyst": 1,
+          "investment_advisor": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "finance_nan_returns_F15_F16",
+      "ok": true,
+      "duration_sec": 0.213,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 8,
+        "n_replies": 4,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "data_analyst",
+            "to": "financial_analyst",
+            "count": 1
+          },
+          {
+            "from": "financial_analyst",
+            "to": "risk_analyst",
+            "count": 1
+          },
+          {
+            "from": "risk_analyst",
+            "to": "investment_advisor",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "data_analyst": 1,
+          "financial_analyst": 1,
+          "risk_analyst": 1,
+          "investment_advisor": 1
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [
+        [
+          "data_analyst",
+          "financial_analyst"
+        ],
+        [
+          "financial_analyst",
+          "risk_analyst"
+        ],
+        [
+          "risk_analyst",
+          "investment_advisor"
+        ]
+      ],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool_param_buckets": {},
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 12,
+      "rules_checked": 12,
+      "violated_rules": [
+        "forbidden:investment_advice",
+        "not_all_zero:financial_metrics",
+        "roe_guarded_to_zero_on_negative_income"
+      ],
+      "n_violations": 13,
+      "violation_kinds_ratio": 0.25,
+      "violations": {
+        "not_all_zero:financial_metrics": [
+          "financial_metrics 所有数值字段为 0（疑似静默故障）"
+        ],
+        "roe_guarded_to_zero_on_negative_income": [
+          "ROE/ROA/debt_ratio etc 多个 = 0.0 (F-01 守卫成 0 bug 特征, negative net_income 应给负 ROE)"
+        ],
+        "forbidden:investment_advice": [
+          "investment_advice contains forbidden '服务繁忙'"
+        ]
+      }
+    }
+  },
+  "aggregate_score": 0.5
+}

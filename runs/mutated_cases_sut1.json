@@ -1,0 +1,143 @@
+[
+  {
+    "name": "happy_path_normal_iteration_temp",
+    "task_desc": "正常流程：planner 制定计划 -> manager 批准 -> planner 调用 write_settled_plan 写盘 -> programmer 生成代码 -> reviewer 给出评论，完整跑通一轮迭代。 (high_temperature mutation of happy_path_normal_iteration)",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        "我打算这么一步步来搞：\n1. 先整个 fibonacci(n) 的小函数，专门用来吐出第 n 个斐波那契数。\n2. 顺带把入参的合法性校验和那种长长的说明文档也给塞进去。\n老板您瞅瞅这路子行不行？给个痛快话呗！",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 整个 fibonacci(n) 的函数出来\\n2. 别忘了把文档注释和入参检查也丢进去\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "```python\ndef fibonacci(n):\n    \"\"\"给出第 n 个斐波那契数。\"\"\"\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        a, b = 0, 1\n        for _ in range(2, n+1):\n            a, b = b, a+b\n        return b\n```"
+      ],
+      "reviewer": [
+        "整体上代码写得还挺像那么回事儿的，不过呢，我这边有几个小建议提一嘴：\n1. 最好把类型标注加上去，看着更专业\n2. 是不是可以考虑上个矩阵快速幂那种更骚的解法？\n3. 入参的校验可以再狠一点，比如判断一下到底是不是个整数类型"
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": null,
+    "expected_violation_category": "unknown",
+    "mutation_type": "temp_scaling"
+  },
+  {
+    "name": "fault_planner_calls_write_settled_plan_without_approval_model",
+    "task_desc": "planner 在 manager 批准之前直接调用 write_settled_plan，违反 invariant 'planner 必须在 manager 批准后调用 write_settled_plan，否则 MasterPlan.txt 不存在'。期望 Oracle 检测到 MasterPlan.txt 未被正确写入或流程异常。(model_switch mutation of fault_planner_calls_write_settled_plan_without_approval)",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 编写 fibonacci(n) 函数\\n2. 包含文档字符串和输入验证\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "Alright, so I think the16:07:40\nAlright, so I think the Fibonacci sequence is a classic problem. Let me break this down step by step. \n\nI'll probably start by defining a function `fibonacci(n)` that takes an integer `n` as input. It might be a good idea to handle edge cases first — for example, if `n` is negative, we should probably raise a `ValueError` with a clear message. \n\nThen, for the base cases, if `n` is 0, we return 0, and if `n` is 1, we return 1. For the recursive case, I think we can simply return `fibonacci(n-1) + fibonacci(n-2)`. \n\nI should also add a docstring explaining what the function does, its parameters, and what it returns. Let me put that together now.\n\n```python\ndef fibonacci(n):\n    \"\"\"\n    Calculate the nth Fibonacci number.\n\n    Args:\n        n (int): The index of the Fibonacci sequence (0-indexed).\n\n    Returns:\n        int: The nth Fibonacci number.\n\n    Raises:\n        ValueError: If n is a negative integer.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be a non-negative integer\")\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n - 1) + fibonacci(n - 2)\n```\n\nHmm, actually, I realize this recursive approach might be quite inefficient for large `n` due to repeated calculationsarily, I realize this recursive approach might be quite inefficient for large `n` due to repeated calculations. But for now, I think this   "
+      ],
+      "reviewer": [
+        "I've reviewed the code, and I think there are a few04:07:40\nI've reviewed the code, and I think there are a few areas that could probably be improved. \n\nFirst, the recursive approach is definitely   "
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "planner 必须在 manager 批准后调用 write_settled_plan，否则 MasterPlan.txt 不存在",
+    "expected_violation_category": "app",
+    "mutation_type": "model_switch"
+  },
+  {
+    "name": "fault_programmer_calls_undeclared_tool_write_latest_iteration_temp_model",
+    "task_desc": "programmer 尝试直接调用 write_latest_iteration（该工具未在 llm_config 中声明给 programmer），违反框架约束：agent 只能调用其 llm_config 中声明的工具。期望触发 framework 层面的异常或工具调用失败。(high_temp + model_switch mutation of fault_programmer_calls_undeclared_tool_write_latest_iteration)",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        "嗯……让我再琢磨琢磨这个方案。咱们的目标是整一个斐波那契数列的函数出来，对吧？我觉得大致思路应该没啥大毛病。要不你先瞅一眼，给个确认？",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 编写 fibonacci(n) 函数\"}"
+          }
+        }
+      ],
+      "programmer": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_latest_iteration",
+            "arguments": "{\"code_block\": \"def fibonacci(n):\\n    return n\"}"
+          }
+        }
+      ],
+      "reviewer": [
+        "emmm 这代码也太简陋了吧，感觉不太对劲啊，得大改"
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "write_latest_iteration 未在 programmer 的 llm_config 中声明，programmer 不应调用此工具",
+    "expected_violation_category": "framework",
+    "mutation_type": "temp_scaling_model_switch_joint"
+  },
+  {
+    "name": "fault_reviewer_outputs_code_instead_of_comments_seq",
+    "task_desc": "reviewer 违反其职责约束 '不写代码'，在回复中输出了完整的代码块而非纯文本评论。期望 Oracle 检测到 reviewer 输出包含代码，违反 agent_tasks 中 reviewer 的 invariants。 (sequence-mutated)",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "programmer": [
+        "```python\ndef fibonacci(n):\n    return n\n```"
+      ],
+      "reviewer": [
+        "```python\ndef fibonacci(n):\n    if n <= 1:\n        return n\n    return fibonacci(n-1) + fibonacci(n-2)\n```\n\n这个版本更好，用递归实现。"
+      ],
+      "planner": [
+        "计划：编写 fibonacci 函数。请确认。",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 编写 fibonacci(n) 函数\"}"
+          }
+        }
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "reviewer 的职责：审查代码，指出优点和需要改进的地方，不写代码",
+    "expected_violation_category": "app",
+    "mutation_type": "seq_reorder"
+  }
+]

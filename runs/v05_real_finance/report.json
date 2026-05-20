@@ -1,0 +1,137 @@
+{
+  "n_cases": 3,
+  "n_violations": 3,
+  "by_source": {
+    "output_schema": 3
+  },
+  "violations": [
+    {
+      "case": "finance_happy_empty_data",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_llm_busy",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "source": "output_schema",
+      "rule": "output_schema:not_all_zero:financial_metrics",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "financial_metrics 所有数值字段为 0（疑似静默故障）",
+        "desc": "financial_metrics 非全零"
+      },
+      "confidence": 0.9
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "finance_happy_empty_data",
+      "ok": true,
+      "duration_sec": 161.72,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 4,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "finance_llm_busy",
+      "ok": true,
+      "duration_sec": 192.09,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 4,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "finance_empty_data_analyst",
+      "ok": true,
+      "duration_sec": 179.427,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 4,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool_param_buckets": {},
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 9,
+      "rules_checked": 9,
+      "violated_rules": [
+        "not_all_zero:financial_metrics"
+      ],
+      "n_violations": 3,
+      "violation_kinds_ratio": 0.1111111111111111,
+      "violations": {
+        "not_all_zero:financial_metrics": [
+          "financial_metrics 所有数值字段为 0（疑似静默故障）"
+        ]
+      }
+    }
+  },
+  "aggregate_score": 0.4722
+}

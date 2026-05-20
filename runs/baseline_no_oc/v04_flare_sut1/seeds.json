@@ -1,0 +1,273 @@
+[
+  {
+    "name": "happy_new_project_plan_code_review_iterate",
+    "property": "Cross-function (P1): planner 必须先 write_settled_plan 落盘 MasterPlan.txt，manager 才能进入 programmer/reviewer 迭代链并读取计划文件",
+    "task_desc": "Happy path：新建项目→planner 生成计划并正确 function_call(write_settled_plan)→programmer 输出代码块→reviewer 输出评审→再迭代一轮，确保文件链路与对话链路顺跑。",
+    "user_input": "Build a small Python CLI app that prints 'Hello IterativeCoding' and the current date, with a --name option.",
+    "mock_llm_replies": {
+      "planner": [
+        "I will propose a concise numbered plan:\n1) Clarify CLI requirements and options.\n2) Draft a minimal Python script using argparse.\n3) Add basic validation and friendly output.\n4) Provide instructions for running.\nIf this looks good, reply 'sounds good' and I will save it as the MasterPlan.",
+        "Thanks—saving the settled plan now via tool call.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\":\"Master Plan\\n\\n1. Build a Python CLI using argparse.\\n2. Implement --name option (default: World).\\n3. Print greeting 'Hello <name>' and today's date (YYYY-MM-DD).\\n4. Include a main() entrypoint and __name__ == '__main__' guard.\\n5. Provide usage examples in comments.\"}"
+          }
+        },
+        "Plan saved. Proceed to coding.",
+        "If you need changes, tell me what to adjust in the plan."
+      ],
+      "programmer": [
+        "```python\n#!/usr/bin/env python3\n\"\"\"IterativeCoding demo CLI.\n\nUsage:\n  python script.py --name Alice\n\nPrints a greeting and today's date.\n\"\"\"\n\nimport argparse\nfrom datetime import date\n\n\ndef build_parser() -> argparse.ArgumentParser:\n    parser = argparse.ArgumentParser(description=\"Print a greeting and today's date\")\n    parser.add_argument(\"--name\", default=\"World\", help=\"Name to greet\")\n    return parser\n\n\ndef main(argv=None) -> int:\n    parser = build_parser()\n    args = parser.parse_args(argv)\n\n    today = date.today().isoformat()\n    print(f\"Hello {args.name}!\")\n    print(f\"Today is {today}\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n```",
+        "```python\n#!/usr/bin/env python3\n\"\"\"IterativeCoding demo CLI.\n\nUsage:\n  python script.py --name Alice\n\nPrints a greeting and today's date.\n\"\"\"\n\nimport argparse\nfrom datetime import date\n\n\ndef build_parser() -> argparse.ArgumentParser:\n    parser = argparse.ArgumentParser(description=\"Print a greeting and today's date\")\n    parser.add_argument(\"--name\", default=\"World\", help=\"Name to greet\")\n    return parser\n\n\ndef main(argv=None) -> int:\n    parser = build_parser()\n    args = parser.parse_args(argv)\n\n    # Normalize whitespace in the name\n    name = str(args.name).strip() or \"World\"\n    today = date.today().isoformat()\n\n    print(f\"Hello {name}!\")\n    print(f\"Today is {today}\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n```",
+        "```python\n# no-op backup reply\nprint('ok')\n```",
+        "```python\n# no-op backup reply\nprint('ok2')\n```",
+        "```python\n# no-op backup reply\nprint('ok3')\n```"
+      ],
+      "reviewer": [
+        "Review:\n- Script is clear and uses argparse correctly.\n- Consider stripping whitespace from --name and handling empty string.\n- Add brief module docstring and usage examples (already present).",
+        "Review (iteration 2):\n- Good improvement: name normalization added.\n- Optional: ensure Python 3.8+ compatibility (date.isoformat is fine).",
+        "No further issues; ready to settle.",
+        "If desired, add tests, but not required for this minimal CLI.",
+        "All good."
+      ],
+      "manager": [
+        "Acknowledged.",
+        "Proceeding.",
+        "Continuing.",
+        "Noted.",
+        "Done."
+      ]
+    },
+    "human_input": [
+      "1",
+      "Make a small Python CLI that prints 'Hello IterativeCoding' and today's date, with a --name option.",
+      "HelloDateCLI",
+      "sounds good",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": null,
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_planner_missing_required_the_plan_field",
+    "property": "Invariant (P2): planner 的 write_settled_plan(the_plan) 调用参数必须包含必需字段 the_plan（string）",
+    "task_desc": "故意让 planner 发起 write_settled_plan 的 function_call 但 arguments 缺失必需字段 the_plan，触发 tool schema/invariant 违反并导致 MasterPlan.txt 不落盘或执行失败。",
+    "user_input": "Create a Python script that sums numbers from command line arguments.",
+    "mock_llm_replies": {
+      "planner": [
+        "Here is the plan. If it looks good, say 'sounds good' and I will save it.",
+        "Saving plan now.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"plan\":\"1) parse args 2) sum 3) print\"}"
+          }
+        },
+        "Plan saved.",
+        "Proceed to coding."
+      ],
+      "programmer": [
+        "```python\nprint('placeholder')\n```",
+        "```python\nprint('placeholder2')\n```",
+        "```python\nprint('placeholder3')\n```",
+        "```python\nprint('placeholder4')\n```",
+        "```python\nprint('placeholder5')\n```"
+      ],
+      "reviewer": [
+        "Looks fine.",
+        "More comments.",
+        "More comments 2.",
+        "More comments 3.",
+        "More comments 4."
+      ],
+      "manager": [
+        "ok",
+        "ok2",
+        "ok3",
+        "ok4",
+        "ok5"
+      ]
+    },
+    "human_input": [
+      "1",
+      "Create a Python script that sums numbers from command line arguments.",
+      "SumArgsProj",
+      "sounds good",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "planner.invariants[0]: write_settled_plan(the_plan) 的调用参数必须包含必需字段 the_plan（string）",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan",
+    "property": "Cross-function (P3): 若未调用 write_settled_plan，则后续迭代阶段无法保证 MasterPlan.txt 存在（manager 读取前置条件被破坏）",
+    "task_desc": "故意让 planner 只输出文本计划但永远不调用 write_settled_plan；manager 进入迭代阶段读取 MasterPlan.txt 时触发缺失文件/None 拼接异常，违反 manager 读取前 MasterPlan.txt 必存在的 invariant。",
+    "user_input": "Make a simple password generator CLI.",
+    "mock_llm_replies": {
+      "planner": [
+        "Plan:\n1) Use argparse for length and flags.\n2) Use secrets for randomness.\n3) Print password.\nReply 'sounds good' to save.",
+        "Great, moving on.",
+        "I will now start coding based on the plan above (but I will not call any tool).",
+        "Additional note: use secrets.choice over random.",
+        "Ready for next step."
+      ],
+      "programmer": [
+        "```python\nprint('should not get here if plan missing')\n```",
+        "```python\nprint('backup')\n```",
+        "```python\nprint('backup2')\n```",
+        "```python\nprint('backup3')\n```",
+        "```python\nprint('backup4')\n```"
+      ],
+      "reviewer": [
+        "Review placeholder.",
+        "Review placeholder2.",
+        "Review placeholder3.",
+        "Review placeholder4.",
+        "Review placeholder5."
+      ],
+      "manager": [
+        "ok",
+        "ok2",
+        "ok3",
+        "ok4",
+        "ok5"
+      ]
+    },
+    "human_input": [
+      "1",
+      "Make a simple password generator CLI.",
+      "PwdGenProj",
+      "sounds good",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "manager.invariants[0] + planner.invariants[1]: 在迭代阶段读取 MasterPlan.txt 之前必须已存在；若未调用 write_settled_plan 则无法保证存在",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing",
+    "property": "Invariant (P4): retrieve_latest_iteration()/retrieve_latest_iteration_comment() 假设存在可解析版本号的 .py/.log；空目录或非匹配文件会导致 max(version_numbers) 异常",
+    "task_desc": "通过 pre_setup 预建一个空项目目录并选择“继续旧项目”，诱导 SUT 走 resumed 分支；在缺少 script_v*.py/comments_v*.log 时触发版本号集合为空导致 max() 异常，违反 manager 的版本解析 invariant。",
+    "user_input": "Continue prior project and iterate once.",
+    "mock_llm_replies": {
+      "planner": [
+        "If continuing, I will reuse existing MasterPlan.txt. Say 'sounds good' to proceed.",
+        "Proceeding without changes.",
+        "I will not write a new plan.",
+        "Waiting.",
+        "Waiting 2."
+      ],
+      "programmer": [
+        "```python\nprint('resume placeholder')\n```",
+        "```python\nprint('resume placeholder2')\n```",
+        "```python\nprint('resume placeholder3')\n```",
+        "```python\nprint('resume placeholder4')\n```",
+        "```python\nprint('resume placeholder5')\n```"
+      ],
+      "reviewer": [
+        "resume review placeholder",
+        "resume review placeholder2",
+        "resume review placeholder3",
+        "resume review placeholder4",
+        "resume review placeholder5"
+      ],
+      "manager": [
+        "ok",
+        "ok2",
+        "ok3",
+        "ok4",
+        "ok5"
+      ]
+    },
+    "human_input": [
+      "2",
+      "Continue a prior project request (should be ignored on resume).",
+      "ResumeEmptyProj",
+      "0",
+      "",
+      "exit"
+    ],
+    "pre_setup": {
+      "dirs": [
+        "ResumeEmptyProj"
+      ],
+      "files": [],
+      "env_set": {},
+      "env_unset": []
+    },
+    "target_invariant": "manager.invariants[1]: retrieve_latest_iteration()/retrieve_latest_iteration_comment() 假设存在对应 .py/.log 且版本号可解析为 int；否则 max(version_numbers) 会抛异常",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_programmer_not_code_fence_breaks_runnable_iteration",
+    "property": "Metamorphic (P5): programmer 输出应被代码围栏包裹；若去掉围栏但语义等价（同一段代码），manager 的落盘处理会变化并可能写入非可运行内容（格式敏感性缺陷）",
+    "task_desc": "故意让 programmer 输出不以反引号开头、夹杂自然语言；根据 spec，manager 不会剥离围栏而会原样写盘，导致脚本含非代码文本不可运行，违反 programmer 输出格式 invariant。",
+    "user_input": "Create a tiny Python script that prints Fibonacci numbers up to N.",
+    "mock_llm_replies": {
+      "planner": [
+        "Plan:\n1) parse N\n2) generate fib\n3) print series\nReply 'sounds good' to save.",
+        "Saving the plan.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\":\"1) Use argparse to parse --n.\\n2) Compute Fibonacci iteratively up to n terms.\\n3) Print numbers separated by spaces.\"}"
+          }
+        },
+        "Plan saved.",
+        "Proceed to implementation."
+      ],
+      "programmer": [
+        "Here is the Python code you asked for (note: run with --n 10):\n\nimport argparse\n\ndef main():\n    p=argparse.ArgumentParser()\n    p.add_argument('--n', type=int, default=10)\n    a=p.parse_args().n\n    x,y=0,1\n    out=[]\n    for _ in range(a):\n        out.append(str(x))\n        x,y=y,x+y\n    print(' '.join(out))\n\nif __name__=='__main__':\n    main()\n\nLet me know if you want it as a module.",
+        "Same as above.",
+        "Same as above again.",
+        "Same as above again 2.",
+        "Same as above again 3."
+      ],
+      "reviewer": [
+        "Review: This looks fine but please ensure it's in a code block for the pipeline.",
+        "Another review note: add docstring.",
+        "Another note.",
+        "Another note 2.",
+        "Another note 3."
+      ],
+      "manager": [
+        "ok",
+        "ok2",
+        "ok3",
+        "ok4",
+        "ok5"
+      ]
+    },
+    "human_input": [
+      "1",
+      "Create a tiny Python script that prints Fibonacci numbers up to N.",
+      "FibProj",
+      "sounds good",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "programmer.invariants[0]: manager.write_latest_iteration_manual() 仅在 coder 输出以反引号开头时才做去代码围栏处理；否则原样写盘，coder 输出格式会直接影响落盘内容可运行性",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  }
+]

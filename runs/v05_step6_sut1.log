@@ -1,0 +1,62 @@
+=== FLARE end-to-end on sut1 ===
+  mode:    mock
+  root:    AutoGen_IterativeCoding-main
+  n_seeds: 5    max_iters: 5    oracle_c: True
+
+[0/4] mas_ir: AST → MAS-IR → 多 pass 静态分析 ...
+      → 4 agents, 20 tool fns, 5 static diagnostics
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:18 [→F-08]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:26 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:89 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:103 [→F-09]
+        · H blocking_input_in_speaker_selector         @ AndyTools.py:74 [→I-10]
+
+[1/4] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...
+      → SpecJSON 5 字段: ['framework', 'agent_relationships', 'termination_patterns', 'agent_tasks', 'tool_calls', 'initialization_inputs']
+      → 写到 runs/v04_flare_sut1/spec.json
+
+[2/4] case_generator: SpecJSON → 5 个 seed CaseConfig ...
+      → 5 个 case:
+           · [unknown ] happy_path_basic_iteration
+           · [app     ] fault_planner_writes_plan_without_approval
+           · [app     ] fault_programmer_outputs_conversational_text
+           · [app     ] fault_reviewer_writes_code_instead_of_comments
+           · [framework] fault_planner_calls_undeclared_function
+      → 写到 runs/v04_flare_sut1/seeds.json
+
+[3/4] fuzz_loop: 5 轮 coverage-guided fuzz ...
+[autogen.oai.client: 05-19 15:36:11] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:36:11] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:36:11] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 00] seed=fault_reviewer_writes_code_ins op=temp_scaling  delta=+  3  ok' n_viol= 12  ✅ accept
+[autogen.oai.client: 05-19 15:37:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:37:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:37:21] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 01] seed=fault_planner_writes_plan_with op=temp_scaling  delta=+  0  ok' n_viol=  6  ⬇ down-weight
+[autogen.oai.client: 05-19 15:38:38] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:38:38] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:38:39] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 02] seed=fault_reviewer_writes_code_ins op=joint         delta=+  0  ok' n_viol=  7  ⬇ down-weight
+[autogen.oai.client: 05-19 15:41:27] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:41:27] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:41:27] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 03] seed=fault_planner_calls_undeclared op=temp_scaling  delta=+  3  ok' n_viol= 10  ✅ accept
+[autogen.oai.client: 05-19 15:45:47] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:45:48] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[autogen.oai.client: 05-19 15:45:48] {363} WARNING - The API key specified is not a valid OpenAI format; it won't work with the OpenAI-hosted model.
+[fuzz iter 04] seed=fault_reviewer_writes_code_ins op=temp_scaling  delta=+  0  ok' n_viol=  7  ⬇ down-weight
+
+======================================================================
+accepted   :  2/5
+violations :  42
+final seed_weights (top 3):
+  fault_planner_calls_undeclared_function                 → 2.00
+  happy_path_basic_iteration                              → 1.00
+  fault_programmer_outputs_conversational_text            → 1.00
+final op_weights:
+  temp_scaling    → 2.00
+  model_switch    → 1.00
+  seq_reorder     → 1.00
+  joint           → 0.50
+
+完整报告 -> runs/v04_flare_sut1/{spec.json, seeds.json, fuzz/fuzz_report.{json,md}}

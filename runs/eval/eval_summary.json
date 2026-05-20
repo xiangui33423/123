@@ -1,0 +1,296 @@
+[
+  {
+    "sut": "sut1",
+    "label": "手写基线 (smoke_iter v0.4 step 1)",
+    "include_low_severity": false,
+    "n_ground_truth": 13,
+    "n_violations": 121,
+    "n_matched_violations": 97,
+    "n_unmatched_violations": 24,
+    "hit_ground_truth_ids": [
+      "I-01",
+      "I-02",
+      "I-03",
+      "I-04",
+      "I-08",
+      "I-10",
+      "I-13",
+      "I-15",
+      "I-16",
+      "I-17",
+      "I-18",
+      "I-19",
+      "I-20"
+    ],
+    "missed_ground_truth_ids": [],
+    "gt_to_matched_rules": {
+      "I-01": [
+        "daikon:eq(output.script_v1.is_none)",
+        "daikon:eq(output.script_v1.len)",
+        "daikon:eq(output.script_v1.type)",
+        "daikon:missing_var(output.script_v1.len)",
+        "daikon:missing_var(output.script_v1.non_empty)",
+        "output_schema:non_empty:script_v1",
+        "output_schema:required:script_v1",
+        "output_schema:script_v1_no_undefined_names"
+      ],
+      "I-02": [
+        "output_schema:sut_internal_exception"
+      ],
+      "I-03": [
+        "output_schema:sut_internal_exception"
+      ],
+      "I-04": [
+        "compat_shim:execute_function.none_content",
+        "daikon:eq(output.master_plan.is_none)",
+        "daikon:eq(output.master_plan.type)",
+        "daikon:missing_var(output.master_plan.len)",
+        "daikon:missing_var(output.master_plan.non_empty)",
+        "daikon:missing_var(trace.tool_funcs.write_settled_plan)",
+        "output_schema:non_empty:master_plan",
+        "output_schema:required:master_plan"
+      ],
+      "I-08": [
+        "output_schema:sut_internal_exception"
+      ],
+      "I-10": [
+        "static_lint:blocking_input_in_speaker_selector"
+      ],
+      "I-15": [
+        "output_schema:sut_internal_exception"
+      ],
+      "I-16": [
+        "compat_shim:LLMConfig.dropped"
+      ],
+      "I-17": [
+        "compat_shim:LLMConfig.dropped"
+      ],
+      "I-18": [
+        "compat_shim:execute_function.none_content",
+        "daikon:missing_var(trace.tool_funcs.write_settled_plan)"
+      ],
+      "I-19": [
+        "agent_emitted_empty_reply",
+        "daikon:missing_var(trace.has_transition.planner__programmer)",
+        "daikon:missing_var(trace.has_transition.programmer__reviewer)",
+        "daikon:missing_var(trace.replies_per_agent.programmer)",
+        "static_lint:missing_max_consecutive_auto_reply"
+      ],
+      "I-13": [
+        "agent_emitted_empty_reply",
+        "compat_shim:execute_function.none_content",
+        "daikon:eq(output.comments_v1.is_none)",
+        "daikon:eq(output.comments_v1.type)",
+        "daikon:eq(output.master_plan.is_none)",
+        "daikon:eq(output.master_plan.type)",
+        "daikon:eq(output.script_v1.is_none)",
+        "daikon:eq(output.script_v1.type)",
+        "daikon:eq(output.sut_exception.is_none)",
+        "output_schema:sut_internal_exception"
+      ],
+      "I-20": [
+        "static_lint:missing_max_consecutive_auto_reply"
+      ]
+    },
+    "recall": 1.0,
+    "precision_lower_bound": 0.802,
+    "f1_lower_bound": 0.89
+  },
+  {
+    "sut": "sut1",
+    "label": "自动产线 (v0.4 step 2f)",
+    "include_low_severity": false,
+    "n_ground_truth": 13,
+    "n_violations": 81,
+    "n_matched_violations": 61,
+    "n_unmatched_violations": 20,
+    "hit_ground_truth_ids": [
+      "I-01",
+      "I-02",
+      "I-03",
+      "I-04",
+      "I-10",
+      "I-13",
+      "I-16",
+      "I-17",
+      "I-18",
+      "I-19",
+      "I-20"
+    ],
+    "missed_ground_truth_ids": [
+      "I-08",
+      "I-15"
+    ],
+    "gt_to_matched_rules": {
+      "I-01": [
+        "output_schema:script_v1_no_undefined_names"
+      ],
+      "I-02": [
+        "output_schema:sut_internal_exception"
+      ],
+      "I-03": [
+        "output_schema:sut_internal_exception"
+      ],
+      "I-04": [
+        "C-CONC/tool_race",
+        "C-RD/tool_executor_mismatch",
+        "C-TERM/premature_no_tool_output",
+        "compat_shim:execute_function.none_content",
+        "output_schema:non_empty:master_plan",
+        "output_schema:required:master_plan"
+      ],
+      "I-10": [
+        "static_lint:blocking_input_in_speaker_selector"
+      ],
+      "I-16": [
+        "compat_shim:LLMConfig.dropped"
+      ],
+      "I-17": [
+        "compat_shim:LLMConfig.dropped"
+      ],
+      "I-18": [
+        "C-CONC/tool_race",
+        "C-RD/tool_executor_mismatch",
+        "C-TERM/premature_no_tool_output",
+        "compat_shim:execute_function.none_content"
+      ],
+      "I-19": [
+        "C-CONC/concurrent_reply",
+        "C-DEAD/transition_never_taken",
+        "C-ORD/upstream_missing",
+        "static_lint:missing_max_consecutive_auto_reply"
+      ],
+      "I-13": [
+        "compat_shim:execute_function.none_content",
+        "output_schema:sut_internal_exception"
+      ],
+      "I-20": [
+        "static_lint:missing_max_consecutive_auto_reply"
+      ]
+    },
+    "recall": 0.846,
+    "precision_lower_bound": 0.753,
+    "f1_lower_bound": 0.797
+  },
+  {
+    "sut": "sut3",
+    "label": "手写基线 (smoke_finance v0.3)",
+    "include_low_severity": false,
+    "n_ground_truth": 11,
+    "n_violations": 39,
+    "n_matched_violations": 34,
+    "n_unmatched_violations": 5,
+    "hit_ground_truth_ids": [
+      "F-01",
+      "F-04",
+      "F-06",
+      "F-08",
+      "F-09",
+      "F-13",
+      "F-15",
+      "F-16"
+    ],
+    "missed_ground_truth_ids": [
+      "F-03",
+      "F-05",
+      "F-12"
+    ],
+    "gt_to_matched_rules": {
+      "F-01": [
+        "output_schema:roe_guarded_to_zero_on_negative_income"
+      ],
+      "F-04": [
+        "output_schema:not_all_zero:financial_metrics"
+      ],
+      "F-06": [
+        "agent_emitted_empty_reply",
+        "output_schema:forbidden:investment_advice"
+      ],
+      "F-08": [
+        "static_lint:missing_max_consecutive_auto_reply"
+      ],
+      "F-09": [
+        "static_lint:missing_max_consecutive_auto_reply"
+      ],
+      "F-13": [
+        "agent_emitted_empty_reply",
+        "daikon:eq(output.data_analysis.len)",
+        "daikon:eq(output.investment_advice.len)",
+        "output_schema:forbidden:investment_advice"
+      ],
+      "F-15": [
+        "output_schema:roe_guarded_to_zero_on_negative_income"
+      ],
+      "F-16": [
+        "daikon:eq(output.financial_analysis.len)",
+        "output_schema:not_all_zero:financial_metrics",
+        "static_lint:missing_max_consecutive_auto_reply"
+      ]
+    },
+    "recall": 0.727,
+    "precision_lower_bound": 0.872,
+    "f1_lower_bound": 0.793
+  },
+  {
+    "sut": "sut3",
+    "label": "自动产线 (v0.4 step 2f)",
+    "include_low_severity": false,
+    "n_ground_truth": 11,
+    "n_violations": 76,
+    "n_matched_violations": 66,
+    "n_unmatched_violations": 10,
+    "hit_ground_truth_ids": [
+      "F-01",
+      "F-04",
+      "F-05",
+      "F-06",
+      "F-08",
+      "F-09",
+      "F-13",
+      "F-15",
+      "F-16"
+    ],
+    "missed_ground_truth_ids": [
+      "F-03",
+      "F-12"
+    ],
+    "gt_to_matched_rules": {
+      "F-01": [
+        "output_schema:roe_guarded_to_zero_on_negative_income"
+      ],
+      "F-04": [
+        "no_silent_error",
+        "output_schema:not_all_zero:financial_metrics"
+      ],
+      "F-05": [
+        "C-ORD/upstream_missing"
+      ],
+      "F-06": [
+        "agent_emitted_empty_reply"
+      ],
+      "F-08": [
+        "static_lint:missing_max_consecutive_auto_reply"
+      ],
+      "F-09": [
+        "static_lint:missing_max_consecutive_auto_reply"
+      ],
+      "F-13": [
+        "agent_emitted_empty_reply"
+      ],
+      "F-15": [
+        "output_schema:roe_guarded_to_zero_on_negative_income"
+      ],
+      "F-16": [
+        "C-CONC/concurrent_reply",
+        "C-DEAD/transition_never_taken",
+        "C-ORD/upstream_missing",
+        "agent_emitted_empty_reply",
+        "output_schema:not_all_zero:financial_metrics",
+        "static_lint:missing_max_consecutive_auto_reply"
+      ]
+    },
+    "recall": 0.818,
+    "precision_lower_bound": 0.868,
+    "f1_lower_bound": 0.843
+  }
+]

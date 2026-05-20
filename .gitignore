@@ -22,7 +22,7 @@ htmlcov/
 .claude/
 
 # 运行产物（限定仓库根，避免误伤 SUT 里同名目录如 src/reports/、tests/runs/）
-/runs/
+
 /reports/
 trace_*.json
 

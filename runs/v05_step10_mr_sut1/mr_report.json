@@ -1,0 +1,59 @@
+[
+  {
+    "seed_name": "happy_path_full_workflow",
+    "n_perturbations": 3,
+    "n_violations": 0,
+    "violations": []
+  },
+  {
+    "seed_name": "fault_planner_write_plan_without_approval",
+    "n_perturbations": 3,
+    "n_violations": 1,
+    "violations": [
+      {
+        "rule": "metamorphic:swap_first_two_replies",
+        "diff_keys": [
+          "sut_exception",
+          "output_non_empty"
+        ],
+        "confidence": 0.7
+      }
+    ]
+  },
+  {
+    "seed_name": "fault_programmer_outputs_conversational_text",
+    "n_perturbations": 3,
+    "n_violations": 1,
+    "violations": [
+      {
+        "rule": "metamorphic:swap_first_two_replies",
+        "diff_keys": [
+          "sut_exception",
+          "output_non_empty"
+        ],
+        "confidence": 0.7
+      }
+    ]
+  },
+  {
+    "seed_name": "fault_reviewer_writes_code",
+    "n_perturbations": 3,
+    "n_violations": 1,
+    "violations": [
+      {
+        "rule": "metamorphic:swap_first_two_replies",
+        "diff_keys": [
+          "sut_exception",
+          "output_non_empty"
+        ],
+        "confidence": 0.7
+      }
+    ]
+  },
+  {
+    "seed_name": "fault_function_call_missing_required_param",
+    "n_perturbations": 3,
+    "n_violations": 0,
+    "violations": []
+  }
+]

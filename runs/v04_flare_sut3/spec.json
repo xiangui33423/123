@@ -1,0 +1,100 @@
+{
+  "framework": {
+    "name": "AutoGen",
+    "selector_mode": "single_chain",
+    "key_apis": [
+      "ConversableAgent",
+      "AssistantAgent",
+      "UserProxyAgent",
+      "initiate_chat",
+      "last_message"
+    ],
+    "notes": "UserProxyAgent human_input_mode=NEVER。不使用 GroupChat/GroupChatManager，不注册 function_map（所有计算由本地类 SimpleFinancialAnalyzer 和 SimpleRiskAnalyzer 完成），网络层 yfinance 被 mock。"
+  },
+  "agent_relationships": [
+    {
+      "from": "user_proxy",
+      "to": "data_analyst",
+      "dep_type": "initiate_chat",
+      "note": "编排器控制 user_proxy 向 data_analyst 发送分析起始消息"
+    },
+    {
+      "from": "user_proxy",
+      "to": "financial_analyst",
+      "dep_type": "initiate_chat",
+      "note": "编排器控制 user_proxy 将 data_analyst 的输出传递给 financial_analyst"
+    },
+    {
+      "from": "user_proxy",
+      "to": "risk_analyst",
+      "dep_type": "initiate_chat",
+      "note": "编排器控制 user_proxy 将 data_analyst 的输出传递给 risk_analyst"
+    },
+    {
+      "from": "user_proxy",
+      "to": "investment_advisor",
+      "dep_type": "initiate_chat",
+      "note": "编排器控制 user_proxy 将 financial_analyst 和 risk_analyst 的输出传递给 investment_advisor"
+    }
+  ],
+  "termination_patterns": [
+    {
+      "trigger": "每个 initiate_chat 调用完成后自动终止",
+      "expected": "编排器顺序执行下一个 initiate_chat，直至所有分析 Agent 都完成一次调用"
+    },
+    {
+      "trigger": "整个 orchestrate_analysis 执行完毕",
+      "expected": "返回整合后的分析结果字典，无循环协商"
+    }
+  ],
+  "agent_tasks": [
+    {
+      "agent": "user_proxy",
+      "input": "编排器传入各 Agent 发送消息的内容",
+      "output": "纯文本 reply（由目标 Agent 返回）",
+      "responsibility": "协调并按顺序触发各专业 Agent 分析流程",
+      "invariants": [
+        "必须依次调用 data_analyst、financial_analyst、risk_analyst、investment_advisor 的 initiate_chat",
+        "human_input_mode 为 NEVER，不能等待用户输入"
+      ]
+    },
+    {
+      "agent": "data_analyst",
+      "input": "包含股票代码、财务指标、风险指标、行业等信息的文本消息",
+      "output": "纯文本 reply（分析摘要）",
+      "responsibility": "分析原始数据，提取关键信息并为后续智能体提供数据洞察",
+      "invariants": [
+        "必须返回文本分析结果，供 financial_analyst 和 risk_analyst 使用"
+      ]
+    },
+    {
+      "agent": "financial_analyst",
+      "input": "data_analyst 的最后一条消息内容（包含数据洞察）",
+      "output": "纯文本 reply（深度财务分析）",
+      "responsibility": "基于数据分析师的发现进行深入的财务分析和评估",
+      "invariants": [
+        "必须基于 data_analyst 的输出进行财务分析"
+      ]
+    },
+    {
+      "agent": "risk_analyst",
+      "input": "data_analyst 的最后一条消息内容（包含数据洞察）",
+      "output": "纯文本 reply（风险评估）",
+      "responsibility": "基于数据分析师的发现进行全面的风险评估",
+      "invariants": [
+        "必须基于 data_analyst 的输出进行风险分析"
+      ]
+    },
+    {
+      "agent": "investment_advisor",
+      "input": "financial_analyst 和 risk_analyst 的最后一条消息内容",
+      "output": "纯文本 reply（综合投资建议）",
+      "responsibility": "整合所有分析结果，提供综合投资建议与评级",
+      "invariants": [
+        "必须基于 financial_analyst 和 risk_analyst 的输出给出最终投资建议"
+      ]
+    }
+  ],
+  "tool_calls": [],
+  "initialization_inputs": []
+}

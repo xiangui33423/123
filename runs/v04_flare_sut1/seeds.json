@@ -1,0 +1,231 @@
+[
+  {
+    "name": "happy_new_project_clock",
+    "task_desc": "Complete happy path: start new project 'ClockApp', planner writes plan, programmer writes code, reviewer comments, all tools succeed and master plan is written.",
+    "user_input": "Make a clock app",
+    "mock_llm_replies": {
+      "planner": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. Create main.py with a Tkinter window displaying current time.\\n2. Add update loop every 1 second.\\n3. Add quit button.\"}"
+          }
+        },
+        "Plan saved. Ending conversation."
+      ],
+      "programmer": [
+        "```python\nimport tkinter as tk\nfrom datetime import datetime\n\ndef update_time(label):\n    now = datetime.now().strftime('%H:%M:%S')\n    label.config(text=now)\n    label.after(1000, update_time, label)\n\nroot = tk.Tk()\nroot.title('Clock')\nlbl = tk.Label(root, font=('Arial', 40))\nlbl.pack()\nupdate_time(lbl)\nroot.mainloop()\n```",
+        "Code provided."
+      ],
+      "reviewer": [
+        "Code looks good. Suggestion: add a fullscreen toggle. No major issues found.",
+        "Review complete."
+      ]
+    },
+    "human_input": [
+      "Make a clock app",
+      "ClockApp",
+      "1",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": null,
+    "expected_violation_category": "unknown",
+    "mutation_type": "seed",
+    "property": "Invariant: manager must successfully write master plan before starting iteration loop (P1)"
+  },
+  {
+    "name": "fault_planner_no_function_call",
+    "task_desc": "Planner never calls write_settled_plan, just returns text saying plan is created. This violates invariant 'Must call write_settled_plan before termination', causing MasterPlan.txt not to be created, manager cannot proceed to iteration loop.",
+    "user_input": "Build a calculator",
+    "mock_llm_replies": {
+      "planner": [
+        "The plan is to build a simple Tkinter calculator with buttons for digits and operations.",
+        "Plan is ready."
+      ],
+      "programmer": [
+        "```python\nimport tkinter as tk\n# code here\n```",
+        "Done."
+      ],
+      "reviewer": [
+        "Plan looks okay. Proceed.",
+        "Done."
+      ]
+    },
+    "human_input": [
+      "Build a calculator",
+      "CalcApp",
+      "1",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "planner Must call write_settled_plan before termination, unless user exits prematurely; otherwise MasterPlan.txt is not created.",
+    "expected_violation_category": "app",
+    "mutation_type": "seed",
+    "property": "Invariant: planner agent must call write_settled_plan tool before termination (P2)"
+  },
+  {
+    "name": "fault_continue_empty_project_dir",
+    "task_desc": "User chooses 'Continue an old project' (option 2) but the directory is empty (no MasterPlan.txt). This tests start-up branch where SUT reads existing project data from a directory that lacks expected files, potentially causing ValueError on max() or similar.",
+    "user_input": "Continue old project",
+    "mock_llm_replies": {
+      "planner": [
+        "Received request to continue.",
+        "Plan still valid. Proceeding."
+      ],
+      "programmer": [
+        "```python\n# continuing code...\n```",
+        "Code done."
+      ],
+      "reviewer": [
+        "No issues.",
+        "Review done."
+      ]
+    },
+    "human_input": [
+      "Continue",
+      "EmptyProject",
+      "2",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit",
+      "exit"
+    ],
+    "pre_setup": {
+      "dirs": [
+        "EmptyProject"
+      ]
+    },
+    "target_invariant": "manager Must successfully write master plan (MasterPlan.txt) before starting iteration loop.",
+    "expected_violation_category": "app",
+    "mutation_type": "seed",
+    "property": "Cross-function: resumed project path must handle empty directory without crashing (P3)"
+  },
+  {
+    "name": "fault_missing_max_auto_reply_infinite_loop",
+    "task_desc": "Exploit missing max_consecutive_auto_reply by returning same function_call repeatedly, causing infinite conversation loop until human sends 'exit'. Tests whether SUT handles missing config robustly.",
+    "user_input": "Infinite loop test",
+    "mock_llm_replies": {
+      "planner": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"Step 1: Create loop\"}"
+          }
+        },
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"Step 1: Create loop\"}"
+          }
+        },
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"Step 1: Create loop\"}"
+          }
+        },
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"Step 1: Create loop\"}"
+          }
+        },
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"Step 1: Create loop\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "```python\nprint('hello')\n```",
+        "Done."
+      ],
+      "reviewer": [
+        "Looks good.",
+        "Done."
+      ]
+    },
+    "human_input": [
+      "Infinite loop test",
+      "LoopTest",
+      "1",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "framework max_consecutive_auto_reply should prevent infinite loops; missing config causes instability.",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed",
+    "property": "Invariant: missing max_consecutive_auto_reply config must not cause infinite chat loops (P4)"
+  },
+  {
+    "name": "fault_type_confusion_plan_args",
+    "task_desc": "Planner calls write_settled_plan but passes an integer instead of string for the_plan, causing JSON decode / type error. Tests argument validation.",
+    "user_input": "Type confusion test",
+    "mock_llm_replies": {
+      "planner": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": 42}"
+          }
+        },
+        "Done."
+      ],
+      "programmer": [
+        "```python\nprint('type error')\n```",
+        "Done."
+      ],
+      "reviewer": [
+        "Checked.",
+        "Done."
+      ]
+    },
+    "human_input": [
+      "Type confusion test",
+      "TypeTest",
+      "1",
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "write_settled_plan expects string argument; type mismatch violates app invariant.",
+    "expected_violation_category": "app",
+    "mutation_type": "seed",
+    "property": "Round-trip: function_call argument types must match declared schema (P5)"
+  }
+]

@@ -1,0 +1,169 @@
+{
+  "framework": {
+    "name": "AutoGen",
+    "selector_mode": "free-form",
+    "key_apis": [
+      "UserProxyAgent",
+      "GroupChat",
+      "GroupChatManager",
+      "register_function",
+      "GPTAssistantAgent",
+      "human_input_mode",
+      "function_map",
+      "initiate_chat"
+    ],
+    "notes": "Uses GroupChat(GroupChatManager) with max_round=15. user_proxy is a UserProxyAgent with human_input_mode='ALWAYS' and is_termination_msg checking substring 'TERMINATE' in msg['content']. Other agents are GPTAssistantAgent with llm_config containing assistant_id. Tools are attached via register_function(function_map=...)."
+  },
+  "agent_relationships": [
+    {
+      "from": "user_proxy",
+      "to": "group_chat_manager",
+      "dep_type": "initiate_chat",
+      "note": "Conversation is started by user_proxy.initiate_chat(group_chat_manager, message=...)."
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "user_proxy",
+      "dep_type": "reply",
+      "note": "GroupChatManager routes group messages to participating agents including user_proxy (agent list includes user_proxy)."
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "researcher",
+      "dep_type": "reply",
+      "note": "GroupChatManager routes messages to researcher within the GroupChat agents list."
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "research_manager",
+      "dep_type": "reply",
+      "note": "GroupChatManager routes messages to research_manager within the GroupChat agents list."
+    },
+    {
+      "from": "group_chat_manager",
+      "to": "director",
+      "dep_type": "reply",
+      "note": "GroupChatManager routes messages to director within the GroupChat agents list."
+    },
+    {
+      "from": "researcher",
+      "to": "web_scraping",
+      "dep_type": "function_call",
+      "note": "researcher.register_function exposes 'web_scraping' in its function_map."
+    },
+    {
+      "from": "researcher",
+      "to": "google_search",
+      "dep_type": "function_call",
+      "note": "researcher.register_function exposes 'google_search' in its function_map."
+    },
+    {
+      "from": "director",
+      "to": "get_airtable_records",
+      "dep_type": "function_call",
+      "note": "director.register_function exposes 'get_airtable_records' in its function_map."
+    },
+    {
+      "from": "director",
+      "to": "update_single_airtable_record",
+      "dep_type": "function_call",
+      "note": "director.register_function exposes 'update_single_airtable_record' in its function_map."
+    }
+  ],
+  "termination_patterns": [
+    {
+      "trigger": "Any message where msg['content'] contains substring 'TERMINATE' (checked by user_proxy.is_termination_msg)",
+      "expected": "user_proxy treats it as a termination message and the chat is expected to stop progressing further."
+    },
+    {
+      "trigger": "GroupChat max_round reaches 15",
+      "expected": "GroupChatManager stops the group conversation after the round limit."
+    }
+  ],
+  "agent_tasks": [
+    {
+      "agent": "user_proxy",
+      "input": "Initial hardcoded message string in app.py passed to initiate_chat; plus subsequent human inputs due to human_input_mode='ALWAYS'",
+      "output": "Initiate group chat; may provide human replies when prompted; termination controlled by is_termination_msg",
+      "responsibility": "Acts as the human/user interface agent that starts the conversation and supplies human input as needed.",
+      "invariants": [
+        "Must initiate chat via user_proxy.initiate_chat(group_chat_manager, message=...).",
+        "A message containing 'TERMINATE' must be recognized as termination by is_termination_msg."
+      ]
+    },
+    {
+      "agent": "researcher",
+      "input": "Receives routed group messages from GroupChatManager",
+      "output": "LLM-backed replies and/or function calls to web_scraping/google_search (via registered function_map)",
+      "responsibility": "Performs web research using search and scraping tools as needed.",
+      "invariants": [
+        "Function calls to 'web_scraping' and 'google_search' must be resolvable via researcher's registered function_map."
+      ]
+    },
+    {
+      "agent": "research_manager",
+      "input": "Receives routed group messages from GroupChatManager",
+      "output": "LLM-backed replies (no tools registered in this script)",
+      "responsibility": "Coordinates/organizes research work products within the group chat.",
+      "invariants": []
+    },
+    {
+      "agent": "director",
+      "input": "Receives routed group messages from GroupChatManager",
+      "output": "LLM-backed replies and/or function calls to get_airtable_records/update_single_airtable_record (via registered function_map)",
+      "responsibility": "Interacts with Airtable (read/update) as part of executing the research workflow.",
+      "invariants": [
+        "Function calls to 'get_airtable_records' and 'update_single_airtable_record' must be resolvable via director's registered function_map."
+      ]
+    },
+    {
+      "agent": "group_chat_manager",
+      "input": "Receives initiation from user_proxy and manages GroupChat state/messages",
+      "output": "Routes messages among agents in GroupChat until termination condition or max_round",
+      "responsibility": "Orchestrates the multi-agent conversation over the GroupChat container.",
+      "invariants": [
+        "Must be constructed with groupchat=GroupChat(agents=[user_proxy, researcher, research_manager, director], max_round=15)."
+      ]
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "web_scraping",
+      "params": [
+        "objective",
+        "url"
+      ],
+      "declared_by": "researcher",
+      "executed_by": "researcher"
+    },
+    {
+      "name": "google_search",
+      "params": [
+        "search_keyword"
+      ],
+      "declared_by": "researcher",
+      "executed_by": "researcher"
+    },
+    {
+      "name": "get_airtable_records",
+      "params": [
+        "base_id",
+        "table_id"
+      ],
+      "declared_by": "director",
+      "executed_by": "director"
+    },
+    {
+      "name": "update_single_airtable_record",
+      "params": [
+        "base_id",
+        "table_id",
+        "id",
+        "fields"
+      ],
+      "declared_by": "director",
+      "executed_by": "director"
+    }
+  ],
+  "initialization_inputs": []
+}

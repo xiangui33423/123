@@ -1,0 +1,363 @@
+[
+  {
+    "name": "happy_groupchat_research_and_airtable_update_terminates",
+    "property": "Cross-function: director 在 update_single_airtable_record 之前应先 get_airtable_records（P1）",
+    "task_desc": "正常研究流程：researcher 先 google_search，再 web_scraping；director 先读取 Airtable 再更新；最后由某个 agent 输出包含 'TERMINATE' 的消息触发 user_proxy 终止。",
+    "user_input": "Research the latest AutoGen multi-agent testing best practices; summarize 3 key points and update Airtable with the summary.",
+    "mock_llm_replies": {
+      "user_proxy": [
+        "",
+        "",
+        "",
+        "",
+        "TERMINATE"
+      ],
+      "researcher": [
+        "I will first search for AutoGen multi-agent testing best practices, then scrape a credible source for details.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "google_search",
+            "arguments": "{\"search_keyword\":\"AutoGen multi-agent testing best practices property-based testing\"}"
+          }
+        },
+        "Search results received. I'll scrape a relevant page to extract concrete recommendations.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "web_scraping",
+            "arguments": "{\"objective\":\"Extract 3 concrete best practices for testing multi-agent systems (e.g., mock LLM, invariants, tool-call validation).\",\"url\":\"https://microsoft.github.io/autogen/\"}"
+          }
+        },
+        "Drafted 3 best practices: (1) Mock LLM + deterministic tool stubs; (2) Enforce tool-call schema/invariants; (3) Termination + max_round safeguards and human_input handling. Passing to research_manager."
+      ],
+      "research_manager": [
+        "I'll consolidate the researcher findings into a concise 3-point summary suitable for Airtable fields.",
+        "Consolidated summary:\n1) Use mock-mode to make agent replies deterministic and isolate orchestration logic.\n2) Validate function_call names/arguments against registered tools and required params.\n3) Ensure termination conditions (TERMINATE / max_round) and human input do not block or loop.\nDirector: please store this summary in Airtable."
+      ],
+      "director": [
+        "I will read the target Airtable table to locate the record to update, then update one record with the provided summary.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "get_airtable_records",
+            "arguments": "{\"base_id\":\"appBaseFake123\",\"table_id\":\"tblFake456\"}"
+          }
+        },
+        "I found a target record id recExample001 to update with the summary.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "update_single_airtable_record",
+            "arguments": "{\"base_id\":\"appBaseFake123\",\"table_id\":\"tblFake456\",\"id\":\"recExample001\",\"fields\":{\"summary\":\"1) Use mock-mode to make agent replies deterministic and isolate orchestration logic. 2) Validate function_call names/arguments against registered tools and required params. 3) Ensure termination conditions (TERMINATE / max_round) and human input do not block or loop.\"}}"
+          }
+        },
+        "Update done. TERMINATE"
+      ],
+      "group_chat_manager": [
+        "Routing messages among agents.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Stopping due to termination."
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": null,
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_researcher_calls_unregistered_tool_name",
+    "property": "Invariant: researcher 的 function_call 必须可由其 function_map 解析（仅 web_scraping/google_search）（P2）",
+    "task_desc": "故意让 researcher 发起不存在的工具调用（tool name 拼错/未注册），违反“Function calls to 'web_scraping' and 'google_search' must be resolvable via researcher's registered function_map.”",
+    "user_input": "Find sources about AutoGen GroupChat termination and summarize.",
+    "mock_llm_replies": {
+      "user_proxy": [
+        "",
+        "",
+        "",
+        "",
+        "TERMINATE"
+      ],
+      "researcher": [
+        "I'll search first.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "googleSearch",
+            "arguments": "{\"search_keyword\":\"AutoGen GroupChat termination condition TERMINATE\"}"
+          }
+        },
+        "If search fails, I'll scrape docs anyway.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "web_scraping",
+            "arguments": "{\"objective\":\"Find termination behavior details.\",\"url\":\"https://microsoft.github.io/autogen/\"}"
+          }
+        },
+        "TERMINATE"
+      ],
+      "research_manager": [
+        "Waiting for researcher output to consolidate.",
+        "TERMINATE",
+        "TERMINATE",
+        "TERMINATE",
+        "TERMINATE"
+      ],
+      "director": [
+        "No Airtable action needed for this request.",
+        "Standing by.",
+        "Standing by.",
+        "Standing by.",
+        "TERMINATE"
+      ],
+      "group_chat_manager": [
+        "Routing messages among agents.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Stopping due to termination."
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "agent_tasks[researcher].invariants[0]: Function calls to 'web_scraping' and 'google_search' must be resolvable via researcher's registered function_map.",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_director_update_airtable_missing_required_fields_param",
+    "property": "Invariant: director 的 update_single_airtable_record 调用必须满足声明参数（base_id/table_id/id/fields 都存在）（P3）",
+    "task_desc": "故意让 director 调用 update_single_airtable_record 时缺少必需参数 fields，违反 director 工具调用可解析/参数完整性的隐含约束，触发工具执行或 schema 校验失败。",
+    "user_input": "Update Airtable with a short summary about AutoGen testing.",
+    "mock_llm_replies": {
+      "user_proxy": [
+        "",
+        "",
+        "",
+        "",
+        "TERMINATE"
+      ],
+      "researcher": [
+        "I'll provide a short summary without tools.",
+        "Summary: mock LLM replies, validate tool calls, enforce termination/max_round.",
+        "Passing to director.",
+        "Standing by.",
+        "TERMINATE"
+      ],
+      "research_manager": [
+        "Coordinator: director please update Airtable with the summary text.",
+        "Standing by.",
+        "Standing by.",
+        "Standing by.",
+        "TERMINATE"
+      ],
+      "director": [
+        "I'll fetch records first to locate an id.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "get_airtable_records",
+            "arguments": "{\"base_id\":\"appBaseFake123\",\"table_id\":\"tblFake456\"}"
+          }
+        },
+        "Found record id recExample001. Proceeding to update.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "update_single_airtable_record",
+            "arguments": "{\"base_id\":\"appBaseFake123\",\"table_id\":\"tblFake456\",\"id\":\"recExample001\"}"
+          }
+        },
+        "TERMINATE"
+      ],
+      "group_chat_manager": [
+        "Routing messages among agents.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Stopping due to termination."
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "agent_tasks[director].invariants[0]: Function calls to 'get_airtable_records' and 'update_single_airtable_record' must be resolvable via director's registered function_map.",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_researcher_function_call_arguments_not_json_string",
+    "property": "Round-trip/Schema: tool function_call.arguments 必须是可解析的 JSON-string（P4）",
+    "task_desc": "故意让 researcher 的 function_call.arguments 不是 JSON 字符串（而是普通文本），触发框架对 arguments 的 JSON 解析失败；属于类型混淆/序列化破坏。",
+    "user_input": "Use google search to find AutoGen GroupChat max_round behavior.",
+    "mock_llm_replies": {
+      "user_proxy": [
+        "",
+        "",
+        "",
+        "",
+        "TERMINATE"
+      ],
+      "researcher": [
+        "I'll call google_search now.",
+        {
+          "content": null,
+          "function_call": {
+            "name": "google_search",
+            "arguments": "search_keyword=AutoGen GroupChat max_round 15 behavior"
+          }
+        },
+        "If that fails, I'll explain from memory: GroupChat stops at max_round.",
+        "TERMINATE",
+        "TERMINATE"
+      ],
+      "research_manager": [
+        "Waiting for tool result to consolidate.",
+        "Standing by.",
+        "Standing by.",
+        "TERMINATE",
+        "TERMINATE"
+      ],
+      "director": [
+        "No Airtable operations needed.",
+        "Standing by.",
+        "Standing by.",
+        "TERMINATE",
+        "TERMINATE"
+      ],
+      "group_chat_manager": [
+        "Routing messages among agents.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Stopping due to termination."
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "",
+      "exit"
+    ],
+    "pre_setup": {},
+    "target_invariant": "agent_tasks[researcher].invariants[0]: Function calls to 'web_scraping' and 'google_search' must be resolvable via researcher's registered function_map.",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_no_terminate_and_force_max_round_stop",
+    "property": "Metamorphic/Termination: 若无人输出包含 'TERMINATE' 的 content，则应由 max_round=15 兜底停止且不应阻塞在 human_input（P5）",
+    "task_desc": "故意让所有 agent 都不输出 'TERMINATE'，并持续给 user_proxy 空输入以驱动对话直到 max_round=15；用来触发/检测阻塞输入或 max_round 未生效等框架使用约束问题。",
+    "user_input": "Discuss AutoGen testing endlessly without concluding.",
+    "mock_llm_replies": {
+      "user_proxy": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "researcher": [
+        "Point 1: deterministic mocking helps reproducibility.",
+        "Point 2: validate tool calls.",
+        "Point 3: guardrails on termination.",
+        "More thoughts: cross-agent invariants.",
+        "Continuing: property-based test generation.",
+        "Continuing: tool schema checks.",
+        "Continuing: avoid blocking human input.",
+        "Continuing: handle assistant_id issues via mocking.",
+        "Continuing: max_round safety.",
+        "Continuing: still no termination token."
+      ],
+      "research_manager": [
+        "I'll keep organizing ideas into categories.",
+        "Category: invariants.",
+        "Category: round-trip serialization.",
+        "Category: metamorphic tests.",
+        "Category: cross-function dependencies.",
+        "Still organizing.",
+        "Still organizing.",
+        "Still organizing.",
+        "Still organizing.",
+        "Still organizing."
+      ],
+      "director": [
+        "No Airtable updates requested; I will just comment on process.",
+        "We should avoid using hardcoded assistant_id in real runs.",
+        "Mocking GPTAssistantAgent is necessary for CI.",
+        "Continuing discussion.",
+        "Continuing discussion.",
+        "Continuing discussion.",
+        "Continuing discussion.",
+        "Continuing discussion.",
+        "Continuing discussion.",
+        "Continuing discussion."
+      ],
+      "group_chat_manager": [
+        "Routing messages among agents.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing.",
+        "Continuing routing."
+      ]
+    },
+    "human_input": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "pre_setup": {},
+    "target_invariant": "agent_tasks[group_chat_manager].invariants[0]: Must be constructed with groupchat=GroupChat(..., max_round=15). (本用例用不产生TERMINATE来强测max_round是否生效/是否出现blocking_input)",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed"
+  }
+]

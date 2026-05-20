@@ -1,0 +1,32 @@
+[
+  {
+    "seed_name": "happy_path_full_analysis",
+    "n_perturbations": 3,
+    "n_violations": 0,
+    "violations": []
+  },
+  {
+    "seed_name": "fault_data_analyst_empty_reply",
+    "n_perturbations": 3,
+    "n_violations": 0,
+    "violations": []
+  },
+  {
+    "seed_name": "fault_skip_risk_analyst",
+    "n_perturbations": 3,
+    "n_violations": 0,
+    "violations": []
+  },
+  {
+    "seed_name": "fault_max_consecutive_auto_reply_loop",
+    "n_perturbations": 3,
+    "n_violations": 0,
+    "violations": []
+  },
+  {
+    "seed_name": "fault_investment_advisor_no_output",
+    "n_perturbations": 3,
+    "n_violations": 0,
+    "violations": []
+  }
+]

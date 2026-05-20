@@ -1,0 +1,31 @@
+>>> v0.3 smoke: SUT 3 + output_schema oracle 接入 · mode=real
+[autogen.oai.client: 05-19 15:12:59] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:13:42] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:14:32] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:15:05] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 15:15:55] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:16:47] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:17:40] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:18:18] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+[autogen.oai.client: 05-19 15:19:00] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:20:04] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:20:49] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:21:17] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[result keys] ['analysis_date', 'autogen_collaboration_summary', 'company_name', 'data_analysis', 'financial_analysis', 'financial_metrics', 'investment_advice', 'risk_analysis', 'risk_metrics', 'symbol']
+
+============================================================
+cases run   : 3
+violations  : 3
+
+  ✅ finance_happy_empty_data  ok=True dur=161.72s replies=0 tool_calls=0 excs=0
+  ✅ finance_llm_busy          ok=True dur=192.09s replies=0 tool_calls=0 excs=0
+  ✅ finance_empty_data_analyst ok=True dur=179.427s replies=0 tool_calls=0 excs=0
+
+VIOLATIONS:
+  · finance_happy_empty_data · output_schema:not_all_zero:financial_metrics       (M/app, conf=0.9)
+  · finance_llm_busy     · output_schema:not_all_zero:financial_metrics       (M/app, conf=0.9)
+  · finance_empty_data_analyst · output_schema:not_all_zero:financial_metrics       (M/app, conf=0.9)
+
+full report -> runs/v02b_finance/{report.json, report.md}

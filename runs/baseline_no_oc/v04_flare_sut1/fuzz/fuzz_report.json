@@ -1,0 +1,1216 @@
+{
+  "n_iters": 5,
+  "n_seeds": 5,
+  "ops": [
+    "temp_scaling",
+    "model_switch",
+    "joint",
+    "seq_reorder"
+  ],
+  "final_seed_weights": {
+    "happy_new_project_plan_code_review_iterate": 1.0,
+    "fault_planner_missing_required_the_plan_field": 2.0,
+    "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan": 0.5,
+    "fault_continue_old_project_empty_dir_breaks_latest_version_parsing": 1.5,
+    "fault_programmer_not_code_fence_breaks_runnable_iteration": 2.0
+  },
+  "final_op_weights": {
+    "temp_scaling": 3.5,
+    "model_switch": 1.0,
+    "joint": 0.5,
+    "seq_reorder": 1.0
+  },
+  "cumulative_covered": {
+    "agent": [
+      "manager",
+      "planner",
+      "programmer",
+      "reviewer"
+    ],
+    "transition": [
+      [
+        "manager",
+        "planner"
+      ],
+      [
+        "manager",
+        "programmer"
+      ],
+      [
+        "planner",
+        "manager"
+      ],
+      [
+        "planner",
+        "programmer"
+      ],
+      [
+        "programmer",
+        "manager"
+      ],
+      [
+        "programmer",
+        "reviewer"
+      ]
+    ],
+    "tool": [
+      "write_settled_plan"
+    ],
+    "tool_param_buckets": [
+      "write_settled_plan"
+    ],
+    "exception_kinds": [],
+    "output_schema_violated": [
+      "non_empty:master_plan",
+      "required:master_plan",
+      "script_v1_no_undefined_names",
+      "sut_internal_exception"
+    ]
+  },
+  "n_violations": 66,
+  "violations": [
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 0
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "planner",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 3,
+        "first_seen_to": 0
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "manager",
+        "kind": "UserProxyAgent",
+        "file": "IterativeTools.py",
+        "line": 18,
+        "msg": "UserProxyAgent 'manager' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-08"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "planner",
+        "kind": "AssistantAgent",
+        "file": "IterativeTools.py",
+        "line": 26,
+        "msg": "AssistantAgent 'planner' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "programmer",
+        "kind": "AssistantAgent",
+        "file": "IterativeTools.py",
+        "line": 89,
+        "msg": "AssistantAgent 'programmer' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:missing_max_consecutive_auto_reply",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "reviewer",
+        "kind": "AssistantAgent",
+        "file": "IterativeTools.py",
+        "line": 103,
+        "msg": "AssistantAgent 'reviewer' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+        "bug_id_hint": "F-09"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:blocking_input_in_speaker_selector",
+      "severity": "H",
+      "category": "app",
+      "evidence": {
+        "func": "select_speaker",
+        "file": "AndyTools.py",
+        "line": 74,
+        "msg": "函数 'select_speaker' 调 input() —— 在 speaker selection / register_reply hook 里阻塞会让 mock 模式失效、real 模式死锁。I-10 类。",
+        "bug_id_hint": "I-10"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "oracle_a",
+      "rule": "no_silent_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "func": "write_settled_plan",
+        "err": "Error: IterativeCoding.write_settled_plan() got an unexpected keyword argument 'plan'"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 0
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "planner",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "programmer",
+        "dep_type": "initiate_chat",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "write_settled_plan",
+        "expected_executor": "manager",
+        "actual_caller": "planner",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "write_settled_plan",
+        "expected_executor": "manager",
+        "actual_caller": "programmer",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_planner_missing_required_the_plan_field_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 1,
+      "fuzz_case": "fault_planner_missing_required_the_plan_field_temp"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 0
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "planner",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 3,
+        "first_seen_to": 0
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 2,
+      "fuzz_case": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid character '—' (U+2014) @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 0
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "planner",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 5,
+        "first_seen_to": 0
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "programmer",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 5,
+        "first_seen_to": 4
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "write_settled_plan",
+        "expected_executor": "manager",
+        "actual_caller": "planner",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "write_settled_plan",
+        "expected_executor": "manager",
+        "actual_caller": "reviewer",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 8,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 3,
+      "fuzz_case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 0
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "planner",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 3,
+        "first_seen_to": 0
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 6,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 4,
+      "fuzz_case": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c0",
+      "source": "exception",
+      "rule": "case_uncaught_exception",
+      "severity": "H",
+      "category": "unknown",
+      "evidence": {
+        "type": "TypeError: string indices must be integers"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c0"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "exception",
+      "rule": "case_uncaught_exception",
+      "severity": "H",
+      "category": "unknown",
+      "evidence": {
+        "type": "TypeError: string indices must be integers"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c1"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "output_schema",
+      "rule": "output_schema:sut_internal_exception",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "SUT internal exception caught: TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+        "desc": "entry 内捕获的 SUT 内部 exception (I-02/I-03/I-08 等触发 IndexError/ValueError 时该 rule 触发)"
+      },
+      "confidence": 0.9,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "programmer",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "write_settled_plan",
+          "write_latest_iteration"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "reflect_r0_c2",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": "reflect_r0",
+      "fuzz_case": "reflect_r0_c2"
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "manager",
+        "to": "reviewer",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    }
+  ],
+  "history": [
+    {
+      "iter": 0,
+      "seed": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing",
+      "op": "temp_scaling",
+      "new_case_name": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_temp",
+      "delta": 9,
+      "accepted": true,
+      "n_violations": 14,
+      "by_source": {
+        "output_schema": 3,
+        "coordination": 4,
+        "shim_trigger": 2,
+        "static_lint": 5
+      }
+    },
+    {
+      "iter": 1,
+      "seed": "fault_planner_missing_required_the_plan_field",
+      "op": "temp_scaling",
+      "new_case_name": "fault_planner_missing_required_the_plan_field_temp",
+      "delta": 2,
+      "accepted": true,
+      "n_violations": 11,
+      "by_source": {
+        "output_schema": 3,
+        "oracle_a": 1,
+        "coordination": 5,
+        "shim_trigger": 2
+      }
+    },
+    {
+      "iter": 2,
+      "seed": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing",
+      "op": "joint",
+      "new_case_name": "fault_continue_old_project_empty_dir_breaks_latest_version_parsing_joint",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 9,
+      "by_source": {
+        "output_schema": 3,
+        "coordination": 4,
+        "shim_trigger": 2
+      }
+    },
+    {
+      "iter": 3,
+      "seed": "fault_programmer_not_code_fence_breaks_runnable_iteration",
+      "op": "temp_scaling",
+      "new_case_name": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "delta": 5,
+      "accepted": true,
+      "n_violations": 10,
+      "by_source": {
+        "output_schema": 1,
+        "coordination": 6,
+        "shim_trigger": 3
+      }
+    },
+    {
+      "iter": 4,
+      "seed": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan",
+      "op": "temp_scaling",
+      "new_case_name": "fault_planner_no_write_settled_plan_then_iteration_reads_missing_masterplan_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 9,
+      "by_source": {
+        "output_schema": 3,
+        "coordination": 4,
+        "shim_trigger": 2
+      }
+    }
+  ],
+  "metamorphic": [
+    {
+      "seed_name": "fault_planner_missing_required_the_plan_field",
+      "n_perturbations": 3,
+      "n_violations": 0,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    },
+    {
+      "seed_name": "fault_programmer_not_code_fence_breaks_runnable_iteration",
+      "n_perturbations": 3,
+      "n_violations": 0,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    }
+  ],
+  "reflect_history": [
+    {
+      "round": 0,
+      "case": "reflect_r0_c0",
+      "task_desc": "攻击覆盖缺口：[manager] 在迭代阶段读取 MasterPlan.txt 之前必须已存在；构造“继续旧项目”但项目目录中缺失 MasterPlan.txt，触发 plan_message=None 后续字符串拼接/读取异常（并覆盖 e",
+      "delta": 0,
+      "n_violations": 2
+    },
+    {
+      "round": 0,
+      "case": "reflect_r0_c1",
+      "task_desc": "攻击覆盖缺口：[manager] retrieve_latest_iteration()/retrieve_latest_iteration_comment() 假设目录中存在可解析 int 的版本号；构造脚本/日志文件名版本号不可解析或不",
+      "delta": 0,
+      "n_violations": 2
+    },
+    {
+      "round": 0,
+      "case": "reflect_r0_c2",
+      "task_desc": "攻击覆盖缺口：[planner] write_settled_plan(the_plan) 调用参数必须包含必需字段 the_plan；以及 [planner] 若未调用 write_settled_plan 后续迭代阶段无法保证 Mast",
+      "delta": 0,
+      "n_violations": 8
+    }
+  ]
+}

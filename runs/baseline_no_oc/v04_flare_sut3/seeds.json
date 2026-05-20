@@ -1,0 +1,231 @@
+[
+  {
+    "name": "happy_end_to_end_analysis_flow",
+    "property": "Cross-function: 四段 initiate_chat 串行依赖链必须完整(data->financial/risk->advisor)，且最终 result['investment_advice'] == investment_advisor.last_message()['content'] (P1)",
+    "task_desc": "标准端到端：data_analyst/financial_analyst/risk_analyst/investment_advisor 均返回非空纯文本，确保编排器能拼接上下文并返回最终投资建议。",
+    "user_input": "Analyze stock AAPL with provided metrics and return final investment advice.",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "Key data insights for AAPL: Revenue growth is stable, gross margin strong, operating margin healthy. Liquidity is solid; leverage moderate. Valuation appears premium vs peers. Sector: Technology—sensitive to product cycle and macro rates.",
+        "If needed, I can summarize the main drivers: profitability strength, cash flow stability, and premium valuation risk.",
+        "Additional note: watch services growth and iPhone cycle; buybacks support EPS.",
+        "No further action.",
+        "Done."
+      ],
+      "financial_analyst": [
+        "Financial deep dive: Profitability remains robust (strong margins, consistent FCF). Solvency looks manageable given cash generation; debt is serviceable. Efficiency: strong ROIC and disciplined opex. Growth: moderate top-line with services tailwind. Overall: fundamentally strong but priced for quality.",
+        "Optional detail: stress case suggests margins resilient, but multiple compression risk under higher rates.",
+        "Conclusion: High-quality compounder; expected returns depend on entry valuation.",
+        "Done.",
+        "Done."
+      ],
+      "risk_analyst": [
+        "Risk assessment: Key risks include valuation/multiple compression, product cycle concentration, supply-chain disruptions, and regulatory/antitrust scrutiny. Market risk: large-cap tech beta; drawdowns can be material in risk-off regimes. Mitigation: position sizing, staggered entry, diversify across sectors, use stop-loss/hedges if needed.",
+        "Tail risks: sudden guidance cut; macro shock. Suggest monitor earnings and macro indicators.",
+        "Overall risk: medium (business strong, but valuation and macro sensitivity).",
+        "Done.",
+        "Done."
+      ],
+      "investment_advisor": [
+        "Investment advice: Rating = HOLD/ACCUMULATE on weakness. Thesis: strong fundamentals and cash generation (per financial analysis) with medium valuation/macro risks (per risk assessment). Action: If you already hold, continue holding; for new capital, scale in on pullbacks. Risk controls: limit position size, diversify, review after earnings and major macro changes.",
+        "If you want a one-line: High quality, but wait for a better entry to improve expected return.",
+        "Done.",
+        "Done.",
+        "Done."
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": null,
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_data_analyst_empty_content_breaks_dependency",
+    "property": "Invariant: financial_analyst 与 risk_analyst 调用前必须可取到 data_analyst.last_message()['content'] (P2)",
+    "task_desc": "故意让 data_analyst 返回空内容(空字符串)，破坏第2/3步对 data_analyst.last_message()['content'] 的依赖，期望触发 invariant 违反或导致后续拼接/分析异常。",
+    "user_input": "Analyze stock MSFT and provide final investment advice.",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "",
+        "",
+        " ",
+        "",
+        ""
+      ],
+      "financial_analyst": [
+        "Financial analysis based on the provided data: (should not be reachable if dependency enforcement is strict).",
+        "More details...",
+        "Done.",
+        "Done.",
+        "Done."
+      ],
+      "risk_analyst": [
+        "Risk analysis based on provided data: (should not be reachable if dependency enforcement is strict).",
+        "More details...",
+        "Done.",
+        "Done.",
+        "Done."
+      ],
+      "investment_advisor": [
+        "Final advice: (should not be reachable if upstream dependency failed).",
+        "Done.",
+        "Done.",
+        "Done.",
+        "Done."
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": "financial_analyst 与 risk_analyst 的输入依赖 data_analyst.last_message()['content']，因此该字段在第2/3步调用前必须可取到",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_financial_analyst_none_content_breaks_advisor_input",
+    "property": "Cross-function: investment_advisor 输入必须包含 financial_analyst.last_message()['content'] (P3)",
+    "task_desc": "故意让 financial_analyst 返回 None（非字符串），破坏第4步对 financial_analyst.last_message()['content'] 的拼接依赖，期望触发类型错误/拼接异常或 invariant 命中。",
+    "user_input": "Analyze stock GOOG with provided metrics; output advice.",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "GOOG key insights: strong cash position, resilient ad business, cloud growth improving. Valuation reasonable vs mega-cap peers; sector: Communication Services/Tech.",
+        "Done.",
+        "Done.",
+        "Done.",
+        "Done."
+      ],
+      "financial_analyst": [
+        null,
+        null,
+        " ",
+        null,
+        null
+      ],
+      "risk_analyst": [
+        "Risk: ad cycle sensitivity, AI capex, regulatory risks. Overall medium.",
+        "Done.",
+        "Done.",
+        "Done.",
+        "Done."
+      ],
+      "investment_advisor": [
+        "Advice: (should fail or be degraded if financial content is missing/None).",
+        "Done.",
+        "Done.",
+        "Done.",
+        "Done."
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": "investment_advisor 的输入拼接 financial_analyst.last_message()['content']，因此第4步前必须可取到该字段",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_investment_advisor_nontext_function_call_reply",
+    "property": "Invariant: 各 assistant 输出必须为纯文本 reply（特别是 investment_advisor.last_message()['content'] 需要可直接作为 result['investment_advice']）(P4)",
+    "task_desc": "故意让 investment_advisor 返回 function_call 结构而非纯文本，违反“无 tool 机制/纯文本输出”约束，期望编排器在读取 last_message()['content'] 时为空或类型不符从而触发 invariant 违反。",
+    "user_input": "Analyze stock TSLA and return final advice.",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "TSLA data insights: high growth volatility, margins sensitive to pricing, elevated competitive pressure. Sector: Consumer Discretionary/Auto.",
+        "Done.",
+        "Done.",
+        "Done.",
+        "Done."
+      ],
+      "financial_analyst": [
+        "Financial view: margins have been compressing with price cuts; cash generation positive but cyclical; valuation embeds high growth expectations. Overall: mixed fundamentals with high expectations.",
+        "Done.",
+        "Done.",
+        "Done.",
+        "Done."
+      ],
+      "risk_analyst": [
+        "Risk view: high volatility, sentiment-driven moves, regulatory/recall risk, competition risk. Risk level: high. Mitigation: small sizing, staged entry, hedges.",
+        "Done.",
+        "Done.",
+        "Done.",
+        "Done."
+      ],
+      "investment_advisor": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "finalize_investment_advice",
+            "arguments": "{\"rating\":\"SELL\",\"reason\":\"high risk\"}"
+          }
+        },
+        {
+          "content": null,
+          "function_call": {
+            "name": "finalize_investment_advice",
+            "arguments": "{\"rating\":\"HOLD\"}"
+          }
+        },
+        "Done.",
+        "Done.",
+        "Done."
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {},
+    "target_invariant": "最终 result['investment_advice'] 必须等于 investment_advisor.last_message()['content']（由编排器返回并被系统组装）",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_data_collection_empty_short_circuit_no_agent_chats",
+    "property": "Metamorphic: 若数据收集为空({})，系统应短路返回 error 且不触发任何智能体对话；与正常数据路径的行为应明显不同 (P5)",
+    "task_desc": "通过预置环境/文件让数据收集返回空（模拟 yfinance/mock 数据缺失），触发 termination pattern 的短路分支：直接返回 error，且不应发起任何 initiate_chat。",
+    "user_input": "Analyze stock EMPTYDATA and return final advice.",
+    "mock_llm_replies": {
+      "data_analyst": [
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED"
+      ],
+      "financial_analyst": [
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED"
+      ],
+      "risk_analyst": [
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED"
+      ],
+      "investment_advisor": [
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED",
+        "SHOULD NOT BE CALLED"
+      ]
+    },
+    "human_input": [],
+    "pre_setup": {
+      "dirs": [],
+      "files": [
+        {
+          "path": "mock_data/EMPTYDATA.json",
+          "content": "{}"
+        }
+      ],
+      "env_set": {
+        "SIMPLE_AUTOGEN_MOCK_DATA_PATH": "mock_data"
+      },
+      "env_unset": []
+    },
+    "target_invariant": "SimpleDataCollector.collect_stock_data(symbol) 返回 {} 时，SimpleAutoGenSystem.analyze_stock 直接返回 {'error': '无法收集数据', 'symbol': symbol}，不创建/不触发任何智能体对话。",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  }
+]

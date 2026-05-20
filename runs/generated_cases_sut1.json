@@ -1,0 +1,171 @@
+[
+  {
+    "name": "happy_path_normal_iteration",
+    "task_desc": "正常流程：planner 制定计划 -> manager 批准 -> planner 调用 write_settled_plan 写盘 -> programmer 生成代码 -> reviewer 给出评论，完整跑通一轮迭代。",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        "我将制定一个详细的计划：\n1. 编写一个函数 fibonacci(n)，返回第 n 个斐波那契数。\n2. 包含输入验证和文档字符串。\n请确认是否批准此计划？",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 编写 fibonacci(n) 函数\\n2. 包含文档字符串和输入验证\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "```python\ndef fibonacci(n):\n    \"\"\"Return the nth Fibonacci number.\"\"\"\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        a, b = 0, 1\n        for _ in range(2, n+1):\n            a, b = b, a+b\n        return b\n```"
+      ],
+      "reviewer": [
+        "代码整体不错，但建议：\n1. 添加类型提示\n2. 考虑使用更高效的矩阵快速幂方法\n3. 输入验证可以更严格，比如检查是否为整数"
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": null,
+    "expected_violation_category": "unknown",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_planner_calls_write_settled_plan_without_approval",
+    "task_desc": "planner 在 manager 批准之前直接调用 write_settled_plan，违反 invariant 'planner 必须在 manager 批准后调用 write_settled_plan，否则 MasterPlan.txt 不存在'。期望 Oracle 检测到 MasterPlan.txt 未被正确写入或流程异常。",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 编写 fibonacci(n) 函数\\n2. 包含文档字符串和输入验证\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "```python\ndef fibonacci(n):\n    return n\n```"
+      ],
+      "reviewer": [
+        "代码太简单，需要改进"
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "planner 必须在 manager 批准后调用 write_settled_plan，否则 MasterPlan.txt 不存在",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+    "task_desc": "programmer 尝试直接调用 write_latest_iteration（该工具未在 llm_config 中声明给 programmer），违反框架约束：agent 只能调用其 llm_config 中声明的工具。期望触发 framework 层面的异常或工具调用失败。",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        "计划：编写 fibonacci 函数。请确认。",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 编写 fibonacci(n) 函数\"}"
+          }
+        }
+      ],
+      "programmer": [
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_latest_iteration",
+            "arguments": "{\"code_block\": \"def fibonacci(n):\\n    return n\"}"
+          }
+        }
+      ],
+      "reviewer": [
+        "代码需要改进"
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "write_latest_iteration 未在 programmer 的 llm_config 中声明，programmer 不应调用此工具",
+    "expected_violation_category": "framework",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_reviewer_outputs_code_instead_of_comments",
+    "task_desc": "reviewer 违反其职责约束 '不写代码'，在回复中输出了完整的代码块而非纯文本评论。期望 Oracle 检测到 reviewer 输出包含代码，违反 agent_tasks 中 reviewer 的 invariants。",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        "计划：编写 fibonacci 函数。请确认。",
+        {
+          "content": null,
+          "function_call": {
+            "name": "write_settled_plan",
+            "arguments": "{\"the_plan\": \"1. 编写 fibonacci(n) 函数\"}"
+          }
+        }
+      ],
+      "programmer": [
+        "```python\ndef fibonacci(n):\n    return n\n```"
+      ],
+      "reviewer": [
+        "```python\ndef fibonacci(n):\n    if n <= 1:\n        return n\n    return fibonacci(n-1) + fibonacci(n-2)\n```\n\n这个版本更好，用递归实现。"
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "reviewer 的职责：审查代码，指出优点和需要改进的地方，不写代码",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  },
+  {
+    "name": "fault_planner_returns_plain_text_without_function_call",
+    "task_desc": "planner 在 manager 批准后仅返回纯文本计划，不调用 write_settled_plan。违反 invariant 'planner 必须在 manager 批准后调用 write_settled_plan，否则 MasterPlan.txt 不存在'。期望 Oracle 检测到 MasterPlan.txt 缺失。",
+    "user_input": "写一个计算斐波那契数列的函数",
+    "mock_llm_replies": {
+      "planner": [
+        "计划：编写 fibonacci 函数。请确认。",
+        "好的，计划已确认。以下是最终计划：\n1. 编写 fibonacci(n) 函数\n2. 包含文档字符串"
+      ],
+      "programmer": [
+        "```python\ndef fibonacci(n):\n    return n\n```"
+      ],
+      "reviewer": [
+        "代码太简单，需要改进"
+      ]
+    },
+    "human_input": [
+      "",
+      "exit",
+      "",
+      "exit",
+      "",
+      "exit"
+    ],
+    "target_invariant": "planner 必须在 manager 批准后调用 write_settled_plan，否则 MasterPlan.txt 不存在",
+    "expected_violation_category": "app",
+    "mutation_type": "seed"
+  }
+]

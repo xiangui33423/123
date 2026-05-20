@@ -1,0 +1,122 @@
+{
+  "framework": {
+    "name": "AutoGen",
+    "selector_mode": "single_chain",
+    "key_apis": [
+      "AssistantAgent",
+      "UserProxyAgent",
+      "initiate_chat"
+    ],
+    "notes": "未使用 GroupChat/GroupChatManager/speaker selector；由 user_proxy 以顺序 initiate_chat 串行驱动 data_analyst -> financial_analyst -> risk_analyst -> investment_advisor。user_proxy human_input_mode='NEVER' 且 code_execution_config=False；未见 register_function/function_map/llm_config.functions 等 tool 机制。"
+  },
+  "agent_relationships": [
+    {
+      "from": "user_proxy",
+      "to": "data_analyst",
+      "dep_type": "initiate_chat",
+      "note": "编排器第1步：user_proxy 发起对 data_analyst 的数据解读请求，输入包含公司名称/财务指标/风险指标/行业。"
+    },
+    {
+      "from": "user_proxy",
+      "to": "financial_analyst",
+      "dep_type": "initiate_chat",
+      "note": "编排器第2步：将 data_analyst.last_message()['content'] 作为上下文，发起财务深度分析。"
+    },
+    {
+      "from": "user_proxy",
+      "to": "risk_analyst",
+      "dep_type": "initiate_chat",
+      "note": "编排器第3步：将 data_analyst.last_message()['content'] 作为上下文，发起风险评估。"
+    },
+    {
+      "from": "user_proxy",
+      "to": "investment_advisor",
+      "dep_type": "initiate_chat",
+      "note": "编排器第4步：整合 financial_analyst 与 risk_analyst 的 last_message 内容与公司信息，生成最终投资建议。"
+    },
+    {
+      "from": "data_analyst",
+      "to": "financial_analyst",
+      "dep_type": "reply",
+      "note": "信息依赖：financial_analyst 的输入拼接了 data_analyst.last_message()['content']。"
+    },
+    {
+      "from": "data_analyst",
+      "to": "risk_analyst",
+      "dep_type": "reply",
+      "note": "信息依赖：risk_analyst 的输入拼接了 data_analyst.last_message()['content']。"
+    },
+    {
+      "from": "financial_analyst",
+      "to": "investment_advisor",
+      "dep_type": "reply",
+      "note": "信息依赖：investment_advisor 的输入拼接了 financial_analyst.last_message()['content']。"
+    },
+    {
+      "from": "risk_analyst",
+      "to": "investment_advisor",
+      "dep_type": "reply",
+      "note": "信息依赖：investment_advisor 的输入拼接了 risk_analyst.last_message()['content']。"
+    }
+  ],
+  "termination_patterns": [
+    {
+      "trigger": "user_proxy.human_input_mode == 'NEVER' 且每次 initiate_chat 为单次请求-回复式调用（未配置持续轮次）",
+      "expected": "不等待人工输入；每段对话在获得 assistant 回复后即可返回，编排器继续下一段 initiate_chat。"
+    },
+    {
+      "trigger": "SimpleDataCollector.collect_stock_data(symbol) 返回 {}",
+      "expected": "SimpleAutoGenSystem.analyze_stock 直接返回 {'error': '无法收集数据', 'symbol': symbol}，不创建/不触发任何智能体对话。"
+    }
+  ],
+  "agent_tasks": [
+    {
+      "agent": "user_proxy",
+      "input": "SimpleAutoGenSystem.analyze_stock 内部创建；由 AgentOrchestrator.orchestrate_analysis 负责调用 initiate_chat 传入 message",
+      "output": "发起四段 initiate_chat 并在 user_proxy.chat_messages[...] 中累积对话；最终由编排器读取各 assistant 的 last_message()['content']",
+      "responsibility": "协调与管理多智能体顺序协作流程，不进行代码执行与人工交互。",
+      "invariants": [
+        "human_input_mode 必须为 'NEVER'（工厂中固定设置），避免测试运行时阻塞等待输入",
+        "code_execution_config 必须为 False（工厂中固定设置）"
+      ]
+    },
+    {
+      "agent": "data_analyst",
+      "input": "来自 user_proxy 的第1段 message（含 symbol、company_name、financial_metrics、risk_metrics、sector）",
+      "output": "纯文本 reply（data_analyst.last_message()['content']）",
+      "responsibility": "基于提供的结构化指标与公司信息提取关键洞察，为后续财务/风险分析提供素材。",
+      "invariants": [
+        "financial_analyst 与 risk_analyst 的输入依赖 data_analyst.last_message()['content']，因此该字段在第2/3步调用前必须可取到"
+      ]
+    },
+    {
+      "agent": "financial_analyst",
+      "input": "来自 user_proxy 的第2段 message，包含 data_analyst.last_message()['content']",
+      "output": "纯文本 reply（financial_analyst.last_message()['content']）",
+      "responsibility": "对数据分析师结论进行深入财务分析（盈利/偿债/运营/成长等）并给出评估意见。",
+      "invariants": [
+        "investment_advisor 的输入拼接 financial_analyst.last_message()['content']，因此第4步前必须可取到该字段"
+      ]
+    },
+    {
+      "agent": "risk_analyst",
+      "input": "来自 user_proxy 的第3段 message，包含 data_analyst.last_message()['content']",
+      "output": "纯文本 reply（risk_analyst.last_message()['content']）",
+      "responsibility": "基于数据分析师结论进行风险评估（波动率/VaR/回撤等）并提出风险缓解建议。",
+      "invariants": [
+        "investment_advisor 的输入拼接 risk_analyst.last_message()['content']，因此第4步前必须可取到该字段"
+      ]
+    },
+    {
+      "agent": "investment_advisor",
+      "input": "来自 user_proxy 的第4段 message，包含 financial_analyst.last_message()['content']、risk_analyst.last_message()['content'] 以及公司信息",
+      "output": "纯文本 reply（investment_advisor.last_message()['content']）",
+      "responsibility": "综合财务分析与风险评估，输出最终投资建议（评级/结论/行动建议等）。",
+      "invariants": [
+        "最终 result['investment_advice'] 必须等于 investment_advisor.last_message()['content']（由编排器返回并被系统组装）"
+      ]
+    }
+  ],
+  "tool_calls": [],
+  "initialization_inputs": []
+}

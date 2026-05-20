@@ -1,0 +1,138 @@
+{
+  "framework": {
+    "name": "AutoGen",
+    "selector_mode": "single_chain",
+    "key_apis": [
+      "UserProxyAgent",
+      "AssistantAgent",
+      "ConversableAgent"
+    ],
+    "notes": "SUT 主流程未使用 GroupChat/GroupChatManager；采用 user_proxy.initiate_chat(...) 对 planner/coder/reviewer 的单链多次会话。user_proxy 配置 code_execution_config 与 function_map（write_latest_iteration/write_settled_plan），planner 的 llm_config.functions 声明 write_settled_plan。human_input_mode 未在源码中显式设置（README 声称 ALWAYS），但存在多处 input() 交互与 AutoGen 对话中用户手动输入（如 'sounds good'/'exit'）。另有 AndyTools.py 提供 ManualGroupChat/ManualManager（基于 input 选择 speaker），但未被 IterativeCoding.run() 调用。"
+  },
+  "agent_relationships": [
+    {
+      "from": "manager",
+      "to": "planner",
+      "dep_type": "initiate_chat",
+      "note": "规划阶段：manager 将 manager_request 作为 message 发起与 planner 的对话以产出并确认计划"
+    },
+    {
+      "from": "planner",
+      "to": "manager",
+      "dep_type": "function_call",
+      "note": "planner 的 llm_config.functions 声明 write_settled_plan；函数由 manager.function_map 执行以落盘 MasterPlan.txt"
+    },
+    {
+      "from": "manager",
+      "to": "programmer",
+      "dep_type": "initiate_chat",
+      "note": "迭代阶段：manager 将 MasterPlan（+可能的最新代码/评论）发给 coder 生成新代码迭代"
+    },
+    {
+      "from": "manager",
+      "to": "reviewer",
+      "dep_type": "initiate_chat",
+      "note": "迭代阶段：manager 将 MasterPlan + Latest Code Iteration 发给 reviewer 生成评审意见"
+    }
+  ],
+  "termination_patterns": [
+    {
+      "trigger": "GroupChat.max_round 到上限（仅适用于 AndyTools.ManualManager.run_andy_chat / ManualGroupChat）",
+      "expected": "结束循环并返回 (True, None)"
+    },
+    {
+      "trigger": "ManualGroupChat.select_speaker() 的 input('Who speaks next:') 给出无法匹配的 agent name",
+      "expected": "捕获 ValueError 后回退到 self.next_agent(last_speaker)"
+    }
+  ],
+  "agent_tasks": [
+    {
+      "agent": "manager",
+      "input": "来自控制台 input() 的初始化参数（request/project 选择等），以及 run() 内部读取的 MasterPlan.txt / script_v*.py / comments_v*.log 内容",
+      "output": "initiate_chat 发起消息；执行 function_map: write_settled_plan/write_latest_iteration（由其他 agent 的 function_call 触发）",
+      "responsibility": "用户代理/编排者：负责发起与 planner/coder/reviewer 的对话，并以本地文件作为外部记忆承载计划/代码/评审",
+      "invariants": [
+        "在迭代阶段读取 MasterPlan.txt 之前，MasterPlan.txt 必须已存在，否则 plan_message 可能为 None 并导致后续字符串拼接异常（TypeError）",
+        "retrieve_latest_iteration()/retrieve_latest_iteration_comment() 假设目录中存在对应 .py/.log 文件且版本号可解析为 int；否则 max(version_numbers) 会抛异常"
+      ]
+    },
+    {
+      "agent": "planner",
+      "input": "manager 通过 initiate_chat 发送的 manager_request（自然语言需求）",
+      "output": "纯文本计划对话；在 manager 确认（system_message 约定短语 'sounds good'）后输出对 write_settled_plan 的 function_call",
+      "responsibility": "将需求澄清并形成可执行的编号计划；在经理批准后调用工具保存 MasterPlan.txt",
+      "invariants": [
+        "write_settled_plan(the_plan) 的调用参数必须包含必需字段 the_plan（string），否则不符合其 JSON schema",
+        "若未调用 write_settled_plan，则后续迭代阶段无法保证 MasterPlan.txt 存在"
+      ]
+    },
+    {
+      "agent": "programmer",
+      "input": "来自 manager 的 MasterPlan.txt 内容；后续轮次还包含 Latest Code Iteration 与 Latest Code Review Comments 拼接文本",
+      "output": "代码块形式的纯代码内容（system_message 强约束：只输出代码块）",
+      "responsibility": "根据计划（及评审意见）生成/改进 Python 脚本迭代",
+      "invariants": [
+        "manager.write_latest_iteration_manual() 仅在 coder 输出以反引号开头时才做去代码围栏处理；否则原样写盘，因此 coder 输出格式会直接影响落盘内容可运行性"
+      ]
+    },
+    {
+      "agent": "reviewer",
+      "input": "来自 manager 的 MasterPlan.txt + Latest Code Iteration 拼接文本（首轮还可能包含计划与最新代码一起发送）",
+      "output": "纯文本评审意见（不写代码）",
+      "responsibility": "解释代码现状、指出问题并给出改进方向以驱动下一轮 coder 迭代",
+      "invariants": [
+        "write_latest_iteration_comments() 会将 reviewer 输出写为 comments_vN.log（递增）；因此 reviewer 需输出可作为后续迭代提示的自然语言文本"
+      ]
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "write_settled_plan",
+      "params": [
+        "the_plan"
+      ],
+      "declared_by": "planner",
+      "executed_by": "manager"
+    },
+    {
+      "name": "write_latest_iteration",
+      "params": [
+        "code_block"
+      ],
+      "declared_by": "",
+      "executed_by": "manager"
+    }
+  ],
+  "initialization_inputs": [
+    {
+      "prompt_hint": "Welcome to Iterative Coding! Would you like to:\\n1. Start a new project. \\n2. Continue an old project.\\n\\nSelection:",
+      "purpose": "user_selection（决定新建项目或续跑旧项目）",
+      "example_value": "1",
+      "called_before_chat": true
+    },
+    {
+      "prompt_hint": "Welcome to Iterative Coding! What python creation would you like? Type below:",
+      "purpose": "manager_request（规划阶段 initiate_chat 给 planner 的 message）",
+      "example_value": "Make a python app that displays the current time on an analog clock face.",
+      "called_before_chat": true
+    },
+    {
+      "prompt_hint": "What name would you like to give this project? Type below (must follow directory naming rules):",
+      "purpose": "project_name（用于创建 working_dir 子目录）",
+      "example_value": "AnalogClock",
+      "called_before_chat": true
+    },
+    {
+      "prompt_hint": "Select project to continue:",
+      "purpose": "p_num（选择 found_dirs 中要续跑的项目下标）",
+      "example_value": "0",
+      "called_before_chat": true
+    },
+    {
+      "prompt_hint": "Who speaks next:",
+      "purpose": "ManualGroupChat speaker 选择（仅 AndyTools.ManualGroupChat.select_speaker 使用；与 IterativeCoding 主流程无关）",
+      "example_value": "Manager",
+      "called_before_chat": true
+    }
+  ]
+}

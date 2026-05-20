@@ -1,0 +1,44 @@
+=== STARTING SUT1 ===
+=== FLARE end-to-end on sut1 ===
+  mode:    mock
+  root:    AutoGen_IterativeCoding-main
+  n_seeds: 5    max_iters: 5    oracle_c: True
+
+[0/4] mas_ir: AST → MAS-IR → 多 pass 静态分析 ...
+      → 4 agents, 20 tool fns, 5 static diagnostics
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:18 [→F-08]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:26 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:89 [→F-09]
+        · M missing_max_consecutive_auto_reply         @ IterativeTools.py:103 [→F-09]
+        · H blocking_input_in_speaker_selector         @ AndyTools.py:74 [→I-10]
+
+[1/4] spec_agent: 读 SUT 源码 → V4-Pro 三步 CoT → SpecJSON ...
+      → SpecJSON 5 字段: ['framework', 'agent_relationships', 'termination_patterns', 'agent_tasks', 'tool_calls', 'initialization_inputs']
+      → 写到 runs/v04_flare_sut1/spec.json
+      → enriched TargetSpec: agents=4 tools=2 transitions=4 output_schema=6
+
+[1.5/4] daikon: 选第一个 seed 跑 3 次 → mine invariant (留作 oracle 新规则) ...
+[2/4] case_generator: SpecJSON + static_diags → 5 个 seed CaseConfig (PBT 模式) ...
+Traceback (most recent call last):
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/auto_tester/case_generator.py", line 254, in generate_cases
+    resp = client.chat.completions.create(
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/_utils/_utils.py", line 287, in wrapper
+    return func(*args, **kwargs)
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/resources/chat/completions/completions.py", line 1211, in create
+    return self._post(
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/_base_client.py", line 1314, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/.venv/lib/python3.10/site-packages/openai/_base_client.py", line 1087, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: stream timeout
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/smoke_flare.py", line 229, in <module>
+    run_flare(sut, n_seeds=n_seeds, max_iters=max_iters,
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/smoke_flare.py", line 151, in run_flare
+    seeds = generate_cases(reg["desc"], spec, n_cases=n_seeds,
+  File "/home/hahaha/Document/cz/test/sii-autogen-tester-2026/auto_tester/case_generator.py", line 269, in generate_cases
+    raise RuntimeError(f"case_generator: API failed after {attempt+1} attempts: {type(e).__name__}: {e}")
+RuntimeError: case_generator: API failed after 2 attempts: InternalServerError: stream timeout

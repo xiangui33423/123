@@ -1,0 +1,120 @@
+{
+  "n_cases": 1,
+  "n_violations": 4,
+  "by_source": {
+    "output_schema": 1,
+    "shim_trigger": 3
+  },
+  "violations": [
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "ok": true,
+      "duration_sec": 0.208,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 3,
+        "n_replies": 0,
+        "n_tool_calls": 1,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {
+          "write_settled_plan": 1
+        },
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool_param_buckets": {
+      "write_settled_plan": 1
+    },
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 5,
+      "rules_checked": 5,
+      "violated_rules": [
+        "script_v1_no_undefined_names"
+      ],
+      "n_violations": 1,
+      "violation_kinds_ratio": 0.2,
+      "violations": {
+        "script_v1_no_undefined_names": [
+          "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1"
+        ]
+      }
+    }
+  },
+  "aggregate_score": 0.54
+}

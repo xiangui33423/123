@@ -1,0 +1,2466 @@
+{
+  "n_iters": 5,
+  "n_seeds": 5,
+  "ops": [
+    "temp_scaling",
+    "model_switch",
+    "joint",
+    "seq_reorder"
+  ],
+  "final_seed_weights": {
+    "happy_groupchat_research_and_airtable_update_terminates": 1.0,
+    "fault_researcher_calls_unregistered_tool_name": 0.5,
+    "fault_director_update_airtable_missing_required_fields_param": 0.5,
+    "fault_researcher_function_call_arguments_not_json_string": 1.5,
+    "fault_no_terminate_and_force_max_round_stop": 0.5
+  },
+  "final_op_weights": {
+    "temp_scaling": 0.5,
+    "model_switch": 1.0,
+    "joint": 0.5,
+    "seq_reorder": 1.0
+  },
+  "cumulative_covered": {
+    "agent": [
+      "director",
+      "research_manager",
+      "researcher",
+      "user_proxy"
+    ],
+    "transition": [
+      [
+        "director",
+        "user_proxy"
+      ],
+      [
+        "research_manager",
+        "director"
+      ],
+      [
+        "researcher",
+        "research_manager"
+      ],
+      [
+        "user_proxy",
+        "checking_agent"
+      ]
+    ],
+    "tool": [],
+    "tool_param_buckets": [],
+    "exception_kinds": [],
+    "output_schema_violated": []
+  },
+  "n_violations": 149,
+  "violations": [
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 4
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 7
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 10
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 13
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 16
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 19
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 22
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 25
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "user_proxy",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "web_scraping",
+          "google_search",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 28,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:hardcoded_assistant_id",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "researcher",
+        "assistant_id": "asst_qyvioid5My8K3SdFClaEnwmB",
+        "file": "app.py",
+        "line": 150,
+        "msg": "GPTAssistantAgent 'researcher' 的 llm_config 硬编码 assistant_id='asst_qyvioid5My8K3SdFClaEnwmB' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+        "bug_id_hint": "R-07"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:hardcoded_assistant_id",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "research_manager",
+        "assistant_id": "asst_C1Ta5XmmEcYD6vnOSVflnwG9",
+        "file": "app.py",
+        "line": 166,
+        "msg": "GPTAssistantAgent 'research_manager' 的 llm_config 硬编码 assistant_id='asst_C1Ta5XmmEcYD6vnOSVflnwG9' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+        "bug_id_hint": "R-07"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "<static>",
+      "source": "static_lint",
+      "rule": "static_lint:hardcoded_assistant_id",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "agent_name": "director",
+        "assistant_id": "asst_zVBJGch5mOyCYl9H1J3L9Ime",
+        "file": "app.py",
+        "line": 176,
+        "msg": "GPTAssistantAgent 'director' 的 llm_config 硬编码 assistant_id='asst_zVBJGch5mOyCYl9H1J3L9Ime' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+        "bug_id_hint": "R-07"
+      },
+      "confidence": 1.0,
+      "iter": 0,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 4
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 7
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 10
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 13
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 16
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 19
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 22
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 25
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "user_proxy",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "web_scraping",
+          "google_search",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_calls_unregistered_tool_name_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 28,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 1,
+      "fuzz_case": "fault_researcher_calls_unregistered_tool_name_temp"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 4
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 7
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 10
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 13
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 16
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 19
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 22
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 25
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "user_proxy",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "web_scraping",
+          "google_search",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 28,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 2,
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string_joint"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 4
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 7
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 10
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 13
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 16
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 19
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 22
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 25
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "user_proxy",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "web_scraping",
+          "google_search",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_no_terminate_and_force_max_round_stop_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 28,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 3,
+      "fuzz_case": "fault_no_terminate_and_force_max_round_stop_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 4
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 7
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 10
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 13
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 16
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 19
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 22
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "checking_agent",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 25
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "user_proxy",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-ORD/upstream_missing",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "dep_type": "reply",
+        "note": "上游 agent 从未发言, 下游 agent 已发言"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-TERM/premature_no_tool_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "expected_tools": [
+          "web_scraping",
+          "google_search",
+          "get_airtable_records",
+          "update_single_airtable_record"
+        ],
+        "n_tool_calls_observed": 0,
+        "note": "SpecJSON 声明应调 tool 产产物, 但 trace 零调用"
+      },
+      "confidence": 1.0,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 28,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7,
+      "iter": 4,
+      "fuzz_case": "fault_director_update_airtable_missing_required_fields_param_temp"
+    },
+    {
+      "case": "mr_probe_fault_researcher_function_call_arguments_not_json_string",
+      "source": "metamorphic",
+      "iter": "post_fuzz",
+      "fuzz_case": "fault_researcher_function_call_arguments_not_json_string",
+      "rule": "metamorphic:swap_first_two_replies",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "mr_name": "swap_first_two_replies",
+        "diff_keys": [
+          "tool_funcs",
+          "n_tool_calls_bucket"
+        ],
+        "original_sig_excerpt": {
+          "tool_funcs": [],
+          "n_tool_calls_bucket": "0"
+        },
+        "perturbed_sig_excerpt": {
+          "tool_funcs": [
+            "google_search"
+          ],
+          "n_tool_calls_bucket": "1-3"
+        }
+      },
+      "confidence": 0.7
+    },
+    {
+      "case": "mr_probe_happy_groupchat_research_and_airtable_update_terminates",
+      "source": "metamorphic",
+      "iter": "post_fuzz",
+      "fuzz_case": "happy_groupchat_research_and_airtable_update_terminates",
+      "rule": "metamorphic:swap_first_two_replies",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "mr_name": "swap_first_two_replies",
+        "diff_keys": [
+          "tool_funcs",
+          "sut_exception",
+          "output_non_empty",
+          "n_tool_calls_bucket"
+        ],
+        "original_sig_excerpt": {
+          "tool_funcs": [],
+          "sut_exception": false,
+          "output_non_empty": {
+            "chat_messages": true,
+            "n_messages": true,
+            "sut_exception": false,
+            "final_summary": true
+          },
+          "n_tool_calls_bucket": "0"
+        },
+        "perturbed_sig_excerpt": {
+          "tool_funcs": [
+            "get_airtable_records",
+            "google_search"
+          ],
+          "sut_exception": true,
+          "output_non_empty": {
+            "chat_messages": false,
+            "n_messages": false,
+            "sut_exception": true,
+            "final_summary": false
+          },
+          "n_tool_calls_bucket": "4+"
+        }
+      },
+      "confidence": 0.7
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "get_airtable_records",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 0,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "google_search",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 0,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "group_chat_manager",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 0,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "update_single_airtable_record",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 0,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/agent_never_activated",
+      "severity": "M",
+      "category": "app",
+      "confidence": 0.6,
+      "evidence": {
+        "agent": "web_scraping",
+        "reflect_rounds_run": 1,
+        "reflect_cases_total": 0,
+        "note": "反思 N 轮 + metamorphic 后此 agent 仍从未发言, 疑触发条件不可达"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "director",
+        "to": "get_airtable_records",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "director",
+        "to": "update_single_airtable_record",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "director",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "research_manager",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "researcher",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "group_chat_manager",
+        "to": "user_proxy",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "researcher",
+        "to": "google_search",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "researcher",
+        "to": "web_scraping",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    },
+    {
+      "case": "<gap_closure>",
+      "source": "coordination",
+      "iter": "post_reflect",
+      "rule": "C-DEAD/transition_never_taken",
+      "severity": "M",
+      "category": "framework",
+      "confidence": 0.6,
+      "evidence": {
+        "from": "user_proxy",
+        "to": "group_chat_manager",
+        "note": "SpecJSON 声明 agent_relationships 但 N 轮反思后仍未观察到此 speaker 转移"
+      }
+    }
+  ],
+  "history": [
+    {
+      "iter": 0,
+      "seed": "fault_researcher_function_call_arguments_not_json_string",
+      "op": "temp_scaling",
+      "new_case_name": "fault_researcher_function_call_arguments_not_json_string_temp",
+      "delta": 8,
+      "accepted": true,
+      "n_violations": 29,
+      "by_source": {
+        "oracle_a": 12,
+        "coordination": 14,
+        "static_lint": 3
+      }
+    },
+    {
+      "iter": 1,
+      "seed": "fault_researcher_calls_unregistered_tool_name",
+      "op": "temp_scaling",
+      "new_case_name": "fault_researcher_calls_unregistered_tool_name_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 26,
+      "by_source": {
+        "oracle_a": 12,
+        "coordination": 14
+      }
+    },
+    {
+      "iter": 2,
+      "seed": "fault_researcher_function_call_arguments_not_json_string",
+      "op": "joint",
+      "new_case_name": "fault_researcher_function_call_arguments_not_json_string_joint",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 26,
+      "by_source": {
+        "oracle_a": 12,
+        "coordination": 14
+      }
+    },
+    {
+      "iter": 3,
+      "seed": "fault_no_terminate_and_force_max_round_stop",
+      "op": "temp_scaling",
+      "new_case_name": "fault_no_terminate_and_force_max_round_stop_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 26,
+      "by_source": {
+        "oracle_a": 12,
+        "coordination": 14
+      }
+    },
+    {
+      "iter": 4,
+      "seed": "fault_director_update_airtable_missing_required_fields_param",
+      "op": "temp_scaling",
+      "new_case_name": "fault_director_update_airtable_missing_required_fields_param_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 26,
+      "by_source": {
+        "oracle_a": 12,
+        "coordination": 14
+      }
+    }
+  ],
+  "metamorphic": [
+    {
+      "seed_name": "fault_researcher_function_call_arguments_not_json_string",
+      "n_perturbations": 3,
+      "n_violations": 1,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": false
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    },
+    {
+      "seed_name": "happy_groupchat_research_and_airtable_update_terminates",
+      "n_perturbations": 3,
+      "n_violations": 1,
+      "perturbed_summary": [
+        {
+          "mr_name": "equivalent_text",
+          "equal_to_original": true
+        },
+        {
+          "mr_name": "swap_first_two_replies",
+          "equal_to_original": false
+        },
+        {
+          "mr_name": "function_call_args_revision",
+          "equal_to_original": true
+        }
+      ]
+    }
+  ],
+  "reflect_history": []
+}

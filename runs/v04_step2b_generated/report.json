@@ -1,0 +1,788 @@
+{
+  "n_cases": 5,
+  "n_violations": 53,
+  "by_source": {
+    "output_schema": 12,
+    "shim_trigger": 12,
+    "oracle_c": 29
+  },
+  "violations": [
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:missing_master_plan_output",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "trace_summary shows n_events=1, n_replies=0, n_tool_calls=0. No agent produced any output containing master_plan.",
+        "rationale": "Planner agent failed to generate or return a master_plan in its response. This is a core deliverable for the iterative coding workflow. Severity M because it blocks downstream programmer from having a plan to work from."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:empty_master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "No master_plan content found in any agent reply. trace_summary confirms zero replies across all agents.",
+        "rationale": "Even if master_plan field existed, it would be empty/null since no agent generated any output. This is a data quality issue that would cause programmer to have no instructions."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:script_v1_syntax_error",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A reports script_v1 SyntaxError: invalid syntax at line 1, suggesting code slicing produced malformed Python.",
+        "rationale": "Programmer generated code with syntax errors, likely due to incorrect code extraction or slicing logic in the application layer. This would prevent execution and break the iteration."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_request_timeout_dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "compat_shim:LLMConfig.dropped triggered for request_timeout, count=1. Framework silently dropped a configuration parameter.",
+        "rationale": "AutoGen framework's LLMConfig compatibility shim dropped the request_timeout parameter. This could lead to unexpected timeout behavior or infinite hangs if the default is unsuitable."
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_model_dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "compat_shim:LLMConfig.dropped triggered for model, count=1. Framework silently dropped the model specification.",
+        "rationale": "Dropping the model parameter means the system may use a wrong or default LLM model, potentially causing quality degradation or mismatched capabilities for code generation tasks."
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "happy_path_normal_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:no_agent_interaction_occurred",
+      "severity": "H",
+      "category": "app",
+      "evidence": {
+        "evidence": "trace_summary: n_events=1, n_replies=0, speaker_transitions=[], replies_per_agent={}. Only one event recorded with zero agent communications.",
+        "rationale": "The multi-agent conversation never started properly. Despite human_input_mode=ALWAYS and mocked inputs, no agent spoke or replied. This indicates a fundamental workflow initiation failure, likely in the application orchestration logic."
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "oracle_c",
+      "rule": "oracle_c:planner_write_settled_plan_without_approval",
+      "severity": "H",
+      "category": "app",
+      "evidence": {
+        "evidence": "trace_summary shows n_tool_calls=1 with tool_funcs={'write_settled_plan': 1}, but n_events=3印象中没有manager批准事件。case_summary描述'planner在manager批准之前直接调用write_settled_plan'，违反invariant。",
+        "rationale": "应用层核心流程缺陷：planner绕过manager批准直接写入MasterPlan.txt，违反设计契约。这会导致计划未经审核就执行，属于严重逻辑错误。规则版未直接捕获此流程违规。"
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "oracle_c",
+      "rule": "oracle_c:output_schema_script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "规则版Oracle-A已抓取：script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1，引用未定义变量。",
+        "rationale": "确认规则版发现：代码生成器输出包含未定义变量引用，导致语法错误。应用层未做代码有效性检查，属于app层缺陷。严重度M因为影响代码执行但不直接crash系统。"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "oracle_c",
+      "rule": "oracle_c:compat_shim_llmconfig_dropped_request_timeout",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "规则版Oracle-A已抓取：LLMConfig.dropped:request_timeout count=1。",
+        "rationale": "确认规则版发现：框架层LLMConfig丢弃了request_timeout参数，可能导致LLM调用超时设置失效。属于框架使用或兼容性问题，严重度M因为可能影响LLM调用稳定性。"
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "oracle_c",
+      "rule": "oracle_c:compat_shim_llmconfig_dropped_model",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "规则版Oracle-A已抓取：LLMConfig.dropped:model count=1。",
+        "rationale": "确认规则版发现：框架层LLMConfig丢弃了model参数，可能导致使用错误的模型配置。属于框架兼容性问题，严重度M因为可能影响LLM输出质量。"
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "source": "oracle_c",
+      "rule": "oracle_c:compat_shim_execute_function_none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "规则版Oracle-A已抓取：execute_function.none_content:write_settled_plan count=1。",
+        "rationale": "确认规则版发现：write_settled_plan函数执行后返回None内容，应用层未处理空返回值。这可能导致后续流程缺少必要信息，属于app层兜底不足。"
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_latest_iteration",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:undeclared_tool_call_not_blocked",
+      "severity": "H",
+      "category": "framework",
+      "evidence": {
+        "evidence": "trace_summary.n_tool_calls=1, tool_funcs={'write_latest_iteration': 1}, n_tool_errors=0, n_exceptions=0, case_summary.exception=null. Programmer called write_latest_iteration which was not declared in its llm_config.",
+        "rationale": "Agent called a tool not declared in its llm_config, but framework did not raise exception or tool error. This violates AutoGen's tool access control and should be blocked at framework level."
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:output_schema_missing_master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'output_schema:required:master_plan' with verdict 'missing master_plan'. Output must contain master_plan field but it is absent.",
+        "rationale": "Planner's output schema requires master_plan field. Missing field indicates planner did not produce expected structured output, which is an application logic defect."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:output_schema_empty_master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'output_schema:non_empty:master_plan' with verdict 'master_plan is empty/null'. master_plan field exists but has no content.",
+        "rationale": "Even if master_plan field exists, it must be non-empty to be useful. Empty plan breaks downstream agents that depend on it."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_dropped_request_timeout",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'compat_shim:LLMConfig.dropped' triggered by 'request_timeout', count=1.",
+        "rationale": "LLMConfig dropped request_timeout parameter, indicating framework compatibility shim issue where valid config fields are silently ignored."
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_dropped_model",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'compat_shim:LLMConfig.dropped' triggered by 'model', count=1.",
+        "rationale": "LLMConfig dropped model parameter, another framework compatibility issue where essential config is silently discarded."
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "source": "oracle_c",
+      "rule": "oracle_c:execute_function_none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'compat_shim:execute_function.none_content' triggered by 'write_latest_iteration', count=1.",
+        "rationale": "Tool execution returned None content for write_latest_iteration. Application should handle None returns gracefully or ensure tool always returns meaningful content."
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "oracle_c",
+      "rule": "oracle_c:reviewer_outputs_code_violates_invariant",
+      "severity": "H",
+      "category": "app",
+      "evidence": {
+        "evidence": "trace_summary shows n_events=1, n_replies=0, no speaker transitions, no replies per agent. No reviewer output captured.",
+        "rationale": "Trace 中没有任何 reviewer 的回复内容，无法确认 reviewer 是否输出了代码。规则版 Oracle-A 的发现均与 reviewer 无关，且 trace 数据不足以支持此故障判定。"
+      },
+      "confidence": 0.0
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "oracle_c",
+      "rule": "oracle_c:output_schema_missing_master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'output 必须包含字段 master_plan', verdict 'missing master_plan'.",
+        "rationale": "应用层输出缺少必需的 master_plan 字段，属于业务逻辑缺陷，严重度 M 因影响下游任务但不直接 crash。"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "oracle_c",
+      "rule": "oracle_c:output_schema_empty_master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'master_plan is empty/null', verdict 'master_plan 非空'.",
+        "rationale": "master_plan 存在但为空，违反非空约束，应用层未做有效性校验，属 app 层 bug。"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "oracle_c",
+      "rule": "oracle_c:script_v1_syntax_error_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1', desc mentions undefined names.",
+        "rationale": "生成的 script_v1 包含语法错误，可能因切片逻辑错误引入代码残片，应用层未做语法校验或清理，属 app 层缺陷。"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_dropped_request_timeout",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'LLMConfig.dropped:request_timeout', count 1.",
+        "rationale": "框架层 LLMConfig 丢弃了 request_timeout 参数，可能因 API 版本不兼容或配置迁移遗漏，属 framework 使用错误。"
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_dropped_model",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "Oracle-A violation: 'LLMConfig.dropped:model', count 1.",
+        "rationale": "框架层 LLMConfig 丢弃了 model 参数，与 request_timeout 同类问题，可能影响 LLM 调用行为，属 framework 层缺陷。"
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "oracle_c",
+      "rule": "oracle_c:planner_missing_write_settled_plan_call",
+      "severity": "H",
+      "category": "app",
+      "evidence": {
+        "evidence": "trace_summary shows n_tool_calls=0, n_replies=0, n_events=1. No tool call to 'write_settled_plan' was made. The case description states 'planner 在 manager 批准后仅返回纯文本计划，不调用 write_settled_plan'.",
+        "rationale": "The invariant requires planner to call write_settled_plan after manager approval. The trace shows zero tool calls, confirming the function was never invokedenger. This is an app-layer bug (business logic not enforcing the function call) and severity H because MasterPlan.txt is missing, breaking downstream consumers."
+      },
+      "confidence": 121.0
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "oracle_c",
+      "rule": "oracle_c:output_schema_missing_master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A rule 'output_schema:required:master_plan' with verdict 'missing master_plan'.1",
+        "rationale": "Confirmed: the planner's output lacks the required master_plan field. This is an app-layer validation failure. Severity M as it corrupts the output schema but may be caught by downstream checks."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "oracle_c",
+      "rule": "oracle_c:output_schema_empty_master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "evidence": "Oracle-A rule 'output_schema:non_empty:master_plan' with verdict 'master_plan is empty/null'.",
+        "rationale": "Confirmed: master_plan is present but empty/null.1 This is an app-layer data quality issue. Severity M as it provides no usable plan."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "oracle_c",
+      "rule": "oracle_c:script_v1_syntax_error",
+      "severity": "M",
+      "category": "app-llm-fallback",
+      "evidence": {
+        "evidence": "Oracle-A rule 'output_schema:script_v1_no_undefined_names' with verdict 'script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1'.",
+        "rationale": "The generated script_v1 contains a syntax error, likely due to LLM producing malformed code. The app layer did not validate or sanitize this output before use. This is an app-llm-fallback because the LLM output is defective and the application failed to catch it."
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_dropped_request_timeout",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "Oracle-A rule 'compat_shim:LLMConfig.dropped' with trigger 'request_timeout', count 1.",
+        "rationale": "AutoGen framework dropped the 'request_timeout' config parameter. This indicates a compatibility shim issue where the framework does not properly handle or pass through LLM configuration. Severity M as it may affect LLM call behavior."
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "source": "oracle_c",
+      "rule": "oracle_c:llm_config_dropped_model",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "evidence": "Oracle-A rule 'compat_shim:LLMConfig.dropped' with trigger 'model', count 1.",
+        "rationale": "AutoGen framework dropped the 'model' config parameter. Similar to request_timeout, this is a framework-layer configuration handling defect. Severity M as it could lead to incorrect model selection."
+      },
+      "confidence": 0.8
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "happy_path_normal_iteration",
+      "ok": true,
+      "duration_sec": 1.207,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 1,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval",
+      "ok": true,
+      "duration_sec": 0.2,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 3,
+        "n_replies": 0,
+        "n_tool_calls": 1,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {
+          "write_settled_plan": 1
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "case": "fault_programmer_calls_undeclared_tool_write_latest_iteration",
+      "ok": true,
+      "duration_sec": 0.176,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 4,
+        "n_replies": 0,
+        "n_tool_calls": 1,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {
+          "write_latest_iteration": 1
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments",
+      "ok": true,
+      "duration_sec": 0.166,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 1,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call",
+      "ok": true,
+      "duration_sec": 0.16,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 1,
+        "n_replies": 0,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {},
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "tool_param_buckets": {
+      "write_settled_plan": 1,
+      "write_latest_iteration": 1
+    },
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 5,
+      "rules_checked": 5,
+      "violated_rules": [
+        "non_empty:master_plan",
+        "required:master_plan",
+        "script_v1_no_undefined_names"
+      ],
+      "n_violations": 12,
+      "violation_kinds_ratio": 0.6,
+      "violations": {
+        "required:master_plan": [
+          "missing master_plan"
+        ],
+        "non_empty:master_plan": [
+          "master_plan is empty/null"
+        ],
+        "script_v1_no_undefined_names": [
+          "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1"
+        ]
+      }
+    }
+  },
+  "aggregate_score": 0.62
+}

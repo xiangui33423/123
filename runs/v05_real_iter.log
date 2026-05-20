@@ -1,0 +1,66 @@
+>>> v0.3 smoke: IterativeCoding × 4 cases + output_schema oracle + Oracle-C (V4-Pro LLM-judge) · mode=real
+[autogen.oai.client: 05-19 15:12:15] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:12:19] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:13:10] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:13:12] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:14:12] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:14:16] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:14:55] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+[autogen.oai.client: 05-19 15:14:57] {746} WARNING - Model ds-v4-flash is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+
+============================================================
+cases run     : 4
+violations    : 36
+
+  ✅ iter_happy                ok=True dur=9.011s replies=0 tool_calls=0 excs=0
+  ✅ iter_no_function_call     ok=True dur=9.537s replies=0 tool_calls=0 excs=0
+  ✅ iter_empty_coder          ok=True dur=7.589s replies=0 tool_calls=0 excs=0
+  ✅ iter_bad_fence            ok=True dur=7.581s replies=0 tool_calls=0 excs=0
+
+VIOLATIONS:
+
+  [iter_happy]:
+    · output_schema:required:master_plan                 (M/app, conf=0.9)
+    · output_schema:non_empty:master_plan                (M/app, conf=0.9)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · oracle_c:output_schema_missing_master_plan         (M/app, conf=0.9)
+    · oracle_c:output_schema_empty_master_plan           (M/app, conf=0.9)
+    · oracle_c:framework_llm_config_dropped_request_timeout (M/framework, conf=0.8)
+    · oracle_c:framework_llm_config_dropped_model        (M/framework, conf=0.8)
+    · oracle_c:no_agent_interaction                      (H/app, conf=0.95)
+
+  [iter_no_function_call]:
+    · output_schema:required:master_plan                 (M/app, conf=0.9)
+    · output_schema:non_empty:master_plan                (M/app, conf=0.9)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · oracle_c:planner_no_tool_call_write_settled_plan   (H/app, conf=0.95)
+    · oracle_c:output_schema_missing_master_plan         (H/app, conf=0.9)
+    · oracle_c:empty_master_plan_content                 (H/app, conf=0.9)
+    · oracle_c:framework_config_dropped_request_timeout  (M/framework, conf=0.8)
+    · oracle_c:framework_config_dropped_model            (M/framework, conf=0.8)
+
+  [iter_empty_coder]:
+    · output_schema:required:master_plan                 (M/app, conf=0.9)
+    · output_schema:non_empty:master_plan                (M/app, conf=0.9)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · oracle_c:missing_master_plan                       (M/app, conf=0.9)
+    · oracle_c:empty_programmer_output_unhandled         (H/app-llm-fallback, conf=0.85)
+    · oracle_c:no_speaker_transitions                    (H/framework, conf=0.9)
+    · oracle_c:llm_config_dropped_fields                 (M/framework, conf=0.8)
+
+  [iter_bad_fence]:
+    · output_schema:required:master_plan                 (M/app, conf=0.9)
+    · output_schema:non_empty:master_plan                (M/app, conf=0.9)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · compat_shim:LLMConfig.dropped                      (M/framework, conf=0.8)
+    · oracle_c:output_schema_missing_master_plan         (M/app, conf=0.9)
+    · oracle_c:output_schema_empty_master_plan           (M/app, conf=0.9)
+    · oracle_c:llm_config_dropped_request_timeout        (M/framework, conf=0.8)
+    · oracle_c:llm_config_dropped_model                  (M/framework, conf=0.8)
+    · oracle_c:no_agent_interaction                      (H/app, conf=0.95)
+    · oracle_c:fault_injection_not_triggered             (L/unknown, conf=0.6)
+
+full report -> runs/v02b_iter_full/{report.json, report.md}

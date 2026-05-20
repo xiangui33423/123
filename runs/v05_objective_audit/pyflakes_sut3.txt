@@ -1,0 +1,6 @@
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:10:1: 'typing.List' imported but unused
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:10:1: 'typing.Optional' imported but unused
+autogen-financial-analysis-main/simple_autogen/simple_autogen_system.py:10:1: 'typing.Any' imported but unused
+autogen-financial-analysis-main/simple_autogen/main.py:10:1: 'typing.Dict' imported but unused
+autogen-financial-analysis-main/simple_autogen/main.py:10:1: 'typing.Any' imported but unused
+autogen-financial-analysis-main/simple_autogen/main.py:60:19: f-string is missing placeholders

@@ -1,0 +1,429 @@
+{
+  "n_iters": 5,
+  "n_seeds": 5,
+  "ops": [
+    "temp_scaling",
+    "model_switch",
+    "joint",
+    "seq_reorder"
+  ],
+  "final_seed_weights": {
+    "happy_path_normal_iteration": 1.0,
+    "fault_planner_calls_write_settled_plan_without_approval": 1.5,
+    "fault_programmer_calls_undeclared_tool_write_latest_iteration": 1.0,
+    "fault_reviewer_outputs_code_instead_of_comments": 1.5,
+    "fault_planner_returns_plain_text_without_function_call": 0.5
+  },
+  "final_op_weights": {
+    "temp_scaling": 2.0,
+    "model_switch": 1.0,
+    "joint": 0.5,
+    "seq_reorder": 1.0
+  },
+  "cumulative_covered": {
+    "agent": [],
+    "transition": [],
+    "tool": [],
+    "tool_param_buckets": [
+      "write_settled_plan"
+    ],
+    "exception_kinds": [],
+    "output_schema_violated": [
+      "non_empty:master_plan",
+      "required:master_plan",
+      "script_v1_no_undefined_names"
+    ]
+  },
+  "n_violations": 23,
+  "violations": [
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9,
+      "iter": 0,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 0,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 0,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9,
+      "iter": 1,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 1,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 1,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 1,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9,
+      "iter": 2,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 2,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint"
+    },
+    {
+      "case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 2,
+      "fuzz_case": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint"
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call_temp",
+      "source": "output_schema",
+      "rule": "output_schema:required:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "missing master_plan",
+        "desc": "output 必须包含字段 master_plan"
+      },
+      "confidence": 0.9,
+      "iter": 3,
+      "fuzz_case": "fault_planner_returns_plain_text_without_function_call_temp"
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call_temp",
+      "source": "output_schema",
+      "rule": "output_schema:non_empty:master_plan",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "master_plan is empty/null",
+        "desc": "master_plan 非空"
+      },
+      "confidence": 0.9,
+      "iter": 3,
+      "fuzz_case": "fault_planner_returns_plain_text_without_function_call_temp"
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call_temp",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9,
+      "iter": 3,
+      "fuzz_case": "fault_planner_returns_plain_text_without_function_call_temp"
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 3,
+      "fuzz_case": "fault_planner_returns_plain_text_without_function_call_temp"
+    },
+    {
+      "case": "fault_planner_returns_plain_text_without_function_call_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 3,
+      "fuzz_case": "fault_planner_returns_plain_text_without_function_call_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid syntax. Perhaps you forgot a comma? @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9,
+      "iter": 4,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 4,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 4,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    },
+    {
+      "case": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8,
+      "iter": 4,
+      "fuzz_case": "fault_planner_calls_write_settled_plan_without_approval_temp"
+    }
+  ],
+  "history": [
+    {
+      "iter": 0,
+      "seed": "fault_reviewer_outputs_code_instead_of_comments",
+      "op": "temp_scaling",
+      "new_case_name": "fault_reviewer_outputs_code_instead_of_comments_temp",
+      "delta": 3,
+      "accepted": true,
+      "n_violations": 5,
+      "by_source": {
+        "output_schema": 3,
+        "shim_trigger": 2
+      }
+    },
+    {
+      "iter": 1,
+      "seed": "fault_planner_calls_write_settled_plan_without_approval",
+      "op": "temp_scaling",
+      "new_case_name": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "delta": 1,
+      "accepted": true,
+      "n_violations": 4,
+      "by_source": {
+        "output_schema": 1,
+        "shim_trigger": 3
+      }
+    },
+    {
+      "iter": 2,
+      "seed": "fault_reviewer_outputs_code_instead_of_comments",
+      "op": "joint",
+      "new_case_name": "fault_reviewer_outputs_code_instead_of_comments_temp_model_joint",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 5,
+      "by_source": {
+        "output_schema": 3,
+        "shim_trigger": 2
+      }
+    },
+    {
+      "iter": 3,
+      "seed": "fault_planner_returns_plain_text_without_function_call",
+      "op": "temp_scaling",
+      "new_case_name": "fault_planner_returns_plain_text_without_function_call_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 5,
+      "by_source": {
+        "output_schema": 3,
+        "shim_trigger": 2
+      }
+    },
+    {
+      "iter": 4,
+      "seed": "fault_planner_calls_write_settled_plan_without_approval",
+      "op": "temp_scaling",
+      "new_case_name": "fault_planner_calls_write_settled_plan_without_approval_temp",
+      "delta": 0,
+      "accepted": false,
+      "n_violations": 4,
+      "by_source": {
+        "output_schema": 1,
+        "shim_trigger": 3
+      }
+    }
+  ]
+}

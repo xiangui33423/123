@@ -1,0 +1,186 @@
+[
+  {
+    "path": "output.chat_messages.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.chat_messages.len",
+    "predicate": "eq",
+    "value": 4,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.chat_messages.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.chat_messages.type",
+    "predicate": "eq",
+    "value": "list",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.final_summary.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.final_summary.len",
+    "predicate": "eq",
+    "value": 54,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.final_summary.non_empty",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.final_summary.type",
+    "predicate": "eq",
+    "value": "str",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.n_messages.is_none",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.n_messages.is_zero",
+    "predicate": "eq",
+    "value": false,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.n_messages.type",
+    "predicate": "eq",
+    "value": "int",
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "output.sut_exception.is_none",
+    "predicate": "eq",
+    "value": true,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.has_transition.director__checking_agent",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.has_transition.research_manager__director",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.has_transition.researcher__research_manager",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_exceptions",
+    "predicate": "eq",
+    "value": 0,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_replies",
+    "predicate": "eq",
+    "value": 27,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_tool_calls",
+    "predicate": "eq",
+    "value": 0,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.n_tool_errors",
+    "predicate": "eq",
+    "value": 0,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.checking_agent",
+    "predicate": "eq",
+    "value": 24,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.director",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.research_manager",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  },
+  {
+    "path": "trace.replies_per_agent.researcher",
+    "predicate": "eq",
+    "value": 1,
+    "support_n": 3,
+    "severity": "M",
+    "category": "app"
+  }
+]

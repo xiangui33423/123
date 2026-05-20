@@ -1,0 +1,294 @@
+{
+  "n_cases": 1,
+  "n_violations": 14,
+  "by_source": {
+    "oracle_a": 4,
+    "daikon": 10
+  },
+  "violations": [
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "speaker_selection_agent",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "oracle_a",
+      "rule": "agent_emitted_empty_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "researcher",
+        "note": "shim 把空 reply 改 None；SUT 该 agent 真实输出为空"
+      },
+      "confidence": 0.95
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:eq(output.chat_messages.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.chat_messages.len",
+        "expected": "eq=4",
+        "actual": 1
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:eq(output.final_summary.len)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "output.final_summary.len",
+        "expected": "eq=54",
+        "actual": 162
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.director__checking_agent)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.director__checking_agent",
+        "expected": "eq(trace.has_transition.director__checking_agent, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.research_manager__director)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.research_manager__director",
+        "expected": "eq(trace.has_transition.research_manager__director, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.has_transition.researcher__research_manager)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.has_transition.researcher__research_manager",
+        "expected": "eq(trace.has_transition.researcher__research_manager, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.n_replies)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.n_replies",
+        "expected": "eq=27",
+        "actual": 6
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:eq(trace.replies_per_agent.checking_agent)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.checking_agent",
+        "expected": "eq=24",
+        "actual": 6
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.director)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.director",
+        "expected": "eq(trace.replies_per_agent.director, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.research_manager)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.research_manager",
+        "expected": "eq(trace.replies_per_agent.research_manager, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "reflect_r0_c1",
+      "source": "daikon",
+      "rule": "daikon:missing_var(trace.replies_per_agent.researcher)",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "path": "trace.replies_per_agent.researcher",
+        "expected": "eq(trace.replies_per_agent.researcher, 1)",
+        "actual": "<missing in this run>"
+      },
+      "confidence": 0.9
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "reflect_r0_c1",
+      "ok": true,
+      "duration_sec": 0.324,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 10,
+        "n_replies": 6,
+        "n_tool_calls": 0,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [],
+        "replies_per_agent": {
+          "checking_agent": 6
+        },
+        "tool_funcs": {},
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [],
+      "missed": [
+        "director",
+        "get_airtable_records",
+        "google_search",
+        "group_chat_manager",
+        "research_manager",
+        "researcher",
+        "update_single_airtable_record",
+        "user_proxy",
+        "web_scraping"
+      ],
+      "ratio": 0.0
+    },
+    "transition": {
+      "covered": [],
+      "missed": [
+        [
+          "director",
+          "get_airtable_records"
+        ],
+        [
+          "director",
+          "update_single_airtable_record"
+        ],
+        [
+          "group_chat_manager",
+          "director"
+        ],
+        [
+          "group_chat_manager",
+          "research_manager"
+        ],
+        [
+          "group_chat_manager",
+          "researcher"
+        ],
+        [
+          "group_chat_manager",
+          "user_proxy"
+        ],
+        [
+          "researcher",
+          "google_search"
+        ],
+        [
+          "researcher",
+          "web_scraping"
+        ],
+        [
+          "user_proxy",
+          "group_chat_manager"
+        ]
+      ],
+      "ratio": 0.0
+    },
+    "tool": {
+      "covered": [],
+      "missed": [
+        "get_airtable_records",
+        "google_search",
+        "update_single_airtable_record",
+        "web_scraping"
+      ],
+      "ratio": 0.0
+    },
+    "tool_param_buckets": {},
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 3,
+      "rules_checked": 3,
+      "violated_rules": [],
+      "n_violations": 0,
+      "violation_kinds_ratio": 0.0,
+      "violations": {}
+    }
+  },
+  "aggregate_score": 0.0
+}

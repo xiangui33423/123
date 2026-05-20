@@ -1,0 +1,47 @@
+[
+  {
+    "rule": "hardcoded_assistant_id",
+    "severity": "H",
+    "loc": {
+      "file": "app.py",
+      "line": 150,
+      "col": 13
+    },
+    "message": "GPTAssistantAgent 'researcher' 的 llm_config 硬编码 assistant_id='asst_qyvioid5My8K3SdFClaEnwmB' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+    "bug_id_hint": "R-07",
+    "evidence": {
+      "agent_name": "researcher",
+      "assistant_id": "asst_qyvioid5My8K3SdFClaEnwmB"
+    }
+  },
+  {
+    "rule": "hardcoded_assistant_id",
+    "severity": "H",
+    "loc": {
+      "file": "app.py",
+      "line": 166,
+      "col": 19
+    },
+    "message": "GPTAssistantAgent 'research_manager' 的 llm_config 硬编码 assistant_id='asst_C1Ta5XmmEcYD6vnOSVflnwG9' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+    "bug_id_hint": "R-07",
+    "evidence": {
+      "agent_name": "research_manager",
+      "assistant_id": "asst_C1Ta5XmmEcYD6vnOSVflnwG9"
+    }
+  },
+  {
+    "rule": "hardcoded_assistant_id",
+    "severity": "H",
+    "loc": {
+      "file": "app.py",
+      "line": 176,
+      "col": 11
+    },
+    "message": "GPTAssistantAgent 'director' 的 llm_config 硬编码 assistant_id='asst_zVBJGch5mOyCYl9H1J3L9Ime' —— 指向构造者私有 OpenAI 账号下的 assistant, 别人机器上不存在, 系统无法原样跑通。",
+    "bug_id_hint": "R-07",
+    "evidence": {
+      "agent_name": "director",
+      "assistant_id": "asst_zVBJGch5mOyCYl9H1J3L9Ime"
+    }
+  }
+]

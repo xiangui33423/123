@@ -1,0 +1,305 @@
+{
+  "n_cases": 1,
+  "n_violations": 10,
+  "by_source": {
+    "output_schema": 1,
+    "coordination": 6,
+    "shim_trigger": 3
+  },
+  "violations": [
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "output_schema",
+      "rule": "output_schema:script_v1_no_undefined_names",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "verdict": "script_v1 SyntaxError: invalid character '—' (U+2014) @ line 1",
+        "desc": "script_v1 不应引用未定义的变量（抓 I-01 切片错切割的代码残片）"
+      },
+      "confidence": 0.9
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-DUP/repeated_reply",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "agent": "planner",
+        "consecutive": 3,
+        "content_prefix": "",
+        "first_event_index": 0
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "planner",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 5,
+        "first_seen_to": 0
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-ORD/inverted_order",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "from": "manager",
+        "to": "programmer",
+        "dep_type": "initiate_chat",
+        "first_seen_from": 5,
+        "first_seen_to": 4
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "write_settled_plan",
+        "expected_executor": "manager",
+        "actual_caller": "planner",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-RD/tool_executor_mismatch",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "tool": "write_settled_plan",
+        "expected_executor": "manager",
+        "actual_caller": "reviewer",
+        "note": "tool 被 SpecJSON 声明外的 agent 调用"
+      },
+      "confidence": 1.0
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "coordination",
+      "rule": "C-TERM/unaware_of_termination",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "n_replies": 8,
+        "tail_preview": "  ",
+        "note": "末尾 3 条 reply 无 TERMINATE/DONE 等终止信号"
+      },
+      "confidence": 0.7
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:request_timeout",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:LLMConfig.dropped",
+      "severity": "M",
+      "category": "framework",
+      "evidence": {
+        "trigger": "LLMConfig.dropped:model",
+        "count": 1
+      },
+      "confidence": 0.8
+    },
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "source": "shim_trigger",
+      "rule": "compat_shim:execute_function.none_content",
+      "severity": "M",
+      "category": "app",
+      "evidence": {
+        "trigger": "execute_function.none_content:write_settled_plan",
+        "count": 1
+      },
+      "confidence": 0.8
+    }
+  ],
+  "case_summary": [
+    {
+      "case": "fault_programmer_not_code_fence_breaks_runnable_iteration_temp",
+      "ok": true,
+      "duration_sec": 0.17,
+      "exception": null,
+      "trace_summary": {
+        "n_events": 12,
+        "n_replies": 8,
+        "n_tool_calls": 2,
+        "n_tool_errors": 0,
+        "n_exceptions": 0,
+        "speaker_transitions": [
+          {
+            "from": "planner",
+            "to": "programmer",
+            "count": 1
+          },
+          {
+            "from": "programmer",
+            "to": "manager",
+            "count": 1
+          },
+          {
+            "from": "manager",
+            "to": "programmer",
+            "count": 1
+          },
+          {
+            "from": "programmer",
+            "to": "reviewer",
+            "count": 1
+          }
+        ],
+        "replies_per_agent": {
+          "planner": 4,
+          "programmer": 2,
+          "manager": 1,
+          "reviewer": 1
+        },
+        "tool_funcs": {
+          "write_settled_plan": 2
+        },
+        "exceptions": []
+      }
+    }
+  ],
+  "coverage": {
+    "agent": {
+      "covered": [
+        "manager",
+        "planner",
+        "programmer",
+        "reviewer"
+      ],
+      "missed": [],
+      "ratio": 1.0
+    },
+    "transition": {
+      "covered": [
+        [
+          "manager",
+          "programmer"
+        ],
+        [
+          "planner",
+          "programmer"
+        ],
+        [
+          "programmer",
+          "manager"
+        ],
+        [
+          "programmer",
+          "reviewer"
+        ]
+      ],
+      "missed": [
+        [
+          "manager",
+          "planner"
+        ],
+        [
+          "manager",
+          "reviewer"
+        ],
+        [
+          "planner",
+          "manager"
+        ]
+      ],
+      "ratio": 0.25
+    },
+    "tool": {
+      "covered": [
+        "write_settled_plan"
+      ],
+      "missed": [
+        "write_latest_iteration"
+      ],
+      "ratio": 0.5
+    },
+    "tool_param_buckets": {
+      "write_settled_plan": 1
+    },
+    "exception_kinds": [],
+    "code": {
+      "lines_hit": 0,
+      "lines_total": 0,
+      "ratio": null
+    },
+    "output_schema": {
+      "rules_total": 6,
+      "rules_checked": 6,
+      "violated_rules": [
+        "script_v1_no_undefined_names"
+      ],
+      "n_violations": 1,
+      "violation_kinds_ratio": 0.16666666666666666,
+      "violations": {
+        "script_v1_no_undefined_names": [
+          "script_v1 SyntaxError: invalid character '—' (U+2014) @ line 1"
+        ]
+      }
+    },
+    "fault_class": {
+      "covered": [
+        "C-DUP",
+        "C-ORD",
+        "C-RD",
+        "C-TERM"
+      ],
+      "missed": [
+        "C-CONF",
+        "C-CTX",
+        "C-DL",
+        "C-HS",
+        "C-LL"
+      ],
+      "total": 9,
+      "ratio": 0.4444444444444444
+    },
+    "unexpected_transitions": {
+      "observed_not_in_spec": [
+        [
+          "planner",
+          "programmer"
+        ],
+        [
+          "programmer",
+          "manager"
+        ],
+        [
+          "programmer",
+          "reviewer"
+        ]
+      ],
+      "count": 3
+    }
+  },
+  "aggregate_score": 0.3753
+}

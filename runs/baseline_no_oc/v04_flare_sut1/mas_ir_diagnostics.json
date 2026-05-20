@@ -1,0 +1,76 @@
+[
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "IterativeTools.py",
+      "line": 18,
+      "col": 26
+    },
+    "message": "UserProxyAgent 'manager' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-08",
+    "evidence": {
+      "agent_name": "manager",
+      "kind": "UserProxyAgent"
+    }
+  },
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "IterativeTools.py",
+      "line": 26,
+      "col": 23
+    },
+    "message": "AssistantAgent 'planner' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-09",
+    "evidence": {
+      "agent_name": "planner",
+      "kind": "AssistantAgent"
+    }
+  },
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "IterativeTools.py",
+      "line": 89,
+      "col": 21
+    },
+    "message": "AssistantAgent 'programmer' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-09",
+    "evidence": {
+      "agent_name": "programmer",
+      "kind": "AssistantAgent"
+    }
+  },
+  {
+    "rule": "missing_max_consecutive_auto_reply",
+    "severity": "M",
+    "loc": {
+      "file": "IterativeTools.py",
+      "line": 103,
+      "col": 24
+    },
+    "message": "AssistantAgent 'reviewer' 没设 max_consecutive_auto_reply,会用框架默认值 (跨 AutoGen 版本可能不稳定)。F-08/F-09 类隐患。",
+    "bug_id_hint": "F-09",
+    "evidence": {
+      "agent_name": "reviewer",
+      "kind": "AssistantAgent"
+    }
+  },
+  {
+    "rule": "blocking_input_in_speaker_selector",
+    "severity": "H",
+    "loc": {
+      "file": "AndyTools.py",
+      "line": 74,
+      "col": 15
+    },
+    "message": "函数 'select_speaker' 调 input() —— 在 speaker selection / register_reply hook 里阻塞会让 mock 模式失效、real 模式死锁。I-10 类。",
+    "bug_id_hint": "I-10",
+    "evidence": {
+      "func": "select_speaker"
+    }
+  }
+]

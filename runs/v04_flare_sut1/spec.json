@@ -1,0 +1,130 @@
+{
+  "framework": {
+    "name": "AutoGen",
+    "selector_mode": "single_chain",
+    "key_apis": [
+      "ConversableAgent",
+      "UserProxyAgent",
+      "AssistantAgent",
+      "initiate_chat"
+    ],
+    "notes": "No GroupChat or GroupChatManager is instantiated in the actual SUT. AndyTools.py classes are not used. Human_input_mode is ALWAYS for UserProxyAgent, allowing the user to interact via input() to set initial requests and continue/exit chats. The control flow is a custom imperative loop around multiple initiate_chat calls."
+  },
+  "agent_relationships": [
+    {
+      "from": "manager",
+      "to": "planner",
+      "dep_type": "initiate_chat",
+      "note": "First step: manager sends user request to planner to create a plan."
+    },
+    {
+      "from": "manager",
+      "to": "programmer",
+      "dep_type": "initiate_chat",
+      "note": "Iteration step: manager sends plan (and optionally latest code/comments) to programmer to generate code."
+    },
+    {
+      "from": "manager",
+      "to": "reviewer",
+      "dep_type": "initiate_chat",
+      "note": "Iteration step: manager sends plan and latest code to reviewer for feedback."
+    },
+    {
+      "from": "planner",
+      "to": "manager",
+      "dep_type": "function_call",
+      "note": "Planner calls write_settled_plan registered on manager (user_proxy) to save approved plan to file."
+    },
+    {
+      "from": "programmer",
+      "to": "manager",
+      "dep_type": "reply",
+      "note": "Programmer returns code block to manager during conversation; manager then triggers write_latest_iteration to save it."
+    },
+    {
+      "from": "reviewer",
+      "to": "manager",
+      "dep_type": "reply",
+      "note": "Reviewer returns comments to manager; manager then saves them using write_latest_iteration_comments."
+    }
+  ],
+  "termination_patterns": [
+    {
+      "trigger": "User types 'exit' in the conversation with planner/programmer/reviewer (human_input_mode=ALWAYS)",
+      "expected": "The initiate_chat conversation terminates. The loop then proceeds to the next step (e.g., saving output, starting next agent conversation)."
+    }
+  ],
+  "agent_tasks": [
+    {
+      "agent": "manager",
+      "input": "User input from console (manager_request, project_name, p_num, etc.)",
+      "output": "Initiates chats with other agents; executes tool calls to write plan/code/comments to files.",
+      "responsibility": "Acts as user proxy: orchestrates workflow, relays messages, and invokes registered tools.",
+      "invariants": [
+        "Must obtain manager_request before initiating chat with planner.",
+        "Must successfully write master plan (MasterPlan.txt) before starting iteration loop."
+      ]
+    },
+    {
+      "agent": "planner",
+      "input": "Text message containing user request (manager_request).",
+      "output": "Function call write_settled_plan with approved plan string, or textual conversation to negotiate plan with manager.",
+      "responsibility": "Creates a structured plan for the requested Python app, negotiates with manager, and saves approved plan.",
+      "invariants": [
+        "Must call write_settled_plan before termination, unless user exits prematurely; otherwise MasterPlan.txt is not created."
+      ]
+    },
+    {
+      "agent": "programmer",
+      "input": "Plan text (and optionally latest code iteration and comments).",
+      "output": "Pure Python code block inside chat reply.",
+      "responsibility": "Generates Python script based on the plan and reviewer feedback.",
+      "invariants": []
+    },
+    {
+      "agent": "reviewer",
+      "input": "Plan text and latest code iteration.",
+      "output": "Textual review comments in chat reply.",
+      "responsibility": "Reviews code against the plan, identifying successes and issues without writing code.",
+      "invariants": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "name": "write_settled_plan",
+      "params": [
+        "the_plan"
+      ],
+      "declared_by": "planner",
+      "executed_by": "manager"
+    },
+    {
+      "name": "write_latest_iteration",
+      "params": [
+        "code_block"
+      ],
+      "declared_by": "n/a (not exposed via llm function, called manually by write_latest_iteration_manual after programmer reply)",
+      "executed_by": "manager"
+    }
+  ],
+  "initialization_inputs": [
+    {
+      "prompt_hint": "Welcome to Iterative Coding! What python creation would you like?",
+      "purpose": "manager_request",
+      "example_value": "Make a clock app",
+      "called_before_chat": true
+    },
+    {
+      "prompt_hint": "What name would you like to give this project?",
+      "purpose": "project_name",
+      "example_value": "TestProject",
+      "called_before_chat": true
+    },
+    {
+      "prompt_hint": "Welcome to Iterative Coding! Would you like to:\n1. Start a new project. \n2. Continue an old project.\n\nSelection:",
+      "purpose": "new/continue project selection",
+      "example_value": "1",
+      "called_before_chat": true
+    }
+  ]
+}

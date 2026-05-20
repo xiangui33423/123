@@ -1,0 +1,11 @@
+[sut1] → runs/final/故障报告_sut1.md  (recall=0.667 8/12, viol=98)
+[sut2] → runs/final/故障报告_sut2.md  (recall=0.5 1/2, viol=15)
+[sut3] → runs/final/故障报告_sut3.md  (recall=1.0 11/11, viol=56)
+
+汇总 → runs/final/最终汇总.md
+
+| SUT | 系统 | GT 命中 | recall | precision_lb | violation 数 |
+|---|---|---|---|---|---|
+| sut1 | AutoGen_IterativeCoding (迭代式代码生成) | 8/12 | 0.667 | 0.745 | 98 |
+| sut2 | research-agents-3.0 (研究类多智能体, 脚本式) | 1/2 | 0.5 | 0.2 | 15 |
+| sut3 | autogen-financial-analysis simple_autogen (金融分析) | 11/11 | 1.0 | 0.911 | 56 |
