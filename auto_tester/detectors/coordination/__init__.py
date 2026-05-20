@@ -14,6 +14,10 @@ from . import (
     role_drift,
     context_loss,
     termination,
+    resource,
+    concurrency,
+    tool_misuse,
+    invention,
 )
 
 COORDINATION_DETECTORS = [
@@ -26,8 +30,13 @@ COORDINATION_DETECTORS = [
     role_drift.detect,
     context_loss.detect,
     termination.detect,
+    resource.detect,
+    concurrency.detect,
+    tool_misuse.detect,
+    invention.detect,
 ]
 
 # 故障号 → 检测器入口 (用于覆盖率"故障类覆盖"维度)
 RULE_PREFIXES = ["C-DUP", "C-CONF", "C-ORD", "C-HS", "C-DL", "C-LL",
-                 "C-RD", "C-CTX", "C-TERM"]
+                 "C-RD", "C-CTX", "C-TERM",
+                 "C-RES", "C-CONC", "C-TMU", "C-INV"]

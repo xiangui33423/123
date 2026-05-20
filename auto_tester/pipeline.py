@@ -189,7 +189,8 @@ def run_pipeline(cases: Iterable[TestCase],
         if rule.startswith("metamorphic:"):    return "metamorphic"
         if rule.startswith("oracle_c"):        return "oracle_c"
         if rule.startswith(("C-DUP", "C-CONF", "C-ORD", "C-HS",
-                            "C-DL", "C-LL", "C-RD", "C-CTX", "C-TERM")):
+                            "C-DL", "C-LL", "C-RD", "C-CTX", "C-TERM",
+                            "C-RES", "C-CONC", "C-TMU", "C-INV", "C-DEAD")):
             return "coordination"
         if rule.startswith("detector_call_failed/"): return "coordination"
         if rule == "case_uncaught_exception":  return "exception"

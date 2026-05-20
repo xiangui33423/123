@@ -78,7 +78,7 @@ def generate_cases(sut_desc: str,
                    *,
                    model: str | None = None,
                    timeout: int = 600,
-                   max_tokens: int = 8000,
+                   max_tokens: int = 16000,
                    max_retries: int = 3,
                    static_diagnostics: list | None = None,
                    mined_invariants: list | None = None) -> list[dict]:
@@ -145,6 +145,20 @@ def generate_cases(sut_desc: str,
     cases = data.get("cases") or []
     if not isinstance(cases, list) or not cases:
         raise RuntimeError(f"case_generator: no cases in response: {data}")
+    # 防御性: LLM 偶发返 None 字段, 给默认值避免下游 format/索引崩
+    for i, c in enumerate(cases):
+        if not isinstance(c, dict):
+            continue
+        if not c.get("name"):
+            c["name"] = f"case_{i}_unnamed"
+        if not c.get("expected_violation_category"):
+            c["expected_violation_category"] = "unknown"
+        if not c.get("mock_llm_replies"):
+            c["mock_llm_replies"] = {}
+        if not c.get("human_input"):
+            c["human_input"] = []
+        if c.get("pre_setup") is None:
+            c["pre_setup"] = {}
     return cases
 
 
@@ -160,7 +174,7 @@ def generate_reflective_cases(sut_desc: str,
                               *,
                               model: str | None = None,
                               timeout: int = 600,
-                              max_tokens: int = 6000) -> list[dict]:
+                              max_tokens: int = 12000) -> list[dict]:
     """反思迭代: 看"已测了啥 + 还缺啥" → 产针对缺口的补充 seed。
 
     triggered_summary: 已触发的 invariant/rule 摘要 (每条一行字符串)
@@ -210,7 +224,23 @@ def generate_reflective_cases(sut_desc: str,
         except json.JSONDecodeError:
             return []
     cases = data.get("cases") or []
-    return cases if isinstance(cases, list) else []
+    if not isinstance(cases, list):
+        return []
+    # 防御性: 同 generate_cases
+    for i, c in enumerate(cases):
+        if not isinstance(c, dict):
+            continue
+        if not c.get("name"):
+            c["name"] = f"reflect_case_{i}_unnamed"
+        if not c.get("expected_violation_category"):
+            c["expected_violation_category"] = "unknown"
+        if not c.get("mock_llm_replies"):
+            c["mock_llm_replies"] = {}
+        if not c.get("human_input"):
+            c["human_input"] = []
+        if c.get("pre_setup") is None:
+            c["pre_setup"] = {}
+    return cases
 
 
 # ============================================================

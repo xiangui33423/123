@@ -215,6 +215,7 @@ class CoverageAccumulator:
     _FAULT_CLASS_TOTAL: tuple = (
         "C-DUP", "C-CONF", "C-ORD", "C-HS", "C-DL",
         "C-LL", "C-RD", "C-CTX", "C-TERM",
+        "C-RES", "C-CONC", "C-TMU", "C-INV",
     )
 
     def feed(self, summary: dict) -> None:

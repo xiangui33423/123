@@ -122,6 +122,94 @@ def _classify_violations(violations: list[dict], sut_key: str) -> dict:
     }
 
 
+_MAS_CACHE: dict[str, object] = {}
+
+
+def _load_mas_module(sut_root: str):
+    """build_mas_ir 重复调贵; per-SUT cache."""
+    if sut_root not in _MAS_CACHE:
+        from auto_tester.mas_ir import build_mas_ir
+        try:
+            _MAS_CACHE[sut_root] = build_mas_ir(sut_root)
+        except Exception:
+            _MAS_CACHE[sut_root] = None
+    return _MAS_CACHE[sut_root]
+
+
+def _gt_desc(sut_key: str, gt_id: str) -> str:
+    for g in GROUND_TRUTH.get(sut_key, []):
+        if g["id"] == gt_id:
+            return g["desc"]
+    return "—"
+
+
+def _locate(violation: dict, sut_root: str) -> str:
+    """从 violation 反查源码定位 file:line。
+
+    - 静态分析 (mas_ir) violation: evidence 自带 file/line
+    - 流程不变量/协作/output_schema: 从 evidence 抽 agent/func/tool 名,
+      用 mas_ir 索引反查
+    - 否则: '—' (动态触发, 无静态对应)
+    """
+    ev = violation.get("evidence") or {}
+    if not isinstance(ev, dict):
+        return "—"
+    # 1) 静态结果直接有 file/line
+    if "file" in ev and "line" in ev:
+        return f"{ev['file']}:{ev['line']}"
+    # 2) 反查 mas_ir (agent / tool 名 → 源码 loc)
+    mod = _load_mas_module(sut_root)
+    if mod is None:
+        return "—"
+    # 从 evidence 抽候选名字
+    candidates = []
+    for key in ("agent", "from", "to", "from_", "downstream_agent",
+                "actual_caller", "initiator", "responder"):
+        v = ev.get(key)
+        if isinstance(v, str) and v:
+            candidates.append(("agent", v))
+    for key in ("func", "tool", "expected_executor"):
+        v = ev.get(key)
+        if isinstance(v, str) and v:
+            candidates.append(("tool", v))
+    for kind, name in candidates:
+        if kind == "agent":
+            a = mod.agent_by_name(name)
+            if a and a.loc:
+                return f"{a.loc.file}:{a.loc.line}"
+        elif kind == "tool":
+            for t in mod.tool_functions:
+                if t.name == name:
+                    return f"{t.loc.file}:{t.loc.line}"
+    return "—"
+
+
+def _evidence_brief(violation: dict, max_len: int = 80) -> str:
+    """从 violation.evidence 抽最有信息的短摘录 (≤max_len 字)。
+
+    优先级: err > msg > note > tail_preview > content_preview > verdict >
+    其他 string 字段; 否则 JSON 短化。
+    """
+    ev = violation.get("evidence") or {}
+    if not isinstance(ev, dict):
+        s = str(ev)
+        return s[:max_len] + ("…" if len(s) > max_len else "")
+    for key in ("err", "msg", "verdict", "tail_preview", "content_preview",
+                "downstream_reply_preview", "rationale", "note"):
+        v = ev.get(key)
+        if isinstance(v, str) and v.strip():
+            s = v.strip().replace("\n", " ")
+            return s[:max_len] + ("…" if len(s) > max_len else "")
+    # 退化: 拼几个关键 string 字段
+    parts = []
+    for k in ("agent", "from", "to", "func", "tool", "tokens", "exc_type"):
+        v = ev.get(k)
+        if v and isinstance(v, (str, int, float, list)):
+            parts.append(f"{k}={v}")
+    s = "; ".join(parts)
+    return s[:max_len] + ("…" if len(s) > max_len else "") if s else "—"
+
+
 def _render_sut_md(sut_key: str, data: dict) -> str:
     reg = SUTS[sut_key]
     rep = data["report"]
@@ -132,78 +220,36 @@ def _render_sut_md(sut_key: str, data: dict) -> str:
         cov = {"coverage": rep["coverage"],
                "aggregate_score": rep.get("aggregate_score"), "from": "pipeline"}
 
+    # 准备源码定位 lookup
+    sut_root_map = {"sut1": "AutoGen_IterativeCoding-main",
+                    "sut2": "research-agents-3.0-main",
+                    "sut3": "autogen-financial-analysis-main/simple_autogen"}
+    sut_root = sut_root_map.get(sut_key, "")
+
     md = [
         f"# 故障报告 — {sut_key.upper()}: {reg['name']}",
         "",
-        f"> 来源: {'自动产线 (通用 pipeline)' if data['kind']=='flare' else 'SUT2 适配 pipeline'}",
-        f"> 测试方案完全自动化, 从生成用例到本报告无人工干预",
-        "",
-        "## 1. 测试覆盖率 (7 维自定义指标)",
-        "",
     ]
-    if cov:
-        c = cov["coverage"]
-        md.append(f"- **综合覆盖率 (aggregate_score)**: "
-                  f"**{cov.get('aggregate_score')}** (取自 {cov['from']})")
-        md.append("")
-        md.append("| 维度 | 覆盖情况 |")
-        md.append("|---|---|")
-        for dim in ("agent", "transition", "tool", "tool_param_buckets",
-                    "exception_kinds", "code", "output_schema",
-                    "fault_class", "unexpected_transitions"):
-            v = c.get(dim)
-            if isinstance(v, dict) and "ratio" in v:
-                cv = v.get("covered", [])
-                md.append(f"| {dim} | ratio={v.get('ratio')}, "
-                          f"covered={len(cv) if isinstance(cv,list) else cv} 项 |")
-            elif isinstance(v, dict):
-                md.append(f"| {dim} | {json.dumps(v, ensure_ascii=False)[:120]} |")
-            else:
-                md.append(f"| {dim} | {json.dumps(v, ensure_ascii=False)[:120]} |")
-        # 跨 iter 并集规模
-        cum = rep.get("cumulative_covered", {})
-        if cum:
-            md.append("")
-            md.append("跨所有 fuzz iter 累计覆盖 (并集):")
-            for k, vs in cum.items():
-                md.append(f"- {k}: {len(vs) if isinstance(vs, list) else vs} 项")
-    else:
-        md.append("_(无覆盖率数据——该 SUT 未跑动态 pipeline)_")
 
-    # 根因聚类: 把 violation 按 (rule, source) 去重, 得到不同根因数
-    root_causes: dict[tuple, int] = {}
-    for v in violations:
-        key = (v.get("rule"), v.get("source", "?"))
-        root_causes[key] = root_causes.get(key, 0) + 1
-    n_root_causes = len(root_causes)
+    # === §1 概览 (聚焦故障检测结果, 覆盖率单独放最终汇总) ===
+    md += [
+        "## 1. 概览",
+        "",
+        f"- violation 总数: **{len(violations)}**",
+        f"- 命中 ground truth: **{cls['n_gt_hit']}/{cls['n_gt']}**",
+        f"- recall: **{cls['recall']}**",
+        f"- precision 下界: **{cls['precision_lb']}**",
+        "",
+    ]
 
+    # === §2 检测到的故障 (命中 GT) ===
     md += [
+        "## 2. 检测到的故障",
         "",
-        "## 2. 故障报告",
-        "",
-        f"- violation 总数: **{len(violations)}** (按 (rule, 来源) 去重后 = "
-        f"**{n_root_causes} 个不同根因簇**)",
-        f"- 命中 ground truth (真实故障): **{cls['n_gt_hit']}/{cls['n_gt']}** "
-        f"(recall={cls['recall']})",
-        f"- precision 下界: **{cls['precision_lb']}** "
-        f"(假设所有未匹 GT 的 violation 都是误报, 实际更高)",
-        "",
-        "### 2.0 根因簇概览 (top 8)",
-        "",
-        "| 出现次数 | 规则 | 来源方法 |",
-        "|---|---|---|",
+        "| GT id | 故障描述 | 抓到的检测器 | 严重度 | 源码定位 | 运行时证据 |",
+        "|---|---|---|---|---|---|",
     ]
-    for (rule, src), n in sorted(root_causes.items(), key=lambda x: -x[1])[:8]:
-        md.append(f"| {n} | `{rule}` | {_SRC_LABEL.get(src, src)} |")
-    md += [
-        "",
-        "### 2.1 检测到的真实故障 (匹配 ground truth)",
-        "",
-        "| 命中 GT | 规则 | 来源方法 | 严重度 | 类别 | 置信度 | 证据摘录 |",
-        "|---|---|---|---|---|---|---|",
-    ]
-    # GT-oriented dedup: 每个命中的 GT 显示一条代表 violation。
-    # 注意一个 violation 可能匹多个 GT (关键词重叠), 这里按 GT 找代表。
+    # GT-oriented: 每个命中 GT 一行, 多检测器命中则合并
     by_gt: dict[str, list[dict]] = {gid: [] for gid in cls["hit_gt_ids"]}
     for r in cls["真实故障"]:
         for gid in r.get("matched_gt_all", []):
@@ -213,50 +259,80 @@ def _render_sut_md(sut_key: str, data: dict) -> str:
         rs = by_gt.get(gid, [])
         if not rs:
             continue
-        r = rs[0]
-        md.append(f"| **{gid}** | `{r['rule']}` "
-                  f"| {_SRC_LABEL.get(r['source'], r['source'])} "
-                  f"| {r['severity']} | {r['category']} | {r['confidence']} "
-                  f"| {r['evidence_excerpt'][:80]} |")
-    md += [
-        "",
-        f"### 2.2 误报候选 ({len(cls['误报候选'])} 条, 需人工 review)",
-        "",
-        "_这些 violation 没匹到 ground truth 关键词。可能是误报, 也可能是 GT 清单"
-        "没列的真 bug (cold audit 已证 GT 不全)。precision 下界把它们全算误报。_",
-        "",
-        "| 规则 | 来源方法 | 严重度 | 类别 | 置信度 |",
-        "|---|---|---|---|---|",
-    ]
-    # 误报候选按 source 去重展示 (同 rule 多次只列一次 + 计数)
-    fp_count: dict[tuple, int] = {}
-    for r in cls["误报候选"]:
-        key = (r["rule"], r["source"], r["severity"])
-        fp_count[key] = fp_count.get(key, 0) + 1
-    for (rule, src, sev), n in sorted(fp_count.items(), key=lambda x: -x[1])[:25]:
-        suffix = f" ×{n}" if n > 1 else ""
-        md.append(f"| `{rule}`{suffix} | {_SRC_LABEL.get(src, src)} | {sev} | - | - |")
+        srcs = sorted({_SRC_LABEL.get(r["source"], r["source"]) for r in rs})
+        sev = rs[0]["severity"]
+        # 找 file:line 和 evidence (优先取能定位的)
+        loc = "—"
+        evidence = "—"
+        for r in rs:
+            full_v = next((v for v in violations if v.get("rule") == r["rule"]
+                            and v.get("source") == r["source"]), None)
+            if full_v:
+                if loc == "—":
+                    l = _locate(full_v, sut_root)
+                    if l != "—":
+                        loc = l
+                if evidence == "—":
+                    evidence = _evidence_brief(full_v)
+        md.append(f"| **{gid}** | {_gt_desc(sut_key, gid)} | "
+                  f"{' / '.join(srcs)} | {sev} | {loc} | {evidence} |")
+
+    # === §3 误报候选 (按规则去重) ===
+    fp_groups: dict[tuple, list[dict]] = {}
+    for v in violations:
+        if v.get("rule") not in {r["rule"] for r in cls["真实故障"]}:
+            # 用完整 violation 做 fp 判定
+            matched = any(v.get("rule") == r["rule"] and
+                          v.get("source") == r["source"]
+                          for r in cls["真实故障"])
+            if not matched:
+                key = (v.get("rule"), v.get("source", "?"))
+                fp_groups.setdefault(key, []).append(v)
+    # 更精确: 用 cls["误报候选"] 直接
+    fp_groups = {}
+    for fr in cls["误报候选"]:
+        key = (fr["rule"], fr["source"])
+        fp_groups.setdefault(key, []).append(fr)
 
     md += [
         "",
-        "### 2.3 漏报 (ground truth 未被任何方法检出)",
+        "## 3. 误报候选",
         "",
-        (", ".join(f"`{x}`" for x in cls["missed_gt_ids"])
-         if cls["missed_gt_ids"] else "_(无——全部 GT 命中)_"),
-        "",
+        "| 规则 | 出现次数 | 来源方法 | 源码定位 | 运行时证据 |",
+        "|---|---|---|---|---|",
     ]
-    # 反思迭代记录 (体现 LLM 闭环)
-    refl = rep.get("reflect_history", [])
-    if refl:
-        md += ["## 3. LLM 反思迭代记录 (自动闭环)", "",
-               "主 fuzz 循环跑完后, 测试方案自动聚合覆盖缺口喂回 V4-Pro 产针对性补充用例:",
-               "",
-               "| 轮 | 反思产的 case | 任务 | 新增覆盖Δ | violation |",
-               "|---|---|---|---|---|"]
-        for h in refl:
-            md.append(f"| {h['round']} | {h['case'][:30]} | {h['task_desc'][:50]} "
-                      f"| +{h['delta']} | {h['n_violations']} |")
-        md.append("")
+    for (rule, src), grp in sorted(fp_groups.items(), key=lambda x: -len(x[1]))[:25]:
+        # 找一个能定位的代表 + evidence
+        loc = "—"
+        evidence = "—"
+        for fr in grp:
+            full_v = next((v for v in violations
+                            if v.get("rule") == rule and v.get("source") == src), None)
+            if full_v:
+                if loc == "—":
+                    l = _locate(full_v, sut_root)
+                    if l != "—":
+                        loc = l
+                if evidence == "—":
+                    evidence = _evidence_brief(full_v)
+        md.append(f"| `{rule}` | {len(grp)} | {_SRC_LABEL.get(src, src)} | {loc} | {evidence} |")
+
+    # === §4 漏报 ===
+    md += [
+        "",
+        "## 4. 漏报",
+        "",
+        "| GT id | 故障描述 | 严重度 |",
+        "|---|---|---|",
+    ]
+    if cls["missed_gt_ids"]:
+        for gid in cls["missed_gt_ids"]:
+            g = next((x for x in GROUND_TRUTH.get(sut_key, []) if x["id"] == gid), {})
+            md.append(f"| **{gid}** | {g.get('desc', '—')} | {g.get('severity', '—')} |")
+    else:
+        md.append("| — | 全部 GT 命中 | — |")
+
+    # 故障报告聚焦故障检测结果, 测试覆盖率单独放最终汇总.md 跨 SUT 表
     return "\n".join(md)
 
 
@@ -340,10 +416,15 @@ def main() -> None:
         "C-RD":   "角色漂移（tool 被越权 agent 调用）",
         "C-CTX":  "上下文丢失（下游不引用上游 token）",
         "C-TERM": "终止类（早终止 / 不知何时停）",
+        "C-RES":  "资源耗尽（quota/rate limit/timeout）",
+        "C-CONC": "并发竞态（agent 异步竞争）",
+        "C-TMU":  "工具输出误读（tool 错下游当成功 AgentRx #4 子集）",
+        "C-INV":  "信息捏造（tool args 编 SpecJSON 没声明的字段 AgentRx #2 子集）",
         "C-DEAD": "覆盖缺口升级（反思 N 轮仍未触达）",
     }
     for cls_key in ("C-DUP", "C-CONF", "C-ORD", "C-HS", "C-DL",
-                    "C-LL", "C-RD", "C-CTX", "C-TERM", "C-DEAD"):
+                    "C-LL", "C-RD", "C-CTX", "C-TERM",
+                    "C-RES", "C-CONC", "C-TMU", "C-INV", "C-DEAD"):
         row = [cls_key, _C_LABEL[cls_key]]
         for sut_key in ("sut1", "sut2", "sut3"):
             n = fault_class_summary.get(sut_key, {}).get(cls_key, 0)
@@ -400,7 +481,7 @@ def main() -> None:
         "",
         "每 SUT 详细 9 维数据见 `runs/final/故障报告_sut{1,2,3}.md` §1。aggregate_score 加权聚合 0~1 总分。",
         "",
-        "## 5. 协作故障 9 类的业内出处（不是自造）",
+        "## 5. 协作故障 13 类的业内出处（不是自造）",
         "",
         "| 类号 | 业内对应论文/分类 |",
         "|---|---|",
@@ -413,6 +494,10 @@ def main() -> None:
         "| C-RD | MAST FM-1.2 Disobey Role Specification |",
         "| C-CTX | MAST FM-1.4 Loss of Conversation History |",
         "| C-TERM | MAST FM-1.5 Unaware of Termination + FM-3.1 Premature Termination |",
+        "| C-RES | 软件工程经典资源耗尽 + AgentRx #9 System Failure (quota/rate limit) |",
+        "| C-CONC | 软件工程经典并发竞态 (MAS 多 agent 异步操作同资源) |",
+        "| C-TMU | AgentRx #4 Misinterpretation of Tool Output (24-34% 频率, 行业最高频) 的结构子集 |",
+        "| C-INV | AgentRx #2 Invention of New Information 的结构子集 (agent 编 spec 没声明的 tool 参数) |",
         "| C-DEAD | 自创: 反思 N 轮覆盖缺口仍存 → 升级故障 (与 mas_ir 静态 dead_agent 互补的动态出口) |",
         "",
         "## 6. 评测口径说明",

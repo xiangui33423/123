@@ -53,6 +53,21 @@ def _ordered_replies(events: list) -> list:
     return [e for e in events if getattr(e, "kind", None) == "reply"]
 
 
+# ag2 / AutoGen 框架内部 agent (不是 SUT 业务 agent), 检测器应跳过
+# 这些 agent 由框架本身创建 (GroupChat selector / stop checker / manager 包装),
+# 它们的"空 reply / 重复 reply / 短时间戳"都是框架行为, 不是 SUT 缺陷。
+FRAMEWORK_INTERNAL_AGENTS: set[str] = {
+    "speaker_selection_agent",       # GroupChat 选下一个 agent 的内部 agent
+    "checking_agent",                # ag2 检 stop 信号的内部 agent
+    # group_chat_manager 是 SUT 创建的 GroupChatManager 实例的默认 name,
+    # 但 SUT 也可能给业务 agent 起这个 name, 不能盲滤; 暂留判断给具体检测器
+}
+
+
+def _is_framework_agent(name: str | None) -> bool:
+    return isinstance(name, str) and name in FRAMEWORK_INTERNAL_AGENTS
+
+
 def _tool_executor_map(spec: dict) -> dict[str, str]:
     """SpecJSON tool_calls → {tool_name: executed_by agent}, 用于 role_drift。"""
     out: dict[str, str] = {}

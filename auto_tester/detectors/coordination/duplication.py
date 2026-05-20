@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections import Counter
 
 from ...oracle import Violation
-from ..base import DetectorCtx, _ordered_replies
+from ..base import DetectorCtx, _ordered_replies, _is_framework_agent
 
 
 def detect(ctx: DetectorCtx, *, same_reply_n: int = 3,
@@ -23,13 +23,15 @@ def detect(ctx: DetectorCtx, *, same_reply_n: int = 3,
     out: list[Violation] = []
     replies = _ordered_replies(ctx.events)
 
-    # 1) 同 agent 连续相同 content 的 reply
+    # 1) 同 agent 连续相同 content 的 reply (跳过框架内部 agent)
     run_agent: str | None = None
     run_key: tuple | None = None
     run_count = 0
     run_first_idx = -1
     for i, e in enumerate(replies):
         agent = e.data.get("from_")
+        if _is_framework_agent(agent):
+            continue    # 框架内部 agent 的重复 reply 是 ag2 内部行为, 非 SUT bug
         content = (e.data.get("content") or "")[:80]
         key = (agent, content)
         if agent == run_agent and key == run_key:
@@ -48,10 +50,12 @@ def detect(ctx: DetectorCtx, *, same_reply_n: int = 3,
         else:
             run_agent, run_key, run_count, run_first_idx = agent, key, 1, i
 
-    # 2) 同 (from, to) transition 在该 case 内反复
+    # 2) 同 (from, to) transition 在该 case 内反复 (跳过框架内部 agent)
     transitions = ctx.trace_summary.get("speaker_transitions") or []
     for t in transitions:
         if isinstance(t, dict) and t.get("count", 1) >= transition_repeat:
+            if _is_framework_agent(t.get("from")) or _is_framework_agent(t.get("to")):
+                continue
             out.append(Violation(
                 rule="C-DUP/transition_repeat",
                 severity="M", category="framework",

@@ -50,7 +50,9 @@ def test_accumulator_feed_violations_aggregates_fault_classes() -> None:
                           _V("output_schema:x"), _V("C-DUP/transition_repeat")])
     rep = acc.report()
     assert set(rep["fault_class"]["covered"]) == {"C-DUP", "C-ORD"}
-    assert rep["fault_class"]["ratio"] == 2 / 9
+    # 13 类 fault_class 总集 (扩展后)
+    assert rep["fault_class"]["total"] == 13
+    assert rep["fault_class"]["ratio"] == 2 / 13
 
 
 def test_aggregate_score_uses_fault_class_weight() -> None:
@@ -59,13 +61,14 @@ def test_aggregate_score_uses_fault_class_weight() -> None:
 
     class _V:
         def __init__(self, r): self.rule = r
+    # 13 类全触发
     acc.feed_violations([_V(f"C-{c}/x") for c in
-                          ("DUP", "CONF", "ORD", "HS", "DL", "LL", "RD", "CTX", "TERM")])
+                          ("DUP", "CONF", "ORD", "HS", "DL", "LL", "RD",
+                           "CTX", "TERM", "RES", "CONC", "TMU", "INV")])
     rep = acc.report()
-    # 9/9 fault class → fault_class.ratio = 1.0, 权重 0.22
     assert rep["fault_class"]["ratio"] == 1.0
     s = aggregate_score(rep)
-    assert s > 0.22    # 至少有 fault_class 这部分
+    assert s > 0.22
 
 
 def test_ratio_no_target_no_fake_one() -> None:

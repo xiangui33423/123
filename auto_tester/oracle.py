@@ -78,7 +78,12 @@ def rule_agent_emitted_empty_reply() -> InvariantRule:
     reply 意味着 LLM 调用 / agent 逻辑出问题）。
     pipeline 把屏蔽事件注入 trace（kind=shim_bypassed），oracle 在这里只对
     has_llm=True 的 agent 报警（user_proxy 类走 reply chain 末尾返 "" 是正常
-    终止机制，不算 bug）。"""
+    终止机制，不算 bug）。
+
+    **跳过 ag2 框架内部 agent** (speaker_selection_agent / checking_agent 等),
+    它们的空 reply 是框架行为, 不是 SUT 缺陷。"""
+    _FRAMEWORK_INTERNAL = {"speaker_selection_agent", "checking_agent"}
+
     def _c(tc: TraceCollector) -> list:
         return [Violation(
             rule="agent_emitted_empty_reply", severity="M", category="app",
@@ -88,7 +93,8 @@ def rule_agent_emitted_empty_reply() -> InvariantRule:
         ) for e in tc.events
             if e.kind == "shim_bypassed"
                and e.data.get("type") == "empty_to_none"
-               and e.data.get("has_llm")]
+               and e.data.get("has_llm")
+               and e.data.get("agent") not in _FRAMEWORK_INTERNAL]
     return InvariantRule("agent_emitted_empty_reply", "M", "app", _c)
 
 

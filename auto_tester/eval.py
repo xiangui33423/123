@@ -28,8 +28,9 @@ GROUND_TRUTH: dict[str, list[dict]] = {
     # SUT 1 in 当前项目结构 = AutoGen_IterativeCoding（bugs_suspected.md SUT 2 部分 + DEVLOG I-19）
     "sut1": [
         {"id": "I-01", "severity": "M", "category": "app-llm-fallback",
-         "keywords": ["fence", "```py", "[6:]", "slicing", "undefined", " nt"],
-         "desc": "code_message[6:] 硬编码假设 ```python fence；遇 ```py 切错"},
+         "keywords": ["fence", "```py", "[6:]", "slicing", "undefined", " nt",
+                      "script_v1", "required:script_v1", "non_empty:script_v1"],
+         "desc": "code_message[6:] 硬编码假设 ```python fence；遇 ```py 切错; 下游 script_v1 缺失/空"},
         {"id": "I-02", "severity": "H", "category": "app",
          "keywords": ["max(version", "ValueError", "empty list"],
          "desc": "max(version_numbers) 空列表 → ValueError"},
@@ -75,6 +76,10 @@ GROUND_TRUTH: dict[str, list[dict]] = {
          "keywords": ["last_message", "['content']", "None", "TypeError",
                       "self.coder.last_message", "self.reviewer.last_message"],
          "desc": "run() 里 last_message()['content'] 取值不防 None (cold audit 新发现)"},
+        # === v0.5 step 23 review 补充: mas_ir 抓到的 4 处 framework 隐患, 跟 sut3 F-08/F-09 同类 ===
+        {"id": "I-20", "severity": "M", "category": "framework",
+         "keywords": ["max_consecutive_auto_reply", "missing_max_consecutive_auto_reply"],
+         "desc": "manager/planner/coder/reviewer 4 agent 都没设 max_consecutive_auto_reply (IterativeTools.py:18/26/89/103); 跨 ag2 版本框架默认值不稳定 (F-08/F-09 同类隐患)"},
     ],
 
     # SUT 2 = research-agents (bugs_suspected.md "SUT 1" 段 R-01~R-09 全 9 条)

@@ -154,7 +154,9 @@ def run_e2e_pipeline(sut_key: str = "sut1",
         json.dumps(seeds, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"      → {len(seeds)} 个 case:")
     for s in seeds:
-        print(f"           · [{s.get('expected_violation_category','?'):8}] {s['name'][:70]}")
+        cat = s.get("expected_violation_category") or "?"
+        name = (s.get("name") or "<unnamed>")[:70]
+        print(f"           · [{str(cat):8}] {name}")
     print(f"      → 写到 {out_root}/seeds.json")
     print()
 

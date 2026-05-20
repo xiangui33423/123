@@ -162,7 +162,7 @@ def analyze_spec(sut_desc: str,
                  *,
                  model: str | None = None,
                  timeout: int = 180,
-                 max_tokens: int = 6000) -> dict[str, Any]:
+                 max_tokens: int = 12000) -> dict[str, Any]:
     """运行 Spec Agent，返回 SpecJSON dict。
 
     失败时（API 异常 / JSON 解析失败）raise RuntimeError 让调用方决定怎么兜底。

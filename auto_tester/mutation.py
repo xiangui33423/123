@@ -87,25 +87,39 @@ SYSTEM_PROMPT = """你是软件测试变异专家，正在为 本管线 风格�
 def _call_llm_mutate(seed: dict, instruction: str,
                      model: str | None, timeout: int) -> dict:
     """实际 LLM 调用：seed + instruction → mutated_case dict。
-    失败 raise RuntimeError。"""
+    失败 raise RuntimeError。
+
+    用 ThreadPoolExecutor 包 future.result(timeout) 强制 wall-clock 超时——
+    OpenAI client 自带的 timeout 是 read timeout, 对 reasoning 模型 (持续 stream
+    reasoning_content) 不严格生效会 hang。这里 future timeout 是 hard cap。
+    """
+    import concurrent.futures
     from openai import OpenAI
     cfg = for_tester()
     entry = cfg["config_list"][0]
     client = OpenAI(api_key=entry["api_key"], base_url=entry.get("base_url"))
 
-    resp = client.chat.completions.create(
-        model=model or entry["model"],
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content":
-                f"## 变异指令\n{instruction}\n\n"
-                f"## 种子 case\n```json\n{json.dumps(seed, ensure_ascii=False, indent=2)}\n```"},
-        ],
-        temperature=0.7,                # mutation 应有随机性
-        max_tokens=4000,
-        response_format={"type": "json_object"},
-        timeout=timeout,
-    )
+    def _do_call():
+        return client.chat.completions.create(
+            model=model or entry["model"],
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content":
+                    f"## 变异指令\n{instruction}\n\n"
+                    f"## 种子 case\n```json\n{json.dumps(seed, ensure_ascii=False, indent=2)}\n```"},
+            ],
+            temperature=0.7,                # mutation 应有随机性
+            max_tokens=4000,                # reasoning 模型保守值, 避免吃爆 quota
+            response_format={"type": "json_object"},
+            timeout=timeout,
+        )
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(_do_call)
+        try:
+            resp = future.result(timeout=timeout + 5)    # 比 client timeout 多 5s 兜底
+        except concurrent.futures.TimeoutError:
+            raise RuntimeError(f"mutation: hard timeout exceeded {timeout}s (LLM 卡了, 走 fallback)")
     content = resp.choices[0].message.content or "{}"
     try:
         data = json.loads(content)

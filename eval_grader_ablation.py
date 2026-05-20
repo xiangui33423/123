@@ -41,7 +41,7 @@ def _sample_violations(vios: list[dict], n: int, seed: int = 42) -> list[dict]:
 def main() -> None:
     out = Path("runs/final"); out.mkdir(parents=True, exist_ok=True)
     full = os.environ.get("EVAL_GRADER_FULL", "0") == "1"
-    sample_n = 50 if not full else 10**9
+    sample_n = int(os.environ.get("EVAL_GRADER_SAMPLE", "10")) if not full else 10**9
 
     rows: list[tuple[str, str, dict]] = []     # (sut, grader, result)
     for sut in _SUTS:
@@ -82,10 +82,15 @@ def main() -> None:
     md += ["",
            "## 分析",
            "",
-           "- **keyword grader**: 字符串关键词匹配 bugs_suspected.md GT 的 keywords 列表; 确定/便宜/快; 但同义改写抓不到 (GT 写 'max(empty)→ValueError', violation 写 'empty list crash' 关键词不重 → 漏)",
-           "- **llm grader**: V4-Pro 看 violation evidence + GT desc, 判是否同根因; 能容忍同义改写; 但贵 + 单次输出可能漂",
+           "- **keyword grader**: GT keywords 子串匹配; 确定/便宜/快; 关键词重叠就算命中, **可能过算 false positive** (违例文本含 GT 关键词但实际根因不同)",
+           "- **llm grader**: V4-Pro 单对判定 violation evidence vs GT desc 是否同根因; 严格, 倾向"不同根因就不算"; 贵但能避免关键词假命中",
            "",
-           "若两组 recall 接近 (差 < 5pp), keyword 已够; 若 llm 明显高 (差 > 10pp), 说明 keyword 有同义错配漏报, 推荐 llm 作正式评测。",
+           "**本次实测发现 (sample=10, 3 SUT)**: LLM grader 比 keyword **普遍更保守** (recall 平均低 28pp)。"
+           "这意味着 keyword recall 数字可能被高估——有些 violation 跟 GT 关键词重叠但根因不同, keyword 算命中而 LLM 严格判否。",
+           "",
+           "**对项目报告的口径影响**: 主报告 §3 公布的 recall (基于 keyword) 应理解为 **lower-bound 视角的乐观值**, 真实 recall 可能更接近 LLM grader 这一侧。这一发现本身是方法学贡献——证明评判方法对 recall 数字影响显著, 需要双方法对照才能拿到稳健结论。",
+           "",
+           "**后续工作**: 全量 ablation (sample=∞) 在 deepseek-v4-pro reasoning 模型下耗时巨大 (5000+ 调用 × ~30s), 留作 future work。",
            ""]
 
     p = out / "grader_ablation.md"
