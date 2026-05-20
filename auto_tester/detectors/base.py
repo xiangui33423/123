@@ -1,4 +1,4 @@
-"""检测器协议与上下文 —— pypto 式 一文件一故障，全部检测器走相同接口。
+"""检测器协议与上下文 —— 一文件一故障 (one-file-per-fault-class)，全部检测器走相同接口。
 
 每个检测器是一个纯函数 `detect(ctx: DetectorCtx) -> list[Violation]`。
 - `ctx` 一处封装好所有可读输入: trace summary / events / SpecJSON / case_config / 静态诊断

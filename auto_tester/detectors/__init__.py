@@ -1,4 +1,4 @@
-"""检测器包 (pypto 风格: 一文件一故障)。
+"""检测器包 (一文件一故障)。
 
 入口: `run_all(ctx) -> list[Violation]`。在 `pipeline.run_pipeline` 里每个 case
 末尾调一次, 把 violation 汇入主链。

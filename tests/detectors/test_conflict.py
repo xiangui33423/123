@@ -1,6 +1,6 @@
 """sample golden test —— C-CONF 决策冲突检测器。其他检测器照此模板。
 
-约定 (pypto 风格): 一文件一检测器, 给最小合成 ctx, 断言:
+约定: 一文件一检测器, 给最小合成 ctx, 断言:
   - 正例: 触发条件下 violation 必含该 rule
   - 负例: 干净 trace 下 violation 列表为空 (防假阳)
 """

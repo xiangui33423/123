@@ -1,6 +1,6 @@
 """MAS-IR · 编译原理 multi-pass 静态分析（v0.5 step 6）。
 
-灵感：Triton / TVM / pypto 把 Python 源码先抽到 IR，再多 pass 重写/分析。
+灵感：编译器多 pass 静态分析思路 —— 把 Python 源码先抽到自定义 IR，再多 pass 重写/分析。
 我们对 AutoGen SUT 做同样的事——AST 抽出 agent / llm_config / tool / chat
 五类 declaration node + 边，然后多 pass 产 StaticDiagnostic。
 

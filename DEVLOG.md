@@ -64,7 +64,7 @@ MAS 同流程, 唯一 SUT-specific 是 entry_factory 启动适配, FLARE 论文 
   全部 case 真调 V4-Flash 后 metrics 全 0 → mock 模式被 hardcoded
   function_call 掩盖的"SUT 真实弱点"暴露出来
 
-**step 6 · MAS-IR + 编译原理多 pass (灵感: Triton/TVM/pypto)**
+**step 6 · MAS-IR + 编译原理多 pass (灵感: 编译器静态分析多 pass 思路)**
 - auto_tester/mas_ir.py: AST → MASModule (5 类 IR node + 边)
 - 4 个 pass: missing_max_consecutive_auto_reply / blocking_input /
   tool_registered_but_not_declared / dead_agent
