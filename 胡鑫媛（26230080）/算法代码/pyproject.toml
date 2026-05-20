@@ -1,0 +1,26 @@
+# 项目元信息 + mutmut 配置 (v0.5 step 9).
+# 平台 / 打包不依赖此文件 (本项目不发 pypi), 主要给 mutmut 用。
+
+[project]
+name = "sii-autogen-tester-2026"
+version = "0.5"
+description = "Automated testing framework for AutoGen-based MAS (SII 2026 summer camp)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# 默认只跑短路径; mutmut 调 pytest 时也走这里。
+addopts = "-x -q --tb=short --no-header"
+
+[tool.mutmut]
+# 只 mutate SUT 1 的核心业务代码——auto_tester/ 是测试方案本身, 不应该被
+# mutate (mutate 测试方案 = 测试"代码是否退化", 不是"测试集是否敏感")。
+# IterativeTools.py 是 SUT 1 的主业务文件 (planner / programmer / reviewer
+# 三 agent + write_settled_plan tool), 约 250 LoC, 估计 200-400 个 mutant。
+paths_to_mutate = "AutoGen_IterativeCoding-main/IterativeTools.py"
+
+# 跑 mutmut 时执行的 test command——失败 (非 0 退出) = 我们的测试集 kill 了这个 mutant
+runner = ".venv/bin/python -m pytest tests/test_sut1_happy.py -x -q --tb=line"
+
+# tests_dir 指向 tests/, mutmut 2.x 默认。backup 关掉避免大量临时文件。
+tests_dir = "tests"
